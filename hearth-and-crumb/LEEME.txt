@@ -1,0 +1,1 @@
+Hearth & Crumb V0.15 — rama de preparación. Transferencia parcial: HTML, JS, CSS y dos imágenes. Faltan los demás recursos del ZIP completo. NO fusionar ni publicar hasta completar assets y comprobar la demo. Sin administrador, base de datos, credenciales ni endpoints de compra. Los pedidos y el asistente funcionan en modo demostración.
