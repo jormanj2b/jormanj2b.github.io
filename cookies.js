@@ -189,7 +189,7 @@
     if (c) apply(c);
     var css = document.querySelector('link[href*="cookies.css"]');
     if (!css) {
-      css = h('link', { rel: 'stylesheet', href: base + 'cookies.css?v=1' });
+      css = h('link', { rel: 'stylesheet', href: base + 'cookies.css?v=2' });
       if (!c) { css.addEventListener('load', showBanner); css.addEventListener('error', showBanner); }
       document.head.appendChild(css);
     } else if (!c) showBanner();

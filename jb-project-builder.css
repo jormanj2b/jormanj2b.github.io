@@ -68,5 +68,5 @@
 .jb-extension-group>summary{min-height:44px}
 #configurar select,#configurar input:not([type=checkbox]):not([type=range]){min-height:44px;box-sizing:border-box}
 .jb-extension-add,.jb-pb-demo,#jb-quote-clear{min-width:44px}
-#configurar :focus-visible,.jb-extension-add:focus-visible,.jb-extension-group>summary:focus-visible,#jb-quote-clear:focus-visible,.jb-pb-demo:focus-visible,#jb-pb-volume:focus-visible,#jb-pb-volume-slider:focus-visible{outline:3px solid #9a462e;outline-offset:3px}
+#configurar :focus-visible,.jb-extension-add:focus-visible,.jb-extension-group>summary:focus-visible,#jb-quote-clear:focus-visible,.jb-pb-demo:focus-visible,#jb-pb-volume:focus-visible,#jb-pb-volume-slider:focus-visible{outline:3px solid #1A1917;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){#configurar,#configurar *,#configurar *::before,#configurar *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
