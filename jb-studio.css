@@ -209,8 +209,28 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 .hero .actions{position:relative;align-items:center}
 .hero-arrow{position:absolute;left:-54px;top:-6px;pointer-events:none}
-.hero-art{margin:0}
-.hero-art img{display:block;width:100%;height:auto;mix-blend-mode:multiply;background:#FAF6EE}
+.hero-art{
+  margin:0 auto;
+  min-width:0;
+  width:min(520px,100%);
+  justify-self:center;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  overflow:visible;
+}
+.hero-art picture{display:block;background:transparent;border:0;line-height:0}
+.hero-art img{
+  display:block;
+  width:100%;
+  max-width:100%;
+  height:auto;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  mix-blend-mode:normal;
+}
 .lede,.intro,.micro,.service p,.project p,.about p,.process p,.faq p{color:#3E3A34}
 .strip{background:#FAF6EE;border-color:#DCD4C6}
 .strip span{display:inline-flex;align-items:center;gap:8px;color:#1A1917}
@@ -264,6 +284,15 @@ footer a{color:#FAF6EE}
 @media(max-width:1100px){.hero-arrow{display:none}}
 @media(min-width:1100px) and (min-height:800px){
   .hero{min-height:calc(100vh - 74px);display:flex;align-items:center;padding:28px 0}
+}
+@media(min-width:961px){
+  .hero-grid{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:28px;align-items:center}
+  .hero-grid>*{min-width:0}
+  .hero-art{width:100%;max-width:100%;margin:0;justify-self:end}
+}
+@media(min-width:1400px){
+  .hero-grid{grid-template-columns:minmax(0,1fr) 560px;gap:20px}
+  .hero-art{width:630px;max-width:none;margin-right:-70px}
 }
 @media(prefers-reduced-motion:reduce){
   .btn,.service,.project,.plan-card{transition:none}
