@@ -55,7 +55,8 @@ function refresh(redraw=false){
  q('#jb-pb-web-card').hidden=t[3]<0;q('#jb-pb-auto-card').hidden=t[0]!=='automation';q('#jb-pb-care-card').hidden=t[3]<0;
  q('#jb-pb-context').textContent=c.hints[state.type][en?1:0]+(state.type==='automation'&&r.tier>state.auto?' '+tr('Los flujos elegidos requieren el nivel '+ap[0]+'.','The selected workflows require '+ap[0]+'.'):'');
  q('#jb-pb-scope-title').textContent=p?c.presets[state.sector][en?1:0]+' · '+(wp?wp[0]:typeName(t)):wp?wp[0]:t[0]==='automation'?ap[0]:typeName(t);
- const scope=wp?wp[2]:t[0]==='automation'?ap[2]:t[5]?[t[en?7:6]]:[tr('Revisión de compatibilidad del sitio existente.','Existing website compatibility review.')];
+ const webDeliverables=en?['Strict form validation','Cookie banner with 3 choices','HTTPS','Short usage guide','Code and repository in your name']:['Validación estricta de formularios','Banner de cookies con 3 opciones','HTTPS','Guía corta de uso','Código y repositorio a tu nombre'];
+ const scope=wp?[...wp[2],...webDeliverables]:t[0]==='automation'?ap[2]:t[5]?[t[en?7:6]]:[tr('Revisión de compatibilidad del sitio existente.','Existing website compatibility review.')];
  q('#jb-pb-scope').innerHTML=list([...scope,...(p?p[en?'en':'es']:[])]);
  q('#jb-pb-included').innerHTML=r.included.length?'<div class="jb-included-chips">'+r.included.map(id=>'<span>✓ '+esc(name(byId(id)))+'</span>').join('')+'</div>':'';
  if(redraw)renderExtras();

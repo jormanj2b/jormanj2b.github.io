@@ -1,5 +1,5 @@
 /* Aviso de cookies · Jorman Bravo. Fijo abajo: no desplaza el contenido (sin CLS). */
-:root{--ck-bg:#fff;--ck-fg:#1d1d1b;--ck-muted:#4a4740;--ck-line:rgba(0,0,0,.14);--ck-accent:#1d1d1b;--ck-on-accent:#fff}
+:root{--ck-bg:#FAF6EE;--ck-fg:#1A1917;--ck-muted:#3E3A34;--ck-line:#DCD4C6;--ck-accent:#1A1917;--ck-on-accent:#FAF6EE}
 .ck-banner,.ck-dialog{font:inherit;font-size:.9rem;line-height:1.5;color:var(--ck-fg);background:var(--ck-bg);letter-spacing:normal;text-transform:none}
 .ck-banner{position:fixed;z-index:9990;left:12px;right:12px;bottom:12px;max-width:980px;margin:0 auto;padding:14px 16px calc(14px + env(safe-area-inset-bottom));border:1px solid var(--ck-line);border-radius:14px;box-shadow:0 18px 40px -18px rgba(0,0,0,.45);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;animation:ck-in .25s ease-out}
 .ck-banner[hidden]{display:none}

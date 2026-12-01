@@ -108,3 +108,163 @@ footer .legal-links a:focus-visible,footer .legal-links button:focus-visible,foo
 #contacto .form .privacy-check input[type=checkbox]{flex:0 0 16px;width:16px;height:16px;min-height:16px;margin:2px 0 0;padding:0;accent-color:var(--blue)}
 #contacto .form .privacy-check input[aria-invalid="true"]{outline:1px solid #a33424;outline-offset:2px}
 #contacto .form .contact-error[hidden]{display:none!important}
+
+/* First screen, purchase facts, FAQ and touch targets. */
+@media(min-width:1100px) and (min-height:800px){
+  .hero{min-height:calc(100vh - 74px);display:flex;align-items:center;padding:40px 0 32px}
+  .hero-grid{width:100%}
+}
+.hero .lede{max-width:38ch}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;padding:12px 0;cursor:pointer}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:0 0 auto;font:500 1.35rem/1 Georgia,serif;color:var(--blue)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:0 0 14px;max-width:68ch}
+.process-note{margin:22px 0 0;max-width:68ch;font-size:15px;color:var(--muted)}
+.offer-facts{display:grid;gap:16px;margin:4px 0 28px;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--white)}
+.offer-facts h3{margin:0 0 8px;font-size:18px}
+.offer-facts ul{margin:0;padding-left:1.15rem;display:grid;gap:6px}
+.offer-facts li,.offer-facts .pay-line{font-size:14px;line-height:1.5}
+.offer-facts .pay-line{margin:0;color:var(--ink)}
+#contacto .pay-line{margin:12px 0 0;max-width:46ch;color:var(--ink)}
+.service button,.service-detail,.project-info a,.about a,.filters button,.real-preview-toggle,.bundle-recommendation a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;box-sizing:border-box}
+.service button{padding:8px 0}
+.nav>.btn{min-height:44px;padding:10px 14px}
+.brand{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+.lang a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:8px 12px;box-sizing:border-box}
+.navlinks a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding-inline:8px;box-sizing:border-box}
+#contacto .form .form-privacy a{display:inline-flex;align-items:center;min-height:44px}
+#contacto .fields input,#contacto .fields select{min-height:44px}
+#contacto .privacy-check{min-height:44px}
+@media(max-width:600px){
+  .hero{padding:32px 0 28px}
+  .hero h1{font-size:clamp(34px,9vw,44px)}
+  .hero .actions{flex-direction:column;align-items:stretch}
+  .hero .actions .btn{width:100%}
+  .nav>.btn{min-height:44px;padding:10px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .faq summary::after,.btn,.step,.project,.service{transition:none!important;animation:none!important}
+}
+
+/* Drawn editorial: ink on warm paper. Terracotta, ochre and sage are strokes, not small text. */
+:root{
+  --ink:#1A1917;
+  --bg:#FAF6EE;
+  --white:#FFFDF8;
+  --line:#DCD4C6;
+  --dark:#1A1917;
+  --blue:#1A1917;
+  --terracotta:#1A1917;
+  --lime:#E7E1D4;
+  --muted:#3E3A34;
+  --wash:#C85A32;
+  --ochre:#D99B38;
+  --sage:#6E856B;
+  --display:Georgia,'Iowan Old Style','Palatino Linotype',Palatino,'Times New Roman',serif;
+  --sans:'Segoe UI',system-ui,-apple-system,sans-serif;
+  --eyebrow-light:#1A1917;
+  --muted-on-dark:#E7E1D4;
+  --accent-on-dark:#E7E1D4;
+}
+body{
+  color:var(--ink);
+  background-color:#FAF6EE;
+  background-image:
+    radial-gradient(rgba(26,25,23,.045) .55px, transparent .65px),
+    radial-gradient(rgba(200,90,50,.035) .5px, transparent .6px);
+  background-size:3px 3px, 7px 7px;
+  background-position:0 0, 1px 2px;
+  font-size:16px;
+}
+h1,h2,h3,.brand,.process strong{font-family:var(--display)}
+.brand{font-weight:600;font-size:28px;letter-spacing:-.03em;color:var(--ink)}
+.top{background:#FAF6EE;border-bottom:1px solid #DCD4C6}
+nav,.navlinks{font-size:15px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #1A1917;outline-offset:3px}
+.btn{
+  background:#1A1917;
+  color:#FAF6EE;
+  border:1.5px solid #1A1917;
+  border-radius:12px 16px 13px 15px;
+  box-shadow:none;
+}
+.btn:hover{filter:none;background:#2A2825}
+.btn.ghost{background:transparent;color:#1A1917;border-color:#1A1917}
+.btn.ghost:hover{background:#F3EEE4}
+.nav>.btn{background:transparent;color:#1A1917;border:1.5px solid #1A1917}
+.nav>.btn:hover{background:#F3EEE4}
+.btn.lime{background:#E7E1D4;color:#1A1917;border-color:#E7E1D4}
+.lang a{background:#FFFDF8;border-color:#DCD4C6;border-radius:999px;color:#1A1917}
+.lang a[aria-current="page"]{background:#1A1917;color:#FAF6EE;border-color:#1A1917}
+.hero{background:#FAF6EE;min-height:0}
+.hero h1{font-weight:500;letter-spacing:-.04em}
+.hero h1 .ink-underline{
+  color:#1A1917;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6c10-4 16-4 24 0s14 4 24 0 16-4 26 0 14 4 24 0 16-4 18 0' fill='none' stroke='%23C85A32' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:center 100%;
+  background-size:100% .22em;
+}
+.hero .actions{position:relative;align-items:center}
+.hero-arrow{position:absolute;left:-54px;top:-6px;pointer-events:none}
+.hero-art{margin:0}
+.hero-art img{display:block;width:100%;height:auto;mix-blend-mode:multiply;background:#FAF6EE}
+.lede,.intro,.micro,.service p,.project p,.about p,.process p,.faq p{color:#3E3A34}
+.strip{background:#FAF6EE;border-color:#DCD4C6}
+.strip span{display:inline-flex;align-items:center;gap:8px;color:#1A1917}
+.strip span:before{
+  content:"";
+  width:16px;height:16px;margin:0;flex:0 0 16px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.8 8.4c1.3.9 2.2 2.2 2.8 3.1 1.5-2.7 3.3-4.8 6.6-6.4' fill='none' stroke='%231A1917' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") center/16px 16px no-repeat;
+}
+.service,.project,.plan-card,.maintenance-card,.form,.offer-facts,.pack,.goal-selector{
+  background:#FFFDF8;
+  border:1.5px solid #2A2825;
+  border-radius:16px 20px 14px 18px;
+  box-shadow:none;
+}
+.service:hover,.project:hover,.plan-card:hover{border-color:#1A1917}
+.service .n,.price,.service button,.project a,.about a,.plan-card .price,.maintenance-card .price,.seo-breadcrumb a{color:#1A1917}
+.service.feature,.plan-card.preferred{background:#1A1917;border-color:#1A1917;color:#FAF6EE}
+.service.feature p,.plan-card.preferred ul{color:#E7E1D4}
+.service.feature .price,.service.feature .n,.service.feature button,.preferred .price,.preferred li:before{color:#E7E1D4}
+#agencias{background:#1A1917;color:#FAF6EE}
+#agencias .intro,#agencias .pack p,#agencias .pack li,#agencias .bundle p{color:#E7E1D4}
+.pack,.bundle{background:#221F1C;border-color:#3A342C}
+#contacto,.contact{background:#F3EEE4}
+#maintenance,.goal-selector{background:#F3EEE4}
+.process{border-top:1px solid #1A1917}
+.process strong{
+  display:inline-grid;place-items:center;
+  width:46px;height:46px;min-height:46px;
+  border:1.5px solid #1A1917;
+  border-radius:50% 46% 52% 48%;
+  color:#1A1917;
+  letter-spacing:0;
+  font-size:14px;
+  background:#FAF6EE;
+}
+.faq details{border-bottom:1px solid #DCD4C6}
+.faq summary::after{color:#C85A32}
+footer{background:#1A1917;color:#E7E1D4}
+footer a{color:#FAF6EE}
+.filters button,.plan-tabs button,.real-preview-toggle{border:1.5px solid #2A2825;border-radius:999px;background:#FFFDF8;color:#1A1917}
+.filters button[aria-pressed=true],.plan-tabs button[aria-pressed=true]{background:#1A1917;color:#FAF6EE;border-color:#1A1917}
+.project-preview{background:#F3EEE4}
+.form input,.form select,.form textarea{background:#FFFDF8;border-color:#2A2825;border-radius:8px}
+.offer-facts ul{list-style:none;padding-left:0}
+.offer-facts li{display:flex;align-items:flex-start;gap:8px}
+.offer-facts li:before{
+  content:"";
+  width:16px;height:16px;flex:0 0 16px;margin-top:3px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.8 8.4c1.3.9 2.2 2.2 2.8 3.1 1.5-2.7 3.3-4.8 6.6-6.4' fill='none' stroke='%231A1917' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") center/16px 16px no-repeat;
+}
+@media(max-width:1100px){.hero-arrow{display:none}}
+@media(min-width:1100px) and (min-height:800px){
+  .hero{min-height:calc(100vh - 74px);display:flex;align-items:center;padding:28px 0}
+}
+@media(prefers-reduced-motion:reduce){
+  .btn,.service,.project,.plan-card{transition:none}
+}
