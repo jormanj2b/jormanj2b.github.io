@@ -65,3 +65,8 @@
 #jb-quote-area textarea{width:100%;min-height:132px;resize:vertical;font-size:13px}
 #jb-quote-clear{background:none;border:0;color:var(--blue);font-size:13px;font-weight:700;padding:10px 0;min-height:44px}
 @media(max-width:760px){#configurar{margin:36px 0;padding-top:25px}.jb-proposal-brief,.jb-proposal-ai,.jb-proposal-care,.jb-proposal-total{grid-template-columns:1fr}.jb-proposal-investment{border-left:0;border-top:1px solid var(--line)}.jb-proposal-options-head{align-items:flex-start;flex-direction:column;gap:8px}.jb-extension-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}.jb-extension-row>div{grid-column:1/-1}.jb-extension-price{text-align:left}.jb-proposal-ai-fields{grid-template-columns:1fr}}
+.jb-extension-group>summary{min-height:44px}
+#configurar select,#configurar input:not([type=checkbox]):not([type=range]){min-height:44px;box-sizing:border-box}
+.jb-extension-add,.jb-pb-demo,#jb-quote-clear{min-width:44px}
+#configurar :focus-visible,.jb-extension-add:focus-visible,.jb-extension-group>summary:focus-visible,#jb-quote-clear:focus-visible,.jb-pb-demo:focus-visible,#jb-pb-volume:focus-visible,#jb-pb-volume-slider:focus-visible{outline:3px solid #9a462e;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#configurar,#configurar *,#configurar *::before,#configurar *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

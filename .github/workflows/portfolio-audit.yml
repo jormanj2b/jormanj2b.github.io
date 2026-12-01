@@ -55,7 +55,7 @@ jobs:
                       page.route('https://jormanj2b.goatcounter.com/**',lambda route: route.fulfill(status=200,body=''))
                       submissions=[]
                       # Stub only the browser API locally; no real CAPTCHA token or email is generated.
-                      page.route('https://www.google.com/recaptcha/api.js?**',lambda route: route.fulfill(status=200,content_type='application/javascript',body="""window.grecaptcha={render:function(el){el.textContent='Mock verification';return 0},getResponse:function(){return window.__testCaptchaToken||''},reset:function(){window.__testCaptchaToken=''}};window.portfolioCaptchaReady();"""))
+                      page.route('https://www.google.com/recaptcha/api.js?**',lambda route: route.fulfill(status=200,content_type='application/javascript',body="""window.grecaptcha={render:function(el){el.textContent='Mock verification';return 0},getResponse:function(){return window.__testCaptchaToken||''},reset:function(){window.__testCaptchaToken=''}};if(window.jbCaptchaReady)window.jbCaptchaReady();"""))
                       def intercept(route):
                           submissions.append(route.request.post_data_json)
                           route.fulfill(status=200,content_type='application/json',body='{"ok":true}',headers={'access-control-allow-origin':'*'})
@@ -78,31 +78,41 @@ jobs:
                       bad_images=page.evaluate('Array.from(document.images).filter(i => !i.complete || i.naturalWidth===0).map(i => i.getAttribute("src"))')
                       overflow=page.evaluate('document.documentElement.scrollWidth>innerWidth+1')
                       active=page.locator('.lang a[aria-current="page"]').inner_text()
-                      linkcount=page.locator('.project .go-row a.go:not(.go-alt)').count()
-                      page.locator('#contacto-form button[type=submit]').click()
-                      invalid_blocked=not submissions and page.locator('#form-error').is_visible()
-                      page.locator('[name=nombre]').fill('123')
-                      name_filter=page.locator('[name=nombre]').input_value()==''
-                      page.locator('[name=nombre]').fill('Test User')
-                      page.locator('[name=negocio]').fill('Test business')
-                      page.locator('[name=tipo]').select_option(index=1)
-                      page.locator('[name=contacto]').fill('invalid')
-                      page.locator('#contacto-form button[type=submit]').click()
-                      email_blocked=not submissions and page.locator('#form-error').is_visible()
-                      page.locator('[name=contacto]').fill('test@example.com')
-                      page.locator('[name=nota]').fill('Automated test; intercepted locally.')
-                      page.locator('#contacto-form button[type=submit]').click()
-                      captcha_blocked=not submissions and page.locator('#form-error').is_visible()
+                      linkcount=page.locator('#projects .project a[href]').count()
+                      faq_count=page.locator('#faq details').count()
+                      page.locator('#faq details').first.locator('summary').click()
+                      faq_open=page.locator('#faq details').first.evaluate('el => el.open')
+                      hero_price='$220' in page.locator('.hero .lede').inner_text()
+                      page.locator('#form button[type=submit]').click()
+                      invalid_blocked=not submissions and page.locator('#contact-error-name').is_visible()
+                      page.locator('[name=name]').fill('123')
+                      name_filter=page.locator('[name=name]').input_value()==''
+                      page.locator('[name=name]').fill('Test User')
+                      page.locator('[name=business]').fill('Test business')
+                      page.locator('[name=service]').select_option(index=1)
+                      page.locator('[name=email]').fill('invalid')
+                      page.locator('[name=notes]').fill('Automated test; intercepted locally.')
+                      page.locator('[name=privacy]').check()
+                      page.locator('#form button[type=submit]').click()
+                      email_blocked=not submissions and page.locator('#contact-error-email').is_visible()
+                      page.locator('[name=email]').fill('test@example.com')
+                      page.locator('#form button[type=submit]').click()
+                      page.locator('#result').wait_for(state='visible',timeout=10000)
+                      captcha_blocked=not submissions and page.locator('#result').get_attribute('data-error')=='true'
+                      page.wait_for_function("() => document.getElementById('captcha-widget').textContent.includes('Mock verification')")
                       page.evaluate("window.__testCaptchaToken='local-mock-only'")
-                      page.locator('#contacto-form button[type=submit]').click()
-                      page.locator('#enviado').wait_for(state='visible',timeout=10000)
-                      form_ok=len(submissions)==1 and submissions[0].get('email')=='test@example.com' and submissions[0].get('language')==lang and submissions[0].get('g-recaptcha-response')=='local-mock-only'
+                      page.locator('#form button[type=submit]').click()
+                      page.locator('#result').wait_for(state='visible',timeout=10000)
+                      form_ok=len(submissions)==1 and submissions[0].get('email')=='test@example.com' and submissions[0].get('language')==lang and submissions[0].get('g-recaptcha-response')=='local-mock-only' and page.locator('#result').get_attribute('data-error')=='false'
                       page.goto(base+slug+'#contacto')
                       other='EN' if lang=='es' else 'ES'
                       link=page.locator('.lang a').filter(has_text=other)
                       link.click()
                       switch_ok=page.url.endswith(('/en/' if lang=='es' else '/')+'#contacto')
-                      result={'language':lang,'width':width,'height':height,'overflow':overflow,'broken_images':bad_images,'active_language':active,'project_links':linkcount,'analytics_before_consent':before,'analytics_after_reject':after,'empty_form_blocked':invalid_blocked,'name_filter':name_filter,'bad_email_blocked':email_blocked,'captcha_missing_blocked':captcha_blocked,'mock_submission_ok':form_ok,'switch_preserves_anchor':switch_ok,'page_errors':errors,'axe_violations':[{'id':v['id'],'impact':v['impact'],'description':v['description'],'nodes':[n['target'] for n in v['nodes']]} for v in a['violations']]}
+                      result={'language':lang,'width':width,'height':height,'overflow':overflow,'broken_images':bad_images,'active_language':active,'project_links':linkcount,'faq_count':faq_count,'faq_open':faq_open,'hero_price':hero_price,'analytics_before_consent':before,'analytics_after_reject':after,'empty_form_blocked':invalid_blocked,'name_filter':name_filter,'bad_email_blocked':email_blocked,'captcha_missing_blocked':captcha_blocked,'mock_submission_ok':form_ok,'switch_preserves_anchor':switch_ok,'page_errors':errors,'axe_violations':[{'id':v['id'],'impact':v['impact'],'description':v['description'],'nodes':[n['target'] for n in v['nodes']]} for v in a['violations']]}
+                      hard=overflow or bad_images or errors or not invalid_blocked or not name_filter or not email_blocked or not captcha_blocked or not form_ok or not switch_ok or faq_count<5 or not faq_open or not hero_price or linkcount<6
+                      if hard:
+                          raise SystemExit('Portfolio audit failed: '+json.dumps(result,ensure_ascii=False))
                       results.append(result)
                       print(json.dumps(result,ensure_ascii=False),flush=True)
                       (out/'browser-results.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))

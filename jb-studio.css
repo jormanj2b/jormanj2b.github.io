@@ -108,3 +108,42 @@ footer .legal-links a:focus-visible,footer .legal-links button:focus-visible,foo
 #contacto .form .privacy-check input[type=checkbox]{flex:0 0 16px;width:16px;height:16px;min-height:16px;margin:2px 0 0;padding:0;accent-color:var(--blue)}
 #contacto .form .privacy-check input[aria-invalid="true"]{outline:1px solid #a33424;outline-offset:2px}
 #contacto .form .contact-error[hidden]{display:none!important}
+
+/* First screen, purchase facts, FAQ and touch targets. */
+@media(min-width:1100px) and (min-height:800px){
+  .hero{min-height:calc(100vh - 74px);display:flex;align-items:center;padding:40px 0 32px}
+  .hero-grid{width:100%}
+}
+.hero .lede{max-width:38ch}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;padding:12px 0;cursor:pointer}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:0 0 auto;font:500 1.35rem/1 Georgia,serif;color:var(--blue)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:0 0 14px;max-width:68ch}
+.process-note{margin:22px 0 0;max-width:68ch;font-size:15px;color:var(--muted)}
+.offer-facts{display:grid;gap:16px;margin:4px 0 28px;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--white)}
+.offer-facts h3{margin:0 0 8px;font-size:18px}
+.offer-facts ul{margin:0;padding-left:1.15rem;display:grid;gap:6px}
+.offer-facts li,.offer-facts .pay-line{font-size:14px;line-height:1.5}
+.offer-facts .pay-line{margin:0;color:var(--ink)}
+#contacto .pay-line{margin:12px 0 0;max-width:46ch;color:var(--ink)}
+.service button,.service-detail,.project-info a,.about a,.filters button,.real-preview-toggle,.bundle-recommendation a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;box-sizing:border-box}
+.service button{padding:8px 0}
+.nav>.btn{min-height:44px;padding:10px 14px}
+.brand{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+.lang a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:8px 12px;box-sizing:border-box}
+.navlinks a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding-inline:8px;box-sizing:border-box}
+#contacto .form .form-privacy a{display:inline-flex;align-items:center;min-height:44px}
+#contacto .fields input,#contacto .fields select{min-height:44px}
+#contacto .privacy-check{min-height:44px}
+@media(max-width:600px){
+  .hero{padding:32px 0 28px}
+  .hero h1{font-size:clamp(34px,9vw,44px)}
+  .hero .actions{flex-direction:column;align-items:stretch}
+  .hero .actions .btn{width:100%}
+  .nav>.btn{min-height:44px;padding:10px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .faq summary::after,.btn,.step,.project,.service{transition:none!important;animation:none!important}
+}
