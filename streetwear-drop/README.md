@@ -1,0 +1,2 @@
+# VOID / UNIT — public static portfolio edition
+Static bilingual adaptation of jb-demo-streetwear-drop. Three catalog products, SVG technical garment studies with color/front/back variants, size guide, local cart, inventory per size/color, simulated orders, cancellation and CSV. No real payment, backend, authentication, AI or WebGL. The original React/R3F project remains separate. No paid services. Reset via demo admin. Prices and garment specifications are illustrative.
