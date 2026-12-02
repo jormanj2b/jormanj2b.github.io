@@ -1,2 +1,2 @@
-// Set true only when the complete photographic assets are uploaded.
-window.VOID_PHOTOS=false;
+// Generated photographic previews for fictional garments.
+window.VOID_PHOTOS=true;
