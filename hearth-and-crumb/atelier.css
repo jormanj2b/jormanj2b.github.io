@@ -26,3 +26,7 @@ body{background:var(--cream);overflow-x:clip}header{background:#f5eee3f5;border-
 .final-art img.final-main{max-width:75%;max-height:78%;object-fit:contain!important}
 .hc-card .hc-media img{transform:none!important;object-fit:contain!important}
 @media(max-width:760px){.hc-hero .hc-primary-art{left:6%;width:76%;top:13%;height:71%}.hc-hero [data-hero="2"] .hc-primary-art{left:7%;width:75%;top:13%;height:71%}.hc-hero .hc-secondary-art{right:3%;width:29%;height:33%;bottom:5%}.chapter-grid .chapter-tile .chapter-image img{padding:10%!important}}
+
+/* Keep every layer blank until the scroll-driven values are set. */
+.atelier-live .atelier-product .atelier-wash{opacity:var(--wash,0)}.atelier-live .atelier-product .atelier-paint{opacity:var(--paint,0)}.atelier-live .atelier-product .atelier-details{opacity:var(--detail,0)}
+@media(prefers-reduced-motion:reduce){.atelier-live .atelier-product .atelier-wash,.atelier-live .atelier-product .atelier-paint,.atelier-live .atelier-product .atelier-details{opacity:1!important}}
