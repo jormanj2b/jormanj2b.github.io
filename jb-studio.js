@@ -114,7 +114,7 @@ if(location.hash==='#agenda'){history.replaceState(null,'','#contacto');document
 (function setupScrollReveal(){
  const preference=window.matchMedia('(prefers-reduced-motion: reduce)');
  if(preference.matches)return;
- const selector='main .section-head, main section > .wrap > .eyebrow, main section > .wrap > h2, main section > .wrap > .intro, main .service, main .pack, main .bundle, main .project, main .process > div, main .about, main .contact-copy, main .form, main .goal-selector, main .plan-card, main .maintenance-card, main .standards, main .faq details';
+ const selector='main .section-head, main section > .wrap > .eyebrow, main section > .wrap > h2, main section > .wrap > .intro, main .service, main .pack, main .bundle, main .project:not(#projects .project), main .process > div, main .about, main .contact-copy, main .form, main .goal-selector, main .plan-card, main .maintenance-card, main .standards, main .faq details';
  const seen=new WeakSet(), pending=new Set();
  let queued=false, disabled=false;
  function show(el,animate){
@@ -175,4 +175,123 @@ if(location.hash==='#agenda'){history.replaceState(null,'','#contacto');document
      const el=document.getElementById(id);if(el)watcher.observe(el,{childList:true});
    });
  }
+})();
+
+/* Portfolio rail: preserve real cards and filters; native scrolling plus optional looping. */
+(function setupPortfolioRail(){
+ function init(){
+  const rail=document.getElementById('projects');
+  if(!rail||rail.dataset.carouselReady)return;
+  rail.dataset.carouselReady='true';
+  rail.classList.add('portfolio-carousel');
+  rail.tabIndex=0;
+  rail.setAttribute('role','region');
+  const spanish=document.documentElement.lang!=='en';
+  const tr=(es,en)=>spanish?es:en;
+  rail.setAttribute('aria-label',tr('Portafolio de proyectos, desplazamiento horizontal','Project portfolio, horizontal scrolling'));
+  const controls=document.createElement('div');
+  controls.className='portfolio-carousel-controls';
+  const hint=document.createElement('p');
+  hint.className='portfolio-carousel-hint';
+  hint.textContent=tr('Desliza para explorar los proyectos','Swipe or drag to explore the projects');
+  const toggle=document.createElement('button');
+  toggle.type='button';toggle.className='portfolio-carousel-toggle';toggle.setAttribute('aria-controls','projects');
+  controls.append(hint,toggle);rail.before(controls);
+  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let originals=[],cycle=0,visible=false,paused=false,hover=false,interacting=false,holdUntil=0,queued=false;
+  let last=0,position=0,wasMoving=false,drag=null,swallowClick=false;
+  function label(){
+   toggle.textContent=paused?tr('▶ Reproducir','▶ Play'):tr('Ⅱ Pausar','Ⅱ Pause');
+   toggle.setAttribute('aria-label',paused?tr('Reanudar desplazamiento automático','Resume automatic scrolling'):tr('Pausar desplazamiento automático','Pause automatic scrolling'));
+  }
+  function removeClones(){for(const card of rail.querySelectorAll(':scope > [data-carousel-clone]'))card.remove();}
+  function rebuild(){
+   queued=false;
+   const old=originals;
+   originals=Array.from(rail.children).filter(c=>c.classList.contains('project')&&!c.hasAttribute('data-carousel-clone')&&!c.hidden);
+   const changed=old.length!==originals.length||old.some((c,i)=>c!==originals[i]);
+   const scroll=changed?0:cycle>0?rail.scrollLeft%cycle:rail.scrollLeft;
+   removeClones();cycle=0;
+   const overflow=rail.scrollWidth>rail.clientWidth+4;
+   controls.hidden=!overflow;toggle.hidden=motion.matches||!overflow;
+   if(!motion.matches&&overflow&&originals.length>1){
+    const fragment=document.createDocumentFragment();
+    originals.forEach((card,i)=>{
+     const copy=card.cloneNode(true);
+     copy.dataset.carouselClone=String(i);
+     copy.setAttribute('aria-hidden','true');
+     copy.classList.remove('jb-reveal-pending','jb-reveal-shown');
+     copy.removeAttribute('id');
+     copy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+     copy.querySelectorAll('a,button,input,select,textarea,[tabindex]').forEach(el=>el.tabIndex=-1);
+     fragment.append(copy);
+    });
+    rail.append(fragment);
+    const firstClone=rail.querySelector(':scope > [data-carousel-clone]');
+    if(firstClone)cycle=firstClone.getBoundingClientRect().left-originals[0].getBoundingClientRect().left;
+   }
+   rail.scrollLeft=scroll;position=rail.scrollLeft;wasMoving=false;label();
+  }
+  function schedule(){if(!queued){queued=true;requestAnimationFrame(rebuild);}}
+  function tick(now){
+   const dt=last?Math.min(now-last,50):0;last=now;
+   const moving=cycle>0&&visible&&!document.hidden&&!motion.matches&&!paused&&!hover&&!interacting&&!rail.matches(':focus-within')&&now>=holdUntil;
+   if(moving){
+    if(!wasMoving)position=rail.scrollLeft%cycle;
+    position=(position+dt*0.032)%cycle;
+    rail.scrollLeft=position;
+   }
+   wasMoving=moving;requestAnimationFrame(tick);
+  }
+  toggle.addEventListener('click',()=>{paused=!paused;label();holdUntil=performance.now()+300;});
+  rail.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover=true;});
+  rail.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hover=false;});
+  rail.addEventListener('pointerdown',e=>{
+   if(e.button!==0)return;
+   interacting=true;swallowClick=false;
+   if(e.pointerType==='mouse')drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:rail.scrollLeft,active:false};
+  });
+  rail.addEventListener('pointermove',e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   const dx=e.clientX-drag.x;
+   if(!drag.active&&Math.abs(dx)>7&&Math.abs(dx)>Math.abs(e.clientY-drag.y)){
+    drag.active=true;swallowClick=true;rail.classList.add('is-dragging');rail.setPointerCapture(e.pointerId);
+   }
+   if(drag.active){e.preventDefault();rail.scrollLeft=drag.left-dx;}
+  });
+  function endPointer(e){
+   if(drag&&drag.id===e.pointerId){if(rail.hasPointerCapture(e.pointerId))rail.releasePointerCapture(e.pointerId);drag=null;rail.classList.remove('is-dragging');}
+   interacting=false;holdUntil=performance.now()+4000;
+   setTimeout(()=>{swallowClick=false;},350);
+  }
+  window.addEventListener('pointerup',endPointer);window.addEventListener('pointercancel',endPointer);
+  rail.addEventListener('dragstart',e=>e.preventDefault());
+  rail.addEventListener('wheel',()=>{holdUntil=performance.now()+4000;},{passive:true});
+  rail.addEventListener('click',e=>{
+   if(swallowClick){e.preventDefault();e.stopImmediatePropagation();swallowClick=false;return;}
+   const button=e.target.closest('[data-carousel-clone] button');
+   if(button){
+    const card=button.closest('[data-carousel-clone]');
+    const index=Array.from(card.querySelectorAll('button')).indexOf(button);
+    const original=originals[Number(card.dataset.carouselClone)]?.querySelectorAll('button')[index];
+    if(original){e.preventDefault();e.stopImmediatePropagation();original.click();}
+   }
+  },true);
+  rail.addEventListener('keydown',e=>{
+   if(e.target!==rail)return;
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();holdUntil=performance.now()+4000;
+    rail.scrollBy({left:(e.key==='ArrowRight'?1:-1)*(originals[0]?.offsetWidth||rail.clientWidth),behavior:motion.matches?'auto':'smooth'});
+   }
+  });
+  if('IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;},{threshold:0.15}).observe(rail);else visible=true;
+  if('MutationObserver' in window)new MutationObserver(records=>{
+   if(records.some(r=>Array.from(r.addedNodes).concat(Array.from(r.removedNodes)).some(n=>n.nodeType===1&&n.classList.contains('project')&&!n.hasAttribute('data-carousel-clone'))))schedule();
+  }).observe(rail,{childList:true});
+  if('ResizeObserver' in window){let width=rail.clientWidth;new ResizeObserver(()=>{if(width!==rail.clientWidth){width=rail.clientWidth;schedule();}}).observe(rail);}
+  else window.addEventListener('resize',schedule,{passive:true});
+  if(motion.addEventListener)motion.addEventListener('change',schedule);
+  rebuild();requestAnimationFrame(tick);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else if(document.readyState==='interactive')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
