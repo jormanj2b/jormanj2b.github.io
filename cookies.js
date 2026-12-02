@@ -10,7 +10,7 @@
   var base = me ? me.src.replace(/cookies\.js(\?.*)?$/, '') : '';
   var KEY = 'ck-' + (ds.key || location.pathname.split('/')[1] || 'raiz');
   var isStudio = ds.key === 'raiz';
-  var VERSION = isStudio ? 3 : 1, MAX_AGE = 365 * 24 * 3600e3; // ask again after 12 months
+  var VERSION = isStudio ? 4 : 1, MAX_AGE = 365 * 24 * 3600e3; // ask again after 12 months
   var LANG = ((ds.lang || document.documentElement.lang || 'es') + '').toLowerCase().slice(0, 2);
   if (LANG !== 'en') LANG = 'es';
   var I18N = {
@@ -76,8 +76,8 @@
   if (isStudio) {
     CATS.forEach(function (cat) {
       if (cat.id === 'analitica') cat.desc = LANG === 'en' ?
-        'Google Analytics 4 and GoatCounter measure visits and interactions only with your permission. Google Analytics may use _ga and _ga_* cookies to distinguish browsers and sessions.' :
-        'Google Analytics 4 y GoatCounter miden visitas e interacciones solo con tu permiso. Google Analytics puede usar cookies _ga y _ga_* para distinguir navegadores y sesiones.';
+        'Google Analytics 4 and GoatCounter measure visits; Microsoft Clarity records masked interactions and heatmaps. All require analytics consent. Google and Clarity may use optional session cookies.' :
+        'Google Analytics 4 y GoatCounter miden visitas; Microsoft Clarity registra interacciones enmascaradas y mapas de calor. Todos requieren permiso de analítica y pueden utilizar cookies opcionales de sesión.';
       if (cat.id === 'marketing') cat.desc = LANG === 'en' ?
         'Permits optional marketing tags through Google Tag Manager. No advertising tags are currently active.' :
         'Permite etiquetas opcionales de marketing mediante Google Tag Manager. Actualmente no hay etiquetas publicitarias activas.';
@@ -111,7 +111,7 @@
     pushConsent('update', googleConsent(choice));
     window.dataLayer.push({event: 'jb_consent_update',
       jb_analytics: !!choice.analitica, jb_marketing: !!choice.marketing});
-    if (!gtmLoaded && (choice.analitica || choice.marketing)) {
+    if (!gtmLoaded && choice.analitica) {
       gtmLoaded = true;
       window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
       var script = document.createElement('script');
@@ -135,7 +135,21 @@
     // Reload after revocation so previously activated scripts are not retained.
     if (isStudio && previous && ((previous.analitica && !c.analitica) || (previous.marketing && !c.marketing))) {
       if (read() && read().date === c.date) {
-        if (!c.analitica) window['ga-disable-G-YM7CZR1NV0'] = true;
+        if (!c.analitica) {
+          window['ga-disable-G-YM7CZR1NV0'] = true;
+          // Remove optional first-party analytics identifiers on revocation.
+          document.cookie.split(';').forEach(function (entry) {
+            var name = entry.split('=')[0].trim();
+            if (/^(?:_ga(?:_.*)?|_clck|_clsk)$/.test(name)) {
+              document.cookie = name + '=; Max-Age=0; path=/';
+              document.cookie = name + '=; Max-Age=0; path=/; domain=' + location.hostname;
+              document.cookie = name + '=; Max-Age=0; path=/; domain=.jormanbravo.com';
+            }
+          });
+        }
+        if (typeof window.clarity === 'function') {
+          window.clarity('consentv2', {analytics_Storage: c.analitica ? 'granted' : 'denied', ad_Storage: 'denied'});
+        }
         location.reload(); return c;
       }
     }
