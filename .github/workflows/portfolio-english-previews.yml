@@ -1,6 +1,11 @@
 name: Generate project previews
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/compose-demo-previews.py'
+      - '.github/workflows/portfolio-english-previews.yml'
 permissions:
   contents: write
 concurrency:
