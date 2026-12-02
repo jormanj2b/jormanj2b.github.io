@@ -1,1 +1,0 @@
-let serverMode=false;const waUrl=()=> 'https://wa.me/';

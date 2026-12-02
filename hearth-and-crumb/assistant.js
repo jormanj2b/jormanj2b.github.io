@@ -1,31 +1,94 @@
 'use strict';
-/* Hearth & Crumb: deterministic bilingual catalog assistant. No API, storage or personal data. */
-(function(){
-const en=document.documentElement.lang==='en';
-const norm=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
-const aliases=[['chocolate clasico','classic chocolate'],['red velvet'],['zanahoria','carrot cake'],['cheesecake de frutos rojos','berry cheesecake','mixed berry cheesecake'],['cheesecake de mango','mango cheesecake'],['chocolate y avellanas','chocolate and hazelnut'],['dulce de leche'],['tiramisu'],['milhojas','mille feuille'],['chocolate y dulce de leche','chocolate and dulce de leche'],['croissant'],['pan artesanal','artisan bread','sourdough'],['brioche'],['panecillo con semillas','seeded roll'],['laminado de chocolate','chocolate pastry'],['alfajores'],['galleta de jengibre','gingerbread'],['chocolate y caramelo','chocolate caramel'],['macarons'],['brownies','brownie'],['galletas red velvet','red velvet cookies'],['galletas artesanales','artisan cookies'],['caja de macarons','macaron gift box'],['caja de dulces','pastry gift box'],['caja navidena','holiday gift box']];
-function answer(raw){
- const q=norm(raw); if(!q)return en?'Type a question about our catalog.':'Escribe una pregunta sobre el catálogo.';
- const allergy=/alerg|allerg|gluten|trigo|wheat|leche|milk|dairy|huevo|egg|nut|nuez|soy|soja|celiac|vegan|vegano/.test(q);
- const hits=products.flatMap(p=>[norm(p.name),...(aliases[p.id]||[])].filter(a=>a&&(' '+q+' ').includes(' '+a+' ')).map(a=>({p,n:a.length}))).sort((a,b)=>b.n-a.n);
- if(hits.length){const p=hits[0].p;let rows=p.variants.map((v,i)=>({v,m:meta[`${p.id}-${i}`]})).filter(x=>x.m&&x.m.active);const want=/porcion|slice/.test(q)?['Porción','Slice']:/petit|mini/.test(q)?['Petit']:/entera|whole/.test(q)?['Entera','Whole']:null;if(want&&rows.some(x=>want.includes(x.v.label)))rows=rows.filter(x=>want.includes(x.v.label));if(allergy)return p.name+': '+rows.map(x=>`${x.v.label}: ${x.m.allergens}`).join('; ')+ (en?'. Possible allergens only; recipes and cross-contact are unverified. Do not rely on this to decide whether food is safe.':'. Alérgenos posibles, no confirmados. No uses esta información para decidir si el alimento es seguro; verifica receta y contaminación cruzada.');return p.name+'\n'+rows.map(({v,m})=>`${v.label} · ${money(v.price)} · ${m.size} · ${en?'minimum':'mínimo'} ${m.min} · ${m.lead||24} h`).join('\n')+(en?'\nIllustrative prices and preparation times; no real orders.':'\nPrecios y tiempos orientativos; no hay pedidos reales.');}
- if(allergy)return en?'Allergen information is illustrative and unverified. Ask about a specific product; no product is guaranteed allergy-safe.':'Los alérgenos son orientativos y no están verificados. Pregunta por un producto concreto; ninguno tiene garantía de ser seguro para alergias.';
- if(/horario|hours|open|close|abre|cierra/.test(q))return en?'Demo hours: 8:00 AM–8:00 PM.':'Horario de demostración: 8:00–20:00.';
- if(/ubicacion|direccion|location|address|donde|where|telefono|phone|whatsapp|contact/.test(q))return en?'Fictional bakery in Doral, Florida. Contact and WhatsApp are demonstrations only.':'Panadería ficticia en Doral, Florida. El contacto y WhatsApp son solo demostrativos.';
- if(/entrega|delivery|pickup|retiro|envio|shipping/.test(q))return en?'The checkout demonstrates pickup or delivery, subject to confirmation. No real deliveries.':'El proceso de compra simula retiro o domicilio, sujetos a confirmación. No hay entregas reales.';
- if(/pedido|comprar|checkout|order|buy|pago|payment/.test(q))return en?'Choose a product and quantity, add to your bag, then review a sample order. No payment or real submission.':'Elige un producto y cantidad, añádelo a la bolsa y revisa el pedido de prueba. No se cobra ni se envía una solicitud real.';
- if(/tiempo|prepar|anticip|lead|how long/.test(q))return en?'Whole cakes and gifts: 48 h; other products: typically 24 h in this demo.':'Tortas enteras y regalos: 48 h; otros productos: normalmente 24 h en esta demo.';
- if(/tamano|size|minimum|minimo|cantidad|quantity/.test(q))return en?'Whole cakes are large; breads and pastries medium; petit cakes and slices small. Slices start at 1. Ask about a specific product for its minimum.':'Tortas enteras grandes; panes y laminados medianos; petit y porciones pequeños. Las porciones se venden desde 1 unidad. Consulta un producto para conocer su mínimo.';
- if(/catalog|menu|producto|product|torta|cake|panader|bakery|regalo|gift/.test(q))return en?'Browse Cakes, Petit, Slices, Bakery, Cookies & sweets and Gifts. Ask about a named product for price, size and minimum.':'Explora Tortas, Petit, Porciones, Panadería, Galletas y dulces y Regalos. Pregunta por un producto concreto para consultar precio, tamaño y mínimo.';
- if(/hola|hello|hi|buenas/.test(q))return en?'Hello! Ask me about prices, minimum quantities, allergens or preparation.':'¡Hola! Pregúntame por precios, cantidades mínimas, alérgenos o elaboración.';
- return en?'I cannot confirm that from this demo. Try a product name, hours, delivery or preparation time.':'No puedo confirmar eso con los datos de esta demo. Prueba con un producto, horario, entrega o tiempo de elaboración.';
-}
-const chat=document.querySelector('#chat');if(!chat)return;
-chat.onclick=null;chat.querySelectorAll('[data-answer]').forEach(b=>b.remove());const old=chat.querySelector('#reply');if(old)old.remove();
-const log=document.createElement('div');log.className='hc-chat-log';log.setAttribute('role','log');log.setAttribute('aria-live','polite');const form=document.createElement('form');form.className='hc-chat-form';const field=document.createElement('input');field.type='text';field.maxLength=240;field.autocomplete='off';field.required=true;field.placeholder=en?'Ask about the catalog…':'Pregunta sobre el catálogo…';field.setAttribute('aria-label',field.placeholder);const send=document.createElement('button');send.type='submit';send.textContent=en?'Send':'Enviar';form.append(field,send);chat.append(log,form);
-function line(text,who){const div=document.createElement('div');div.className='hc-chat-'+who;div.textContent=text;log.append(div);while(log.children.length>14)log.firstElementChild.remove();log.scrollTop=log.scrollHeight;}
-function ask(q){q=q.trim().slice(0,240);if(!q)return;line(q,'user');line(answer(q),'bot');}
-form.addEventListener('submit',e=>{e.preventDefault();ask(field.value);field.value='';});
-const quick=document.createElement('div');quick.className='hc-chat-quick';for(const q of en?['Croissant price','Red Velvet slice','Allergens','Delivery']:['Precio del croissant','Porción Red Velvet','Alérgenos','Entrega']){const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>ask(q);quick.append(b)}chat.insertBefore(quick,log);line(en?'Demo assistant · Please do not enter personal data.':'Asistente de demostración · No introduzcas datos personales.','bot');
-window.HCAnswer=answer;
+
+// Answers use the same bilingual catalog as the shop and its management panel.
+(() => {
+  const dialog = one('#assistant');
+  const log = one('#assistant-log');
+  const field = one('#assistant-input');
+  const topics = one('#assistant-topics');
+  const aliases = [
+    ['chocolate clasico', 'classic chocolate'], ['red velvet'], ['zanahoria', 'carrot cake'],
+    ['cheesecake de frutos rojos', 'berry cheesecake', 'mixed berry cheesecake'],
+    ['cheesecake de mango', 'mango cheesecake'], ['chocolate y avellanas', 'chocolate and hazelnut'],
+    ['dulce de leche'], ['tiramisu'], ['milhojas', 'mille feuille'], ['chocolate y dulce de leche', 'chocolate and dulce de leche'],
+    ['croissant'], ['pan artesanal', 'artisan bread', 'sourdough'], ['brioche'], ['panecillo con semillas', 'seeded roll'],
+    ['laminado de chocolate', 'chocolate pastry'], ['alfajores'], ['galleta de jengibre', 'gingerbread'],
+    ['chocolate y caramelo', 'chocolate caramel'], ['macarons'], ['brownies', 'brownie'], ['galletas red velvet', 'red velvet cookies'],
+    ['galletas artesanales', 'artisan cookies'], ['caja de macarons', 'macaron gift box'],
+    ['caja de dulces', 'pastry gift box'], ['caja navidena', 'holiday gift box']
+  ];
+  const family = (item) => item.id.split('-')[0];
+  const words = (value) => normalized(value).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const catalog = new Map();
+  for (const item of menu) {
+    const id = family(item);
+    const variants = catalog.get(id) ?? [];
+    variants.push(item);
+    catalog.set(id, variants);
+  }
+
+  function answer(raw) {
+    const question = words(raw);
+    const allergen = /alerg|allerg|gluten|trigo|wheat|leche|milk|dairy|huevo|egg|nuez|nuts|soy|soja|celiac|vegan/.test(question);
+    const matches = [...catalog.entries()].flatMap(([id, rows]) =>
+      [words(rows[0].name), ...(aliases[id] || [])]
+        .filter((name) => ` ${question} `.includes(` ${name} `))
+        .map((name) => ({ length: name.length, rows }))
+    ).sort((a, b) => b.length - a.length);
+    const product = matches[0]?.rows;
+    const allergyNote = t('Datos de muestra. Confirma los ingredientes y el riesgo de contaminación cruzada con la pastelería.', 'Sample data. Check ingredients and possible cross-contact with the bakery.');
+    if (product) {
+      const variant = /\b(porcion|slice)\b/.test(question) ? /porcion|slice/ :
+        /\b(petit|mini)\b/.test(question) ? /petit/ : /\b(entera|whole)\b/.test(question) ? /entera|whole/ : null;
+      const filtered = variant ? product.filter((item) => variant.test(words(item.label))) : product;
+      const rows = filtered.length ? filtered : product;
+      const lines = rows.map((item) => allergen
+        ? `${item.label}: ${item.allergens}`
+        : `${item.label} · ${money.format(item.price)} · ${t('mínimo', 'minimum')} ${item.min} · ${item.lead ? `${item.lead} h` : t('en el día', 'same day')}`);
+      return [rows[0].name, ...lines, allergen ? allergyNote : t('Precios y plazos de muestra.', 'Sample prices and lead times.')].join('\n');
+    }
+    if (allergen) return t('Pregúntame por un producto concreto para ver sus alérgenos de muestra.', 'Ask about a specific product for sample allergen information.') + ' ' + allergyNote;
+    if (/horario|hours|open|close|abre|cierra/.test(question)) return t('Nuestro horario de muestra es de 8:00 a 20:00.', 'Our sample hours are 8 am to 8 pm.');
+    if (/ubicacion|direccion|location|address|donde|where|whatsapp|contact/.test(question)) return t('La dirección de muestra es Calle del Horno 100, Doral, Florida. Está en la sección Visítanos.', 'Our sample address is 100 Oven Street, Doral, Florida. Find it in Visit us.');
+    if (/retiro|pickup|recoger|pedido|comprar|order|delivery|entrega|envio|pago|payment/.test(question)) return t('Elige un producto en el catálogo, añádelo a la bolsa y selecciona una fecha de retiro. El pedido se simula sin cobros ni envíos.', 'Choose an item, add it to your bag and pick a pickup date. The order is simulated, with no payment or delivery.');
+    if (/tiempo|prepara|anticip|lead|how long/.test(question)) return t('El tiempo de preparación aparece en la ficha de cada producto. La bolsa calcula la primera fecha disponible.', 'Lead times appear on each product page. The bag calculates the earliest available date.');
+    return t('Puedo ayudarte con productos, precios, horarios y retiro. Prueba «Precio del croissant» o «¿Cómo retiro mi pedido?».', 'I can help with products, prices, hours and pickup. Try “Croissant price” or “How do I pick up my order?”');
+  }
+
+  function line(text, sender) {
+    const entry = document.createElement('p');
+    entry.className = `assistant-${sender}`;
+    entry.textContent = text;
+    log.append(entry);
+    while (log.children.length > 16) log.firstElementChild.remove();
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function ask(raw) {
+    const question = raw.trim();
+    if (!question) return;
+    line(question, 'you');
+    line(answer(question), 'reply');
+  }
+
+  for (const prompt of t(['Precio del croissant', 'Porción Red Velvet', 'Horario', 'Retiro'], ['Croissant price', 'Red Velvet slice', 'Hours', 'Pickup'])) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'button button-outline';
+    button.textContent = prompt;
+    button.addEventListener('click', () => ask(prompt));
+    topics.append(button);
+  }
+
+  one('#assistant-open').addEventListener('click', () => {
+    dialog.showModal();
+    dialog.querySelector('[data-close]').focus();
+  });
+  one('#assistant-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    ask(field.value);
+    field.value = '';
+    field.focus();
+  });
+  line(t('¡Hola! Puedo ayudarte con el catálogo, el horario o los pedidos para retirar.', 'Hi! Ask me about the menu, our hours or pickup orders.'), 'reply');
 })();
