@@ -70,9 +70,11 @@ dialog img{object-fit:contain;object-position:center;background:#202124}
  .card .case-cta{font-size:11px}
 }
 
-/* Sharp foreground: keep perspective on rear projects, not the readable preview. */
+/* One perspective projection per slot, including the featured project. */
 @media(min-width:901px) and (pointer:fine){
- .slot.featured .card,.slot.featured .card:hover,.slot.featured .card:focus-visible{transform:none;backface-visibility:visible;will-change:auto}
- .slot.sharp-rest{will-change:auto;transform:none}
+ .cards{perspective:none;transform:none;will-change:auto}
+ .slot{transform-origin:0 0;will-change:transform}
+ .slot.sharp-rest{will-change:auto}
+ .slot .card,.slot .card:hover,.slot .card:focus-visible{transform:none;backface-visibility:visible;will-change:auto}
 }
 .card>img,.featured .card>img{image-rendering:auto;filter:none;opacity:1;transform:none}
