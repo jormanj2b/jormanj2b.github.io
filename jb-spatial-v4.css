@@ -145,3 +145,5 @@ body.jb-spatial-home .standards p{font-size:13px;margin:0}
 @media(prefers-reduced-motion:reduce){body.jb-spatial-home .service,body.jb-spatial-home .plan-card{transition:none}body.jb-spatial-home .service:hover,body.jb-spatial-home .plan-card:hover{transform:none}}
 #jb-spatial .sp-price-note{margin-top:16px}
 @media(max-width:900px),(pointer:coarse){#jb-spatial .sp-mouse{display:none}}
+#jb-spatial .sp-intro .sp-price-note{margin-top:16px}
+body.jb-spatial-home #web-offer-facts[hidden]{display:none}
