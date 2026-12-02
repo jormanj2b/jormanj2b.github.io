@@ -25,3 +25,14 @@ Los proyectos 02–06 son negocios ficticios. Las fotos de esas demos se generar
 La sección `#contacto` es un formulario (nombre, negocio, tipo de sitio, canal y dato de contacto). No hay agenda ni reserva de llamada. Hoy el formulario no envía nada a ningún servidor. Arma un resumen, lo copia al portapapeles y ofrece enviarlo por Freelancer o Workana. Si más adelante quieres recibir las solicitudes directo en tu correo, crea un formulario gratis en Formspree o similar, pega su URL en `CFG.ENDPOINT` y añade ese dominio a `connect-src` en la CSP de `index.html`.
 
 El número de teléfono no se publica en el sitio.
+
+## Home pricing (single source of truth)
+
+Prices are defined only in `jb-studio.js` (`data.es` / `data.en`: plans, maintenance, packs, `bundlePrice`) and in `jb-project-catalog.js` (project types, e.g. Landing express). After changing a price:
+
+```sh
+node scripts/check-pricing.mjs --write   # regenerates the JSON-LD OfferCatalog in index.html and en/index.html
+node scripts/check-pricing.mjs           # fails if visible copy, meta tags, JSON-LD, FAQ or static fallbacks disagree
+```
+
+Update the static mirrors it reports (service cards, price note, meta descriptions) and the OG artwork (`img/og.jpg`, `img/og-en.jpg`) if the headline price changes.

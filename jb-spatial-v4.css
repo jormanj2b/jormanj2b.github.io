@@ -45,3 +45,103 @@ body.jb-spatial-home .strip{border-top:1px solid #e0d5c3}
 @media(min-width:901px) and (pointer:fine){#jb-spatial .sp-hero .sp-intro{padding-top:clamp(46px,9vh,110px);padding-bottom:30px}#jb-spatial .sp-filters{padding-top:12px;padding-bottom:20px}}
 @media(max-width:900px),(pointer:coarse){#jb-spatial .sp-hero .sp-intro{padding:42px 5% 22px}#jb-spatial .sp-filters{padding:12px 5% 22px}body.jb-spatial-home .top .wrap.nav{min-height:70px;padding-block:10px}}
 @media(prefers-reduced-motion:reduce){#jb-spatial{scroll-behavior:auto}}
+
+/* ==== Home palette + polish (Phase 3). Scoped to the two home pages. ====
+   Light: warm paper, ink, burnt copper accent (#8E4A1C, 5.4:1+ on every paper tone).
+   Dark: obsidian surfaces shared by the canvas, agencies, featured cards and footer, with the canvas amber. */
+body.jb-spatial-home{--paper:#F7F2E9;--paper-deep:#EFE7DA;--card:#FCF9F3;--ink:#1A1917;--ink-soft:#48423A;--muted:#48423A;--line:#DDD3C3;--accent:#8E4A1C;--obsidian:#0B0B0D;--obsidian-2:#131315;--line-dark:#2A2A2E;--amber:#F0B47A;--on-dark:#F3EFE9;--on-dark-soft:#C9C1B7;background-color:var(--paper)}
+html.sp-lock{overflow:hidden}
+body.jb-spatial-home .flush{margin:0}
+body.jb-spatial-home .sp-noscript{padding:16px 4.5%;margin:0;color:var(--on-dark)}
+body.jb-spatial-home .sp-noscript a{color:var(--amber);text-decoration:underline}
+body.jb-spatial-home button:focus-visible,body.jb-spatial-home a:focus-visible,body.jb-spatial-home input:focus-visible,body.jb-spatial-home select:focus-visible,body.jb-spatial-home textarea:focus-visible,body.jb-spatial-home summary:focus-visible{outline-color:var(--accent)}
+body.jb-spatial-home #agencias :focus-visible,body.jb-spatial-home footer :focus-visible{outline-color:var(--amber)}
+
+/* Seam between the dark canvas and the paper sections */
+body.jb-spatial-home .strip{background:var(--obsidian-2);border-top:1px solid var(--line-dark);border-bottom:0}
+body.jb-spatial-home .strip span{color:var(--on-dark)}
+body.jb-spatial-home .strip span:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.8 8.4c1.3.9 2.2 2.2 2.8 3.1 1.5-2.7 3.3-4.8 6.6-6.4' fill='none' stroke='%23F0B47A' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
+
+/* Light sections */
+body.jb-spatial-home .eyebrow{color:var(--accent)}
+body.jb-spatial-home .service,body.jb-spatial-home .plan-card,body.jb-spatial-home .maintenance-card,body.jb-spatial-home .form,body.jb-spatial-home .offer-facts,body.jb-spatial-home .goal-selector{background:var(--card);border-color:#2A2825}
+body.jb-spatial-home .service:not(.feature) .price,body.jb-spatial-home .plan-card:not(.preferred) .price,body.jb-spatial-home .maintenance-card .price{color:var(--accent)}
+body.jb-spatial-home .service:hover,body.jb-spatial-home .plan-card:hover{transform:translateY(-2px)}
+body.jb-spatial-home .service,body.jb-spatial-home .plan-card{transition:transform .18s ease,border-color .18s ease}
+body.jb-spatial-home .service.feature,body.jb-spatial-home .plan-card.preferred{background:var(--obsidian-2);border-color:var(--obsidian-2);color:var(--on-dark)}
+body.jb-spatial-home .service.feature .price,body.jb-spatial-home .plan-card.preferred .price{color:var(--amber)}
+body.jb-spatial-home .service.feature .n,body.jb-spatial-home .service.feature button,body.jb-spatial-home .service.feature a,body.jb-spatial-home .plan-card.preferred li:before{color:var(--on-dark)}
+body.jb-spatial-home .service.feature p,body.jb-spatial-home .plan-card.preferred ul{color:var(--on-dark-soft)}
+body.jb-spatial-home .faq summary::after{color:var(--accent)}
+body.jb-spatial-home .about a:hover,body.jb-spatial-home .service-detail:hover{color:var(--accent)}
+body.jb-spatial-home #contacto,body.jb-spatial-home .contact{background:var(--paper-deep)}
+body.jb-spatial-home #contacto .contact-next li::before{color:var(--accent)}
+body.jb-spatial-home .process-band{background:var(--paper-deep);padding-block:56px}
+body.jb-spatial-home .process-band .process strong{background:var(--card);border-color:var(--accent);color:var(--accent)}
+body.jb-spatial-home #sobre{padding-block:56px}
+
+/* Dark sections share the canvas surface */
+body.jb-spatial-home #agencias{background:var(--obsidian);color:var(--on-dark);border-top:1px solid var(--line-dark)}
+body.jb-spatial-home #agencias .eyebrow{color:var(--amber)}
+body.jb-spatial-home #agencias .intro,body.jb-spatial-home #agencias .pack p,body.jb-spatial-home #agencias .pack li,body.jb-spatial-home #agencias .bundle p{color:var(--on-dark-soft)}
+body.jb-spatial-home #agencias .pack,body.jb-spatial-home #agencias .bundle{background:var(--obsidian-2);border-color:var(--line-dark)}
+body.jb-spatial-home #agencias .amount{color:var(--amber)}
+body.jb-spatial-home footer{background:var(--obsidian);color:var(--on-dark-soft);border-top:1px solid var(--line-dark)}
+body.jb-spatial-home footer a,body.jb-spatial-home footer button{color:var(--on-dark)}
+
+/* Warranty + maintenance: one compact block (coverage table | care plans) */
+body.jb-spatial-home #maintenance.care-block{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:24px 36px;margin-top:28px;padding:26px 28px;background:var(--paper-deep);border:1.5px solid var(--line);border-radius:18px}
+body.jb-spatial-home #maintenance.care-block[hidden]{display:none}
+body.jb-spatial-home .care-block .care-cover>h3{font-family:var(--display);font-size:26px;line-height:1.15;margin:0 0 8px}
+body.jb-spatial-home .care-block .intro{font-size:14.5px;margin:0 0 14px;max-width:62ch}
+body.jb-spatial-home .coverage-wrap{overflow-x:auto}
+body.jb-spatial-home .coverage{width:100%;border-collapse:collapse;font-size:14px;line-height:1.4}
+body.jb-spatial-home .coverage th,body.jb-spatial-home .coverage td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}
+body.jb-spatial-home .coverage thead th{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);border-bottom-color:#2A2825}
+body.jb-spatial-home .coverage tbody th{font-family:var(--display);font-size:16px;font-weight:600;color:var(--ink);white-space:nowrap}
+body.jb-spatial-home .coverage tbody tr:last-child>*{border-bottom:0}
+body.jb-spatial-home .care-plans>h4{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:6px 0 12px}
+body.jb-spatial-home .care-plans #maintenanceGrid{display:grid;grid-template-columns:1fr;gap:10px;margin:0}
+body.jb-spatial-home .care-plans .maintenance-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 12px;padding:13px 16px;border-radius:12px;border-width:1px}
+body.jb-spatial-home .care-plans .maintenance-card h4{font-size:17px;margin:0}
+body.jb-spatial-home .care-plans .maintenance-card .price{margin:0;font-size:13px;text-align:right}
+body.jb-spatial-home .care-plans .maintenance-card .price strong{font-size:22px}
+body.jb-spatial-home .care-plans .maintenance-card>p:not(.price){grid-column:1/-1;font-size:13px;line-height:1.45}
+body.jb-spatial-home .care-plans .plan-note{font-size:12.5px;margin:12px 0 0}
+
+/* Work standard: one line of checks + terms */
+body.jb-spatial-home .standards{margin-top:26px;padding-top:20px}
+body.jb-spatial-home .standards h3{font-size:22px;margin:0 0 10px}
+body.jb-spatial-home .standards ul{display:flex;flex-wrap:wrap;gap:8px 26px;list-style:none;padding:0;margin:0 0 10px}
+body.jb-spatial-home .standards li{display:flex;align-items:flex-start;gap:8px;color:var(--ink)}
+body.jb-spatial-home .standards li:before{content:"";flex:0 0 16px;width:16px;height:16px;margin-top:3px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.8 8.4c1.3.9 2.2 2.2 2.8 3.1 1.5-2.7 3.3-4.8 6.6-6.4' fill='none' stroke='%238E4A1C' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat}
+body.jb-spatial-home .standards p{font-size:13px;margin:0}
+
+/* Configurator: demo starting point */
+#projectBuilder .jb-proposal-origin{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--accent,#8E4A1C);background:#8E4A1C12;font-size:14px;font-weight:600;color:var(--ink,#1A1917)}
+#projectBuilder .jb-proposal-origin[hidden]{display:none}
+
+/* Canvas controls: 44px targets everywhere; visible under the rail on touch screens */
+#jb-spatial .sp-canvas-controls button{width:44px;height:44px;border-color:#ffffff4a;color:#f3efe9}
+#jb-spatial .sp-canvas-controls #sp-counter{color:#d9d0c6}
+#jb-spatial dialog .sp-close{min-height:46px;height:46px;align-items:center;justify-content:center;padding:0}
+@media(max-width:900px),(pointer:coarse){
+  #jb-spatial .sp-cards{overflow-y:hidden;touch-action:pan-x pan-y;overscroll-behavior-x:contain}
+  #jb-spatial .sp-canvas-controls{display:flex;position:static;justify-content:center;width:max-content;margin:0 auto 6px;padding:0;background:transparent;backdrop-filter:none;gap:16px}
+  #jb-spatial .sp-canvas-controls button{width:44px;height:44px;font-size:18px}
+}
+@media(max-width:760px){
+  body.jb-spatial-home #maintenance.care-block{grid-template-columns:1fr;padding:18px}
+  body.jb-spatial-home .coverage thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  body.jb-spatial-home .coverage,body.jb-spatial-home .coverage tbody{display:block}
+  body.jb-spatial-home .coverage tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  body.jb-spatial-home .coverage tr:last-child{border-bottom:0}
+  body.jb-spatial-home .coverage tbody th{grid-column:1/-1;padding:0;border:0}
+  body.jb-spatial-home .coverage td{padding:0;border:0;font-size:13.5px}
+  body.jb-spatial-home .coverage td:last-child{grid-column:1/-1}
+  body.jb-spatial-home .coverage td::before{content:attr(data-label);display:block;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+  body.jb-spatial-home .process-band,body.jb-spatial-home #sobre{padding-block:44px}
+}
+@media(prefers-reduced-motion:reduce){body.jb-spatial-home .service,body.jb-spatial-home .plan-card{transition:none}body.jb-spatial-home .service:hover,body.jb-spatial-home .plan-card:hover{transform:none}}
+#jb-spatial .sp-price-note{margin-top:16px}
+@media(max-width:900px),(pointer:coarse){#jb-spatial .sp-mouse{display:none}}
