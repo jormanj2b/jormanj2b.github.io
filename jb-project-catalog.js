@@ -24,7 +24,7 @@
       "Digital catalog",
       -1,
       false,
-      290,
+      350,
       "Catálogo inicial de hasta 15 productos, contenido suministrado y contacto; sin carrito ni panel.",
       "Starter catalog of up to 15 supplied products and contact; no cart or dashboard."
     ],
@@ -34,7 +34,7 @@
       "Online store",
       -1,
       false,
-      590,
+      950,
       "Tienda inicial basada en plataforma compatible, hasta 15 productos y carrito; pagos, inventario avanzado y licencias aparte.",
       "Starter store on a compatible platform, up to 15 products and cart; payments, advanced stock and licenses separate."
     ],
@@ -44,9 +44,59 @@
       "Custom system",
       -1,
       false,
-      850,
+      1500,
       "Sistema piloto de un proceso y alcance limitado; no equivale a un ERP completo.",
       "Pilot system for one limited-scope process; not a full ERP."
+    ],
+    [
+      "catalog-managed",
+      "Catálogo autoadministrable",
+      "Editable catalog",
+      -1,
+      false,
+      650,
+      "Hasta 15 productos suministrados y panel sencillo de edición de catálogo; sin carrito ni inventario avanzado.",
+      "Up to 15 supplied products and a simple catalog editing panel; no cart or advanced inventory."
+    ],
+    [
+      "booking-standard",
+      "Reservas con integración estándar",
+      "Standard booking integration",
+      -1,
+      false,
+      550,
+      "Web inicial con integración de una herramienta de reservas existente y compatible; licencias aparte.",
+      "Starter website with integration of one existing compatible booking tool; licenses separate."
+    ],
+    [
+      "booking-custom",
+      "Sistema de reservas personalizado",
+      "Custom booking system",
+      -1,
+      false,
+      950,
+      "Sistema inicial de citas con un calendario y reglas básicas de disponibilidad; pagos y roles avanzados aparte.",
+      "Starter appointment system with one calendar and basic availability rules; payments and advanced roles separate."
+    ],
+    [
+      "cinematic",
+      "Web cinematográfica / scrollytelling",
+      "Cinematic website / scrollytelling",
+      -1,
+      false,
+      900,
+      "Experiencia narrativa de alcance limitado con animaciones al desplazarse; contenidos, escenas y dispositivos acordados por escrito.",
+      "Limited-scope narrative experience with scroll animations; content, scenes and devices agreed in writing."
+    ],
+    [
+      "immersive",
+      "Experiencia 3D avanzada",
+      "Advanced 3D experience",
+      -1,
+      false,
+      1500,
+      "Experiencia 3D interactiva de alcance inicial; modelos, escenas, rendimiento e integraciones se cotizan según requisitos.",
+      "Starter interactive 3D experience; models, scenes, performance and integrations quoted to requirements."
     ],
     [
       "automation",
@@ -61,7 +111,7 @@
       "Business chatbot",
       -1,
       false,
-      180,
+      350,
       "Asistente web básico de preguntas frecuentes con una fuente de información; consumo, infraestructura y canales adicionales aparte.",
       "Basic web FAQ assistant with one knowledge source; usage, infrastructure and additional channels separate."
     ],
@@ -124,7 +174,7 @@
       "Contactos, etiquetas y seguimiento básico.",
       "Contacts, tags and basic follow-up.",
       "addon",
-      150
+      200
     ],
     [
       "booking",
@@ -174,7 +224,7 @@
       "Gestión básica de contenido y registros; alcance acordado.",
       "Basic content and record management; agreed scope.",
       "addon",
-      180
+      350
     ],
     [
       "inventory",
@@ -194,7 +244,7 @@
       "Autenticación y roles básicos; revisión de seguridad.",
       "Authentication and basic roles; security review.",
       "addon",
-      130
+      250
     ],
     [
       "excel",
@@ -324,7 +374,7 @@
       "Una integración sencilla con API documentada; permisos y costes de uso aparte.",
       "One simple documented API integration; permissions and usage costs separate.",
       "addon",
-      120
+      150
     ],
     [
       "email",
@@ -384,7 +434,7 @@
       "Asistente web básico de preguntas frecuentes; consumo, hosting y canales adicionales aparte.",
       "Basic web FAQ assistant; usage, hosting and additional channels separate.",
       "addon",
-      180
+      350
     ],
     [
       "documents",
@@ -404,7 +454,7 @@
       "Un flujo sencillo de clasificación con revisión humana; consumo del modelo aparte.",
       "One simple classification workflow with human review; model usage separate.",
       "addon",
-      120
+      250
     ],
     [
       "hosting",
@@ -419,8 +469,8 @@
     [
       "domain",
       "infra",
-      "Dominio y SSL",
-      "Domain & SSL",
+      "Configuración de dominio y SSL",
+      "Domain and SSL setup",
       "Configuración independiente de dominio y SSL compatible; registro, renovación y alojamiento aparte.",
       "Standalone compatible domain and SSL setup; registration, renewal and hosting separate.",
       "addon",
@@ -884,6 +934,8 @@ const hints={
     "Choose any module relevant to your current site. Compatibility will be checked before contracting."
   ]
 };
+Object.assign(rules,{'catalog-managed':rules.catalog,'booking-standard':rules.corporate,'booking-custom':rules.system,cinematic:rules.corporate,immersive:rules.corporate});
+Object.assign(hints,{'catalog-managed':hints.catalog,'booking-standard':['Integra una herramienta compatible; el coste de terceros se confirma aparte.','Integrate a compatible tool; third-party costs are confirmed separately.'],'booking-custom':['Define disponibilidad y reglas de citas antes de ampliar funciones.','Define availability and booking rules before extending features.'],cinematic:['Define las escenas y animaciones antes de cotizar.','Define scenes and animations before quoting.'],immersive:['Modelos y complejidad 3D sujetos a revisión técnica.','Models and 3D complexity are subject to technical review.']});
 function availableModules(type,catalog){const rule=rules[type];if(!rule)return [];return catalog.modules.filter(m=>rule.modules===null||rule.modules.includes(m[0]));}
 function availableCategories(type,catalog){const ids=new Set(availableModules(type,catalog).map(m=>m[1]));return (rules[type]?.categories||[]).map(id=>catalog.categories.find(cat=>cat[0]===id)).filter(cat=>cat&&ids.has(cat[0]));}
 
@@ -894,8 +946,10 @@ function selectedProfile(config){
 function includedModules(config,catalog){
  const ids=new Set(),type=catalog.types.find(t=>t[0]===config.type);
  if(!type)return [];
- if(["landing","corporate","catalog","store"].includes(type[0]))ids.add("whatsapp-link");
+ if(["landing","corporate","catalog","catalog-managed","store","booking-standard","booking-custom","cinematic","immersive"].includes(type[0]))ids.add("whatsapp-link");
  if(type[0]==="store")ids.add("cart");
+ if(type[0]==="catalog-managed")ids.add("dashboard");
+ if(["booking-standard","booking-custom"].includes(type[0]))ids.add("booking");
  if(type[0]==="chatbot")ids.add("chatbot");
  if(type[3]>=0)ids.add("domain");
  if(type[3]>=0&&config.web===2){ids.add("dashboard");ids.add("booking");}
