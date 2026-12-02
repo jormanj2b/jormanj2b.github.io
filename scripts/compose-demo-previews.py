@@ -10,7 +10,7 @@ when that demo has an English version. Atelier Trazo is Spanish-only, so both
 languages share its Spanish capture.
 
 Desktop viewport: 1440×900. Mobile viewport: 390×844 at deviceScaleFactor 2.
-Master composition: 2400×1500, exported as 1200×750, 960×600 and 480×300 WebP
+Master composition: 2400×1500, exported as 2400×1500, 1920×1200, 1200×750, 960×600 and 480×300 WebP
 (8:5, the same ratio as `.preview-image` and `.seo-shot`).
 
 External demos are cloned into DEMO_SRC (default /tmp/demo-sites) and served
@@ -24,6 +24,7 @@ Usage (from the repository root):
 from __future__ import annotations
 
 import os
+import json
 import subprocess
 import time
 from io import BytesIO
@@ -38,7 +39,7 @@ OUT = ROOT / "img" / "previews"
 PORT = int(os.environ.get("PREVIEW_PORT", "8765"))
 INK = (0x1A, 0x19, 0x17, 255)
 MASTER = (2400, 1500)
-EXPORTS = ((1200, 750, 84), (960, 600, 82), (480, 300, 80))
+EXPORTS = ((2400, 1500, 94), (1920, 1200, 92), (1200, 750, 90), (960, 600, 87), (480, 300, 80))
 
 REPOS = {
     "demo-barberia": "https://github.com/jormanj2b/demo-barberia.git",
@@ -53,6 +54,8 @@ DEMOS = [
     ("hearth-preview", "es", "/hearth-and-crumb/", None),
     ("hearth-preview", "en", "/hearth-and-crumb/en.html", None),
     ("atelier-trazo", "es", "/atelier-trazo/", None),
+    ("streetwear-drop", "es", "/streetwear-drop/", None),
+    ("streetwear-drop", "en", "/streetwear-drop/en/", None),
     ("barberia", "es", "/demo-barberia/", "demo-barberia"),
     ("barberia", "en", "/demo-barberia/en/", "demo-barberia"),
     ("cafe", "es", "/demo-cafe/?mesa=7", "demo-cafe"),
@@ -295,6 +298,12 @@ def main() -> None:
         capture_all()
     finally:
         server.terminate()
+    manifest = {f'{slug}-{lang}': {str(w): f'/img/previews/{slug}-{lang}-{w}.webp' for w, _, _ in EXPORTS} for slug, lang, _, _ in DEMOS}
+    for variants in manifest.values():
+        for url in variants.values():
+            if not (ROOT / url.lstrip('/')).is_file():
+                raise SystemExit(f'Missing generated preview: {url}')
+    (OUT / 'spatial-hd.json').write_text(json.dumps(manifest, sort_keys=True, separators=(',', ':')) + '\n', encoding='utf-8')
     print("done", flush=True)
 
 
