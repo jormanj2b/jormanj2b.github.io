@@ -7,7 +7,7 @@ phone in the lower-right showing the real mobile screenshot of the same demo.
 
 Spanish pages use the Spanish capture. English pages use the English capture
 when that demo has an English version. Atelier Trazo is Spanish-only, so both
-languages share its Spanish capture.
+languages share its Spanish capture. Reborde also has a single Spanish capture.
 
 Desktop viewport: 1440×900. Mobile viewport: 390×844 at deviceScaleFactor 2.
 Master composition: 2400×1500, exported as 2400×1500, 1920×1200, 1200×750, 960×600 and 480×300 WebP
@@ -53,6 +53,7 @@ REPOS = {
 DEMOS = [
     ("hearth-preview", "es", "/hearth-and-crumb/", None),
     ("hearth-preview", "en", "/hearth-and-crumb/en.html", None),
+    ("reborde", "es", "/reborde/", None),
     ("atelier-trazo", "es", "/atelier-trazo/", None),
     ("streetwear-drop", "es", "/streetwear-drop/", None),
     ("streetwear-drop", "en", "/streetwear-drop/en/", None),
