@@ -96,7 +96,7 @@ q('#jb-pb-request').addEventListener('click',()=>{
  if(!service||!plan||!estimate||!area||!notes)return;
  const {r,wp,ap}=last;service.value=wp||['landing','catalog','catalog-managed','store','system','booking-standard','booking-custom','cinematic','immersive'].includes(state.type)?'web':state.modules.length===1&&state.modules[0]==='seo'?'audit':state.modules.length===1&&state.modules[0]==='research'?'lead':'automation';
  service.dispatchEvent(new Event('change',{bubbles:true}));plan.value=wp?String(r.webIndex):service.value==='automation'&&ap?String(r.tier):['audit','lead'].includes(service.value)?'0':'';
- estimate.value=summary();area.hidden=false;q('#jb-pb-status').textContent=tr('Propuesta adjunta. Revisa antes de enviar.','Proposal attached. Review before sending.');document.getElementById('contacto').scrollIntoView();notes.focus({preventScroll:true});
+ estimate.value=summary();area.hidden=false;if(typeof window.JBTrack==='function')window.JBTrack('request_quote');q('#jb-pb-status').textContent=tr('Propuesta adjunta. Revisa antes de enviar.','Proposal attached. Review before sending.');document.getElementById('contacto').scrollIntoView();notes.focus({preventScroll:true});
 });
 q('#jb-pb-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(summary());q('#jb-pb-status').textContent=tr('Resumen copiado.','Summary copied.');}catch(e){q('#jb-pb-status').textContent=tr('No se pudo copiar. Puedes adjuntarlo a la solicitud.','Copy unavailable. Attach it to your inquiry instead.');}});
 const form=document.getElementById('form'),estimate=document.getElementById('jb-quote-summary'),area=document.getElementById('jb-quote-area');

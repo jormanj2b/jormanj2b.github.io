@@ -128,6 +128,55 @@
     } catch (e) {}
     return null;
   }
+  // Only fixed event names are forwarded; no form values, URLs or user identifiers.
+  if (isStudio) {
+    var allowedEvents = ['generate_lead', 'request_quote', 'configure_service', 'click_demo',
+      'click_whatsapp', 'click_email', 'click_contact_profile', 'view_portfolio', 'click_contact'];
+    var seenEvents = Object.create(null);
+    window.JBTrack = function (name, once) {
+      var consent = read();
+      if (!consent || !consent.analitica || allowedEvents.indexOf(name) === -1 ||
+          (once && seenEvents[name])) return;
+      if (once) seenEvents[name] = true;
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({event: name});
+    };
+    document.addEventListener('click', function (e) {
+      if (!e.isTrusted || !e.target.closest) return;
+      var a = e.target.closest('a[href]');
+      if (a) {
+        var url;
+        try { url = new URL(a.href, location.href); } catch (err) { return; }
+        if (url.protocol === 'mailto:') window.JBTrack('click_email');
+        else if (url.protocol === 'https:' && /^(?:wa\.me|(?:api\.|web\.|www\.)?whatsapp\.com)$/.test(url.hostname)) window.JBTrack('click_whatsapp');
+        else if (url.origin === location.origin) {
+          if (/^\/(?:atelier-trazo|hearth-and-crumb|demo-barberia|demo-cafe|demo-tienda|demo-asesoria|demo-gimnasio|streetwear-drop|barberia-autor|estudio-interiores)(?:\/|$)/.test(url.pathname)) window.JBTrack('click_demo');
+          else if (url.hash === '#contacto') window.JBTrack('click_contact');
+        } else if (/^(?:www\.)?(?:freelancer\.es|freelancer\.com|workana\.com|linkedin\.com)$/.test(url.hostname)) {
+          window.JBTrack('click_contact_profile');
+        }
+      }
+      if (e.target.closest('#projectBuilder [data-pb-module], [data-plan-order], .jb-pb-demo')) window.JBTrack('configure_service', true);
+    }, true);
+    document.addEventListener('change', function (e) {
+      if (e.isTrusted && e.target.closest && e.target.closest('#projectBuilder')) window.JBTrack('configure_service', true);
+    }, true);
+    function portfolioView() {
+      if (/^\/(?:proyectos|en\/projects)\/?$/.test(location.pathname)) window.JBTrack('view_portfolio', true);
+      var section = document.getElementById('proyectos');
+      if (!section || !('IntersectionObserver' in window)) return;
+      if (section.getBoundingClientRect().top < innerHeight && section.getBoundingClientRect().bottom > 0) window.JBTrack('view_portfolio', true);
+    }
+    document.addEventListener('cookieconsent', portfolioView);
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        if (entries.some(function (entry) { return entry.isIntersecting; })) window.JBTrack('view_portfolio', true);
+      });
+      var portfolio = document.getElementById('proyectos');
+      if (portfolio) observer.observe(portfolio);
+    }
+  }
+
   function write(choice) {
     var previous = read();
     var c = { v: VERSION, date: new Date().toISOString(), necesarias: true, analitica: !!choice.analitica, marketing: !!choice.marketing };

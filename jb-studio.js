@@ -93,6 +93,7 @@ form.addEventListener('submit',async e=>{
  const payload={name:String(f.get('name')||'').trim().normalize('NFC'),business:String(f.get('business')||'').trim(),email:String(f.get('email')||'').trim(),service:$('#select').selectedOptions[0].textContent,plan:$('#planSelect').selectedOptions[0]?.textContent||d.planNone,message:String(f.get('notes')||'').trim(),projectEstimate:document.getElementById('jb-quote-summary')?.value||'',privacyAcknowledged:'yes',privacyNoticeVersion:'2026-11-28',language:lang,_subject:'JB Studios — Nueva solicitud / New inquiry',_gotcha:'','g-recaptcha-response':token};
  const res=await fetch('https://formspree.io/f/mkjredvr',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
  const result=await res.json();if(!res.ok||result.ok!==true)throw Error('Submission not confirmed');
+ if(typeof window.JBTrack==='function')window.JBTrack('generate_lead');
  form.reset();renderPlanSelect();resetContactValidation();formMessage(d.success,false);
  }catch(err){formMessage(message('No pudimos confirmar el envío. Conserva tus datos y vuelve a intentarlo; también puedes usar los perfiles de contacto.','We could not confirm delivery. Keep your details and try again, or use the contact profiles.'),true);}
  finally{if(captchaId!==null&&window.grecaptcha)window.grecaptcha.reset(captchaId);sending=false;sendButton.disabled=false;sendButton.textContent=d.submit;}
