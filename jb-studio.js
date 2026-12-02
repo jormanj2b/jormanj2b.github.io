@@ -199,7 +199,9 @@ if(location.hash==='#agenda'){history.replaceState(null,'','#contacto');document
   controls.append(hint,toggle);rail.before(controls);
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
   let originals=[],cycle=0,visible=false,paused=false,hover=false,interacting=false,holdUntil=0,queued=false;
-  let last=0,position=0,wasMoving=false,drag=null,swallowClick=false;
+  let last=0,position=0,wasMoving=false,drag=null,swallowClick=false,touchGesture=null,inputMode='keyboard';
+  document.addEventListener('pointerdown',e=>{inputMode=e.pointerType||'mouse';},{capture:true,passive:true});
+  document.addEventListener('keydown',()=>{inputMode='keyboard';},{capture:true});
   function label(){
    toggle.textContent=paused?tr('▶ Reproducir','▶ Play'):tr('Ⅱ Pausar','Ⅱ Pause');
    toggle.setAttribute('aria-label',paused?tr('Reanudar desplazamiento automático','Resume automatic scrolling'):tr('Pausar desplazamiento automático','Pause automatic scrolling'));
@@ -235,7 +237,7 @@ if(location.hash==='#agenda'){history.replaceState(null,'','#contacto');document
   function schedule(){if(!queued){queued=true;requestAnimationFrame(rebuild);}}
   function tick(now){
    const dt=last?Math.min(now-last,50):0;last=now;
-   const moving=cycle>0&&visible&&!document.hidden&&!motion.matches&&!paused&&!hover&&!interacting&&!rail.matches(':focus-within')&&now>=holdUntil;
+   const moving=cycle>0&&visible&&!document.hidden&&!motion.matches&&!paused&&!hover&&!interacting&&!(inputMode!=='touch'&&rail.matches(':focus-within'))&&now>=holdUntil;
    if(moving){
     if(!wasMoving)position=rail.scrollLeft%cycle;
     position=(position+dt*0.032)%cycle;
@@ -248,10 +250,17 @@ if(location.hash==='#agenda'){history.replaceState(null,'','#contacto');document
   rail.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hover=false;});
   rail.addEventListener('pointerdown',e=>{
    if(e.button!==0)return;
-   interacting=true;swallowClick=false;
+   swallowClick=false;
+   if(e.pointerType==='touch'){touchGesture={id:e.pointerId,x:e.clientX,y:e.clientY,active:false};holdUntil=0;hover=false;return;}
+   interacting=true;
    if(e.pointerType==='mouse')drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:rail.scrollLeft,active:false};
   });
   rail.addEventListener('pointermove',e=>{
+   if(touchGesture&&touchGesture.id===e.pointerId){
+    const dx=e.clientX-touchGesture.x,dy=e.clientY-touchGesture.y;
+    if(!touchGesture.active&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){touchGesture.active=true;interacting=true;}
+    return;
+   }
    if(!drag||drag.id!==e.pointerId)return;
    const dx=e.clientX-drag.x;
    if(!drag.active&&Math.abs(dx)>7&&Math.abs(dx)>Math.abs(e.clientY-drag.y)){
@@ -260,6 +269,7 @@ if(location.hash==='#agenda'){history.replaceState(null,'','#contacto');document
    if(drag.active){e.preventDefault();rail.scrollLeft=drag.left-dx;}
   });
   function endPointer(e){
+   if(touchGesture&&touchGesture.id===e.pointerId){touchGesture=null;interacting=false;holdUntil=0;position=cycle>0?rail.scrollLeft%cycle:rail.scrollLeft;wasMoving=false;return;}
    if(!interacting&&!drag)return;
    if(drag&&drag.id===e.pointerId){if(rail.hasPointerCapture(e.pointerId))rail.releasePointerCapture(e.pointerId);drag=null;rail.classList.remove('is-dragging');}
    interacting=false;holdUntil=performance.now()+4000;
