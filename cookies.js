@@ -111,6 +111,11 @@
     pushConsent('update', googleConsent(choice));
     window.dataLayer.push({event: 'jb_consent_update',
       jb_analytics: !!choice.analitica, jb_marketing: !!choice.marketing});
+    if (choice.analitica) {
+      // Clarity consent API v2: queue the grant only after analytics opt-in (no request is made here).
+      window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+      window.clarity('consentv2', {ad_Storage: 'denied', analytics_Storage: 'granted'});
+    }
     if (!gtmLoaded && choice.analitica) {
       gtmLoaded = true;
       window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});

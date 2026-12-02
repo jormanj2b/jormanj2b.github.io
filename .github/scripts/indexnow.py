@@ -1,5 +1,5 @@
 """Notify IndexNow only of public sitemap URLs and changes after publication."""
-import json, os, subprocess, time, urllib.request, urllib.error
+import json, os, re, subprocess, time, urllib.request, urllib.error
 from pathlib import Path
 from urllib.parse import urlsplit, quote, unquote
 from xml.etree import ElementTree as ET
@@ -27,6 +27,19 @@ def path_for(url):
         raise ValueError("Invalid sitemap path")
     return p
 
+# Cache-busting asset versions (e.g. cookies.js?v=7, styles.css?v11) are not content changes.
+ASSET_VERSION = re.compile(rb"(\.(?:css|js|mjs|webp|png|jpe?g|gif|svg|avif|ico|woff2?))\?v=?[\w.-]*")
+
+def only_asset_versions_changed(path):
+    try:
+        previous = git("show", before + ":" + path)
+    except subprocess.CalledProcessError:
+        return False
+    current_file = Path(path)
+    if not current_file.is_file():
+        return False
+    return ASSET_VERSION.sub(rb"\1", previous) == ASSET_VERSION.sub(rb"\1", current_file.read_bytes())
+
 def get(url):
     req = urllib.request.Request(url, headers={"Cache-Control": "no-cache",
                                                 "User-Agent": "JBStudio-IndexNow/1.0"})
@@ -52,7 +65,9 @@ if initial:
 else:
     changed = set(git("diff", "--name-only", "--no-renames", "-z", before, "HEAD")
                   .decode().strip("\0").split("\0"))
-    candidates = (current - old) | {url for url in current | old if path_for(url) in changed}
+    candidates = (current - old) | {url for url in current | old if path_for(url) in changed
+                                    and not (url in current and url in old
+                                             and only_asset_versions_changed(path_for(url)))}
     # Removed sitemap entries are submitted only if their page was actually deleted.
     candidates |= {url for url in old - current if not Path(path_for(url)).exists()}
 
