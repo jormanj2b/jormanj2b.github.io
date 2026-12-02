@@ -13,7 +13,7 @@ const data=[
 {id:'services',name:'Ribera & Ochoa',cat:['Servicios','Services'],desc:['Presencia digital y captación.','Digital presence and inquiries.'],detail:['Sitio de asesoría con tarifas claras y formulario de contacto.','Advisory website with clear pricing and a contact form.'],photo:'/img/previews/asesoria-es-1200.webp',photoEn:'/img/previews/asesoria-en-1200.webp',url:'/demo-asesoria/'},
 {id:'gym',name:'Forja',cat:['Gimnasio','Gym'],desc:['Planes y membresías.','Plans and memberships.'],detail:['Experiencia de gimnasio con reservas, membresías y gestión interactiva de demostración.','Gym experience with bookings, memberships and interactive demo management.'],photo:'/img/previews/gimnasio-es-1200.webp',photoEn:'/img/previews/gimnasio-en-1200.webp',url:'/demo-gimnasio/'},
 {id:'interior',name:'Atelier Trazo',cat:['Interiores','Interiors'],desc:['Diseño y visualización de espacios.','Space design and visualization.'],detail:['Recorrido SVG, visualizaciones y simulador de espacios.','SVG storytelling, visualizations and a space simulator.'],photo:'/img/previews/atelier-trazo-final.svg',photoEn:'/img/previews/atelier-trazo-final.svg',url:'/atelier-trazo/'},
-{id:'fashion',name:'VOID / UNIT',cat:['Moda','Fashion'],desc:['Colección, variantes y catálogo.','Collection, variants and catalog.'],detail:['Demo streetwear con variantes de color y talla, bolsa y gestión de inventario de prueba.','Streetwear demo with color and size variants, bag and sample inventory management.'],photo:'/img/previews/streetwear-drop-es.svg',photoEn:'/img/previews/streetwear-drop-en.svg',url:'/streetwear-drop/'}];
+{id:'fashion',name:'VOID / UNIT',cat:['Moda','Fashion'],desc:['Colección, variantes y catálogo.','Collection, variants and catalog.'],detail:['Demo streetwear con variantes de color y talla, bolsa y gestión de inventario de prueba.','Streetwear demo with color and size variants, bag and sample inventory management.'],photo:'/img/previews/streetwear-drop-es-1200.webp',photoEn:'/img/previews/streetwear-drop-en-1200.webp',url:'/streetwear-drop/'}];
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;};
 const loc=()=>lang==='es'?0:1;
 let models=[],position=0,target=0,stageW=0,stageH=0,mobileScrollFrame=0;
@@ -22,9 +22,9 @@ let hdPreviews={};
 function previewKey(p){const base={bakery:'hearth-preview',barber:'barberia',coffee:'cafe',retail:'tienda',services:'asesoria',gym:'gimnasio',interior:'atelier-trazo',fashion:'streetwear-drop'}[p.id];return base+'-'+(p.id==='interior'?'es':lang);}
 function photo(img,p,featured=false){
  const normal=lang==='en'?p.photoEn:p.photo;
- const variants=hdPreviews[previewKey(p)]||{};
+ const variants=p.id==='interior'?{}:hdPreviews[previewKey(p)]||{};
  const width=2400;
- const high=featured&&variants[String(width)];
+ const high=featured&&p.id!=='interior'&&(variants[String(width)]||'/img/previews/'+previewKey(p)+'-2400.webp');
  const source=typeof high==='string'&&high.startsWith('/img/previews/')?high:normal;
  if(img.dataset.previewSource===source)return;
  img.dataset.previewSource=source;
@@ -57,7 +57,7 @@ function render(){
    const badge=el('span','badge');badge.innerHTML=icons[p.id];badge.append(el('span','',p.cat[loc()]));
    const corner=el('span','corner');corner.innerHTML=icons.arrow;const copy=el('span','copy');
    copy.append(el('strong','',p.name),el('small','',p.desc[loc()]),el('span','case-cta',words[lang].cta));
-   b.append(img,badge,corner,copy);b.addEventListener('click',()=>{if(!swallow)open(p,b);});slot.append(b);cards.append(slot);return {slot,b,p};
+   b.append(img,badge,corner,copy);b.addEventListener('click',()=>{if(!swallow)open(p,b);});b.addEventListener('pointerenter',()=>photo(img,p,true));b.addEventListener('focus',()=>photo(img,p,true));slot.append(b);cards.append(slot);return {slot,b,p};
  });
  cards.classList.toggle('single',models.length===1);stage.classList.toggle('single',models.length===1);
  stageW=stage.clientWidth;stageH=stage.clientHeight;cards.scrollLeft=0;updateCounter(0);paint();
@@ -74,15 +74,17 @@ function paint(){
    const top=models.length===1?18:27-4.4*far-Math.min(0,d)*22;
    const dx=left*stageW/100-x*14*scale,dy=top*stageH/100-y*9*scale;
    const opacity=shown?clamp(d<0?1+d:1-Math.max(0,d-3.5)*.16,0,1):0;
-   const rest=i===active&&Math.abs(d)<.001&&Math.abs(target-position)<.001&&!drag?.moved;
+   // A single composed projection per card; avoid transforming an already rasterized child.
+   const rest=i===active&&Math.abs(d)<.001&&Math.abs(target-position)<.001&&Math.abs(tx-x)+Math.abs(ty-y)<.006&&!drag?.moved;
    slot.classList.toggle('sharp-rest',rest);
+   const tilt=reduced.matches?'':' perspective(1350px) translate(50%,50%) rotateY(-14deg) rotateX(3deg) rotateZ(6deg) translate(-50%,-50%)';
    if(rest){
-     slot.style.left=Math.round(left*stageW/100)+'px';
-     slot.style.top=Math.round(top*stageH/100)+'px';
-     slot.style.transform='none';
+     slot.style.left=Math.round(dx)+'px';
+     slot.style.top=Math.round(dy)+'px';
+     slot.style.transform=tilt.trim()||'none';
    }else{
      slot.style.left='0px';slot.style.top='0px';
-     slot.style.transform='translate3d('+dx.toFixed(2)+'px,'+dy.toFixed(2)+'px,0) scale('+scale.toFixed(4)+')';
+     slot.style.transform='translate3d('+dx.toFixed(2)+'px,'+dy.toFixed(2)+'px,0) scale('+scale.toFixed(4)+')'+tilt;
    }
    slot.style.opacity=String(opacity);slot.style.visibility=shown?'visible':'hidden';slot.style.pointerEvents=shown&&opacity>.35?'auto':'none';slot.style.zIndex=String(100-i+active);
    slot.classList.toggle('featured',i===active);b.tabIndex=shown&&opacity>.35?0:-1;
