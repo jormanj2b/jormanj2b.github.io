@@ -15,9 +15,7 @@ Master composition: 2400×1500, exported as 1200×750, 960×600 and 480×300 Web
 
 External demos are cloned into DEMO_SRC (default /tmp/demo-sites) and served
 next to this repository, the same way GitHub Pages publishes them under
-jormanbravo.com/<repo>/. Laborathorno is listed on the project index pages but
-https://jormanbravo.com/laborathorno-demo/ currently 404s and has no local
-source, so it is not recaptured.
+jormanbravo.com/<repo>/.
 
 Usage (from the repository root):
   python3 scripts/compose-demo-previews.py

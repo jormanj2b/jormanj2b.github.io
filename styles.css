@@ -88,7 +88,7 @@ mark{background:var(--ochre);color:inherit;padding:0 .12em;border-radius:.18em;b
 .p-gimnasio .tags li,.p-gimnasio .label span{border-color:currentColor}
 .project{--pbg:#333;--pfg:#fff;background:var(--pbg);color:var(--pfg);border-radius:28px;overflow:hidden;display:grid;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
 .project:hover{transform:translateY(-2px);box-shadow:0 30px 50px -28px rgba(20,20,20,.55)}
-.p-laborathorno{--pbg:#3C2418;--pfg:#F3ECD8}.p-barberia{--pbg:#1F4A3A;--pfg:#F1EBDD}.p-cafe{--pbg:#A9472A;--pfg:#FFF6EC}
+.p-barberia{--pbg:#1F4A3A;--pfg:#F1EBDD}.p-cafe{--pbg:#A9472A;--pfg:#FFF6EC}
 .p-tienda{--pbg:#5E6E58;--pfg:#FAF7F0}.p-asesoria{--pbg:#1F3358;--pfg:#F7F5F0}.p-gimnasio{--pbg:#FF5B1F;--pfg:#0F0F0E}
 .shot{position:relative;display:block;padding:clamp(1.2rem,3vw,2rem) clamp(1.2rem,3vw,2rem) 0;min-height:0}
 .browser{display:block;background:var(--white);border-radius:12px 12px 0 0;overflow:hidden;width:86%;box-shadow:0 20px 40px -20px rgba(0,0,0,.5)}

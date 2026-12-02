@@ -138,11 +138,20 @@
     var allowedEvents = ['generate_lead', 'request_quote', 'configure_service', 'click_demo',
       'click_whatsapp', 'click_email', 'click_contact_profile', 'view_portfolio', 'click_contact'];
     var seenEvents = Object.create(null);
-    window.JBTrack = function (name, once) {
+    // Repeated-click guard: the same event on the same target within 1 s (double click,
+    // double tap) counts once. Separate clicks after that window still count.
+    // generate_lead is never deduplicated: it only fires after a confirmed submission.
+    var lastHit = Object.create(null), DEDUPE_MS = 1000;
+    window.JBTrack = function (name, once, target) {
       var consent = read();
       if (!consent || !consent.analitica || allowedEvents.indexOf(name) === -1 ||
           (once && seenEvents[name])) return;
       if (once) seenEvents[name] = true;
+      else if (name !== 'generate_lead') {
+        var hitKey = name + '|' + (target || ''), now = Date.now();
+        if (lastHit[hitKey] && now - lastHit[hitKey] < DEDUPE_MS) return;
+        lastHit[hitKey] = now;
+      }
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({event: name});
     };
@@ -152,13 +161,13 @@
       if (a) {
         var url;
         try { url = new URL(a.href, location.href); } catch (err) { return; }
-        if (url.protocol === 'mailto:') window.JBTrack('click_email');
-        else if (url.protocol === 'https:' && /^(?:wa\.me|(?:api\.|web\.|www\.)?whatsapp\.com)$/.test(url.hostname)) window.JBTrack('click_whatsapp');
+        if (url.protocol === 'mailto:') window.JBTrack('click_email', false, url.href);
+        else if (url.protocol === 'https:' && /^(?:wa\.me|(?:api\.|web\.|www\.)?whatsapp\.com)$/.test(url.hostname)) window.JBTrack('click_whatsapp', false, url.href);
         else if (url.origin === location.origin) {
-          if (/^\/(?:atelier-trazo|hearth-and-crumb|demo-barberia|demo-cafe|demo-tienda|demo-asesoria|demo-gimnasio|streetwear-drop|barberia-autor|estudio-interiores)(?:\/|$)/.test(url.pathname)) window.JBTrack('click_demo');
-          else if (url.hash === '#contacto') window.JBTrack('click_contact');
+          if (/^\/(?:atelier-trazo|hearth-and-crumb|demo-barberia|demo-cafe|demo-tienda|demo-asesoria|demo-gimnasio|streetwear-drop|barberia-autor|estudio-interiores)(?:\/|$)/.test(url.pathname)) window.JBTrack('click_demo', false, url.href);
+          else if (url.hash === '#contacto') window.JBTrack('click_contact', false, url.href);
         } else if (/^(?:www\.)?(?:freelancer\.es|freelancer\.com|workana\.com|linkedin\.com)$/.test(url.hostname)) {
-          window.JBTrack('click_contact_profile');
+          window.JBTrack('click_contact_profile', false, url.href);
         }
       }
       if (e.target.closest('#projectBuilder [data-pb-module], [data-plan-order], .jb-pb-demo')) window.JBTrack('configure_service', true);

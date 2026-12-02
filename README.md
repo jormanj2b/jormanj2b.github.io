@@ -7,14 +7,13 @@ HTML, CSS y un archivo de JavaScript propio (`main.js`), sin librerías externas
 ## Proyectos
 | # | Proyecto | Tipo | Demo | Repo |
 |---|----------|------|------|------|
-| 01 | Laborathorno (cliente real) | Catálogo + pedidos por WhatsApp | https://jormanbravo.com/laborathorno-demo/ | — |
 | 02 | Barbería Corte Norte | Reservas | https://jormanbravo.com/demo-barberia/ | jormanj2b/demo-barberia |
 | 03 | Café Almendro | Carta QR | https://jormanbravo.com/demo-cafe/ | jormanj2b/demo-cafe |
 | 04 | Barro Lento | Tienda online | https://jormanbravo.com/demo-tienda/ | jormanj2b/demo-tienda |
 | 05 | Ribera & Ochoa Asesores | Sitio corporativo | https://jormanbravo.com/demo-asesoria/ | jormanj2b/demo-asesoria |
 | 06 | Forja Entrenamiento | Landing de conversión | https://jormanbravo.com/demo-gimnasio/ | jormanj2b/demo-gimnasio |
 
-Los proyectos 02–06 son negocios ficticios. Las fotos de esas demos se generaron con IA. Cada demo tiene una versión en inglés bajo `/en/` (por ejemplo https://jormanbravo.com/demo-cafe/en/). El catálogo de Laborathorno, en inglés, se presenta como la panadería ficticia Hearth & Crumb.
+Los proyectos 02–06 son negocios ficticios. Las fotos de esas demos se generaron con IA. Cada demo tiene una versión en inglés bajo `/en/` (por ejemplo https://jormanbravo.com/demo-cafe/en/).
 
 ## Cambios frecuentes
 - **Nombre de marca** (p. ej. «JormanWebs»): busca `Jorman Bravo · Desarrollo web` y `brand-name` en `index.html`. Aparece en el `<title>`, las metas OG, el JSON-LD, la cabecera y el pie. Cambia también las iniciales `JB` de `brand-mark` y `favicon.svg`.
