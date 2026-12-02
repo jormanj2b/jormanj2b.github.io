@@ -10,7 +10,7 @@
   var base = me ? me.src.replace(/cookies\.js(\?.*)?$/, '') : '';
   var KEY = 'ck-' + (ds.key || location.pathname.split('/')[1] || 'raiz');
   var isStudio = ds.key === 'raiz';
-  var VERSION = isStudio ? 2 : 1, MAX_AGE = 365 * 24 * 3600e3; // ask again after 12 months
+  var VERSION = isStudio ? 3 : 1, MAX_AGE = 365 * 24 * 3600e3; // ask again after 12 months
   var LANG = ((ds.lang || document.documentElement.lang || 'es') + '').toLowerCase().slice(0, 2);
   if (LANG !== 'en') LANG = 'es';
   var I18N = {
@@ -76,8 +76,8 @@
   if (isStudio) {
     CATS.forEach(function (cat) {
       if (cat.id === 'analitica') cat.desc = LANG === 'en' ?
-        'Optional measurement with GoatCounter and Google Tag Manager; only enabled with permission. Further analytics tools will be disclosed before activation.' :
-        'Medición opcional con GoatCounter y Google Tag Manager; solo se activa con permiso. Las nuevas herramientas de analítica se informarán antes de activarlas.';
+        'Google Analytics 4 and GoatCounter measure visits and interactions only with your permission. Google Analytics may use _ga and _ga_* cookies to distinguish browsers and sessions.' :
+        'Google Analytics 4 y GoatCounter miden visitas e interacciones solo con tu permiso. Google Analytics puede usar cookies _ga y _ga_* para distinguir navegadores y sesiones.';
       if (cat.id === 'marketing') cat.desc = LANG === 'en' ?
         'Permits optional marketing tags through Google Tag Manager. No advertising tags are currently active.' :
         'Permite etiquetas opcionales de marketing mediante Google Tag Manager. Actualmente no hay etiquetas publicitarias activas.';
@@ -101,9 +101,13 @@
     function gtag() { window.dataLayer.push(arguments); }
     gtag('consent', kind, state);
   }
-  if (isStudio) pushConsent('default', googleConsent(null));
+  if (isStudio) {
+    window['ga-disable-G-YM7CZR1NV0'] = true;
+    pushConsent('default', googleConsent(null));
+  }
   function syncGtm(choice) {
     if (!isStudio || !choice) return;
+    window['ga-disable-G-YM7CZR1NV0'] = !choice.analitica;
     pushConsent('update', googleConsent(choice));
     window.dataLayer.push({event: 'jb_consent_update',
       jb_analytics: !!choice.analitica, jb_marketing: !!choice.marketing});
@@ -130,7 +134,10 @@
     try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {}
     // Reload after revocation so previously activated scripts are not retained.
     if (isStudio && previous && ((previous.analitica && !c.analitica) || (previous.marketing && !c.marketing))) {
-      if (read() && read().date === c.date) { location.reload(); return c; }
+      if (read() && read().date === c.date) {
+        if (!c.analitica) window['ga-disable-G-YM7CZR1NV0'] = true;
+        location.reload(); return c;
+      }
     }
     apply(c); return c;
   }
