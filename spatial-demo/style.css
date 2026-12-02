@@ -69,3 +69,10 @@ dialog img{object-fit:contain;object-position:center;background:#202124}
  .card .copy small,.featured .copy small{font-size:12px}
  .card .case-cta{font-size:11px}
 }
+
+/* Sharp foreground: keep perspective on rear projects, not the readable preview. */
+@media(min-width:901px) and (pointer:fine){
+ .slot.featured .card,.slot.featured .card:hover,.slot.featured .card:focus-visible{transform:none;backface-visibility:visible;will-change:auto}
+ .slot.sharp-rest{will-change:auto;transform:none}
+}
+.card>img,.featured .card>img{image-rendering:auto;filter:none;opacity:1;transform:none}
