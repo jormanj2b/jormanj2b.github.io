@@ -7,7 +7,7 @@
       "Landing page",
       -1,
       false,
-      220,
+      180,
       "Landing express de una página, hasta 5 secciones, formulario básico; sin CMS ni hosting comercial.",
       "Express one-page site, up to 5 sections, basic form; no CMS or commercial hosting."
     ],
@@ -24,7 +24,7 @@
       "Digital catalog",
       -1,
       false,
-      350,
+      290,
       "Catálogo inicial de hasta 15 productos, contenido suministrado y contacto; sin carrito ni panel.",
       "Starter catalog of up to 15 supplied products and contact; no cart or dashboard."
     ],
@@ -34,7 +34,7 @@
       "Online store",
       -1,
       false,
-      950,
+      790,
       "Tienda inicial basada en plataforma compatible, hasta 15 productos y carrito; pagos, inventario avanzado y licencias aparte.",
       "Starter store on a compatible platform, up to 15 products and cart; payments, advanced stock and licenses separate."
     ],
@@ -44,7 +44,7 @@
       "Custom system",
       -1,
       false,
-      1500,
+      1250,
       "Sistema piloto de un proceso y alcance limitado; no equivale a un ERP completo.",
       "Pilot system for one limited-scope process; not a full ERP."
     ],
@@ -54,7 +54,7 @@
       "Editable catalog",
       -1,
       false,
-      650,
+      550,
       "Hasta 15 productos suministrados y panel sencillo de edición de catálogo; sin carrito ni inventario avanzado.",
       "Up to 15 supplied products and a simple catalog editing panel; no cart or advanced inventory."
     ],
@@ -64,7 +64,7 @@
       "Standard booking integration",
       -1,
       false,
-      550,
+      450,
       "Web inicial con integración de una herramienta de reservas existente y compatible; licencias aparte.",
       "Starter website with integration of one existing compatible booking tool; licenses separate."
     ],
@@ -74,7 +74,7 @@
       "Custom booking system",
       -1,
       false,
-      950,
+      790,
       "Sistema inicial de citas con un calendario y reglas básicas de disponibilidad; pagos y roles avanzados aparte.",
       "Starter appointment system with one calendar and basic availability rules; payments and advanced roles separate."
     ],
@@ -84,7 +84,7 @@
       "Cinematic website / scrollytelling",
       -1,
       false,
-      900,
+      750,
       "Experiencia narrativa de alcance limitado con animaciones al desplazarse; contenidos, escenas y dispositivos acordados por escrito.",
       "Limited-scope narrative experience with scroll animations; content, scenes and devices agreed in writing."
     ],
@@ -94,7 +94,7 @@
       "Advanced 3D experience",
       -1,
       false,
-      1500,
+      1250,
       "Experiencia 3D interactiva de alcance inicial; modelos, escenas, rendimiento e integraciones se cotizan según requisitos.",
       "Starter interactive 3D experience; models, scenes, performance and integrations quoted to requirements."
     ],
@@ -111,7 +111,7 @@
       "Business chatbot",
       -1,
       false,
-      350,
+      300,
       "Asistente web básico de preguntas frecuentes con una fuente de información; consumo, infraestructura y canales adicionales aparte.",
       "Basic web FAQ assistant with one knowledge source; usage, infrastructure and additional channels separate."
     ],
@@ -434,7 +434,7 @@
       "Asistente web básico de preguntas frecuentes; consumo, hosting y canales adicionales aparte.",
       "Basic web FAQ assistant; usage, hosting and additional channels separate.",
       "addon",
-      350
+      300
     ],
     [
       "documents",
