@@ -1,0 +1,2 @@
+# Photographic edition
+The generated photographic previews belong to fictional apparel, not a physical product shoot. Place the supplied `photos/` folder and `photo-assets.js` in this directory. Until those files are added, the site uses the existing SVG technical garment studies without broken requests. The photo pack includes front views for all nine variants and four process details. Technical backs remain SVG. No third-party reference photography or scripts are reused.
