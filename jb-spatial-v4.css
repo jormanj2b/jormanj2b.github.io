@@ -147,3 +147,10 @@ body.jb-spatial-home .standards p{font-size:13px;margin:0}
 @media(max-width:900px),(pointer:coarse){#jb-spatial .sp-mouse{display:none}}
 #jb-spatial .sp-intro .sp-price-note{margin-top:16px}
 body.jb-spatial-home #web-offer-facts[hidden]{display:none}
+
+/* Sharp foreground: keep perspective on rear projects, not the readable preview. */
+@media(min-width:901px) and (pointer:fine){
+ #jb-spatial .sp-slot.sp-featured .sp-card,#jb-spatial .sp-slot.sp-featured .sp-card:hover,#jb-spatial .sp-slot.sp-featured .sp-card:focus-visible{transform:none;backface-visibility:visible;will-change:auto}
+ #jb-spatial .sp-slot.sharp-rest{will-change:auto;transform:none}
+}
+#jb-spatial .sp-card>img,#jb-spatial .sp-featured .sp-card>img{image-rendering:auto;filter:none;opacity:1;transform:none}
