@@ -260,6 +260,7 @@ if(location.hash==='#agenda'){history.replaceState(null,'','#contacto');document
    if(drag.active){e.preventDefault();rail.scrollLeft=drag.left-dx;}
   });
   function endPointer(e){
+   if(!interacting&&!drag)return;
    if(drag&&drag.id===e.pointerId){if(rail.hasPointerCapture(e.pointerId))rail.releasePointerCapture(e.pointerId);drag=null;rail.classList.remove('is-dragging');}
    interacting=false;holdUntil=performance.now()+4000;
    setTimeout(()=>{swallowClick=false;},350);
