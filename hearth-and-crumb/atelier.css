@@ -13,3 +13,16 @@ body{background:var(--cream);overflow-x:clip}header{background:#f5eee3f5;border-
 
 /* Catalog studies, not generic bakery icons. */
 .atelier-sheet{background-color:#fffaf1;box-shadow:7px 9px 0 #e5d3b9,0 12px 28px #49331f22}.atelier-sheet:before{display:none}.atelier-drawing{max-height:62svh}.atelier-product .atelier-ink path{vector-effect:non-scaling-stroke}.atelier-live .atelier-product .atelier-wash{opacity:var(--wash,.12)}.atelier-live .atelier-product .atelier-paint{opacity:var(--paint,.04)}.atelier-live .atelier-product .atelier-details{opacity:var(--detail,0)}@media(max-width:960px){.atelier-drawing{max-height:43svh}}@media(max-width:680px){.atelier-drawing{max-height:none}.atelier-sheet figcaption{font-size:10px}.atelier-live .atelier-sticky{position:relative;top:auto}}
+
+/* V0.21 — isolate product silhouettes and preserve breathing room. */
+.hc-hero .hc-primary-art,.hc-hero .hc-secondary-art,.story-visual .story-float,.final-art img.final-main,.final-art img.final-side,.shop-overture .shop-float,.chapter-grid .chapter-tile .chapter-image img,.hc-line-image img,.scroll-film .cut-shot .shot-main img,.scroll-film .cut-shot .shot-detail img{object-fit:contain!important;object-position:center!important;clip-path:none!important;max-width:100%;max-height:100%}
+.hc-hero .hc-primary-art{left:5%;width:79%;height:72%;top:13%}
+.hc-hero .hc-secondary-art{right:3%;bottom:5%;width:32%;height:35%}
+.hc-hero [data-hero="2"] .hc-primary-art{left:7%;top:12%;width:76%;height:73%}
+.chapter-grid .chapter-tile .chapter-image img{box-sizing:border-box;padding:12%!important;transform:none!important;transition:none!important}
+.chapter-grid .chapter-tile:hover .chapter-image img{transform:none!important}
+.hc-line-image img{width:84%;height:79%;max-height:79%}
+.hc-line-image:hover img{transform:none}
+.final-art img.final-main{max-width:75%;max-height:78%;object-fit:contain!important}
+.hc-card .hc-media img{transform:none!important;object-fit:contain!important}
+@media(max-width:760px){.hc-hero .hc-primary-art{left:6%;width:76%;top:13%;height:71%}.hc-hero [data-hero="2"] .hc-primary-art{left:7%;width:75%;top:13%;height:71%}.hc-hero .hc-secondary-art{right:3%;width:29%;height:33%;bottom:5%}.chapter-grid .chapter-tile .chapter-image img{padding:10%!important}}
