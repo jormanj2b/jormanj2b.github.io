@@ -64,3 +64,51 @@ body.spatial-page .top .nav>.btn{background:#f4f1eb;color:#141416}
 @media(min-width:768px) and (pointer:fine){.spatial-shell #projects.spatial-ready>.project{will-change:transform}}
 @media(max-width:767px){.spatial-shell .hero{padding-top:32px}.spatial-shell .hero h1{font-size:clamp(32px,9vw,48px)}.spatial-shell #proyectos .section-head{align-items:flex-start}.spatial-shell #projects,.spatial-shell #projects.spatial-ready{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(82vw,340px);grid-template-rows:1fr;gap:14px;padding:12px 17px 22px;scroll-snap-type:x proximity;cursor:auto}.spatial-shell #projects>.project,.spatial-shell #projects.spatial-ready>.project{transform:none!important;opacity:1;scroll-snap-align:center;will-change:auto}.spatial-shell #projects.spatial-ready h3{font-size:16px}.spatial-shell .spatial-controls p{max-width:50%;font-size:11px}.spatial-shell .spatial-end{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.spatial-shell #projects.spatial-ready>.project{transform:none!important;transition:none;will-change:auto;opacity:1}.spatial-dialog[open]{animation:none}}
+
+/* Final canvas composition. The initial viewport is intentionally navigable, not a fixed screenshot. */
+.spatial-shell .hero-grid{max-width:100%}
+.spatial-shell #proyectos>.wrap{max-width:none;padding-inline:0}
+.spatial-shell #proyectos>.wrap>.section-head,.spatial-shell .spatial-controls,.spatial-shell .spatial-end{margin-inline:clamp(17px,3vw,46px)}
+.spatial-shell #projects.spatial-ready{display:block;padding:0;overflow:auto;scrollbar-gutter:stable;scrollbar-width:thin;max-width:100%;max-height:none;position:relative}
+.spatial-shell .spatial-stage{display:grid;grid-auto-flow:column;grid-auto-columns:min(82vw,340px);gap:16px;width:max-content;min-width:100%;padding:20px 18px 30px;box-sizing:border-box;align-items:stretch}
+.spatial-shell #projects.spatial-ready .spatial-stage>.project{min-width:0;background:linear-gradient(145deg,#30333a,#15171b);border:1px solid #ffffff18;border-radius:14px;color:var(--sp-ink);box-shadow:0 14px 36px #0007;position:relative;overflow:hidden;transform:none}
+.spatial-shell #projects.spatial-ready .project-info{display:block;padding:10px 13px 15px}
+.spatial-shell #projects.spatial-ready .project-info h3{padding:0 0 7px;font-size:clamp(16px,1.5vw,20px);line-height:1.25}
+.spatial-shell .spatial-card-category{display:block;color:#e6ad87;font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}
+.spatial-shell #projects.spatial-ready .spatial-stage>.project .project-info{padding-bottom:43px}
+.spatial-shell #projects.spatial-ready .spatial-stage>.project .project-info p,.spatial-shell #projects.spatial-ready .spatial-stage>.project .project-info a{display:none}
+.spatial-shell #projects .spatial-open span{bottom:10px;right:11px}
+.spatial-shell #projects .spatial-stage>.project:focus-within{outline:2px solid #e6ad87;outline-offset:2px}
+.spatial-shell #projects.spatial-ready .project-preview img{max-width:100%;height:auto;object-fit:contain}
+.spatial-shell #projects.spatial-ready{scroll-snap-type:x proximity}
+.spatial-shell #projects.spatial-ready .spatial-stage>.project{scroll-snap-align:center}
+.spatial-shell #projects.spatial-ready .spatial-stage>.project[hidden]{display:none!important}
+.spatial-shell #projects.spatial-ready:focus-visible{outline:2px solid #e6ad87;outline-offset:-2px}
+.spatial-shell #projects.spatial-ready .spatial-stage>.project:hover{border-color:#e6ad8777;box-shadow:0 18px 50px #000a,0 0 28px #d9a17a18}
+.spatial-shell .spatial-controls button:hover{background:#ffffff1a}
+.spatial-shell .spatial-controls button:focus-visible,.spatial-dialog :focus-visible{outline:2px solid #e6ad87;outline-offset:3px}
+.spatial-dialog .spatial-case-category{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#e6ad87}
+.spatial-dialog .spatial-dialog-links a{border:1px solid #ffffff35;padding:10px 14px;border-radius:8px}
+.spatial-shell .spatial-end{padding-top:16px;padding-bottom:10px}
+.spatial-shell .spatial-end span{letter-spacing:.05em}
+@media(min-width:1050px){
+ .spatial-shell{display:grid;grid-template-columns:minmax(320px,30%) minmax(0,1fr);align-items:center;min-height:calc(100svh - 74px);padding:32px 0}
+ .spatial-shell .hero{padding:24px 0 24px clamp(24px,4vw,78px);z-index:1}
+ .spatial-shell .hero .wrap{padding:0 6px 0 0}
+ .spatial-shell .hero h1{font-size:clamp(36px,3.5vw,64px);line-height:1.08}
+ .spatial-shell .hero .lede{font-size:16px;line-height:1.55}
+ .spatial-shell #proyectos{min-width:0;padding:10px 0}
+ .spatial-shell #proyectos h2{font-size:clamp(20px,2vw,30px)}
+ .spatial-shell #proyectos .section-head{align-items:flex-start;flex-direction:column;gap:12px}
+ .spatial-shell #projects.spatial-desktop{height:clamp(430px,61vh,650px);scroll-snap-type:none;cursor:grab;touch-action:pan-x pan-y;overscroll-behavior-x:contain}
+ .spatial-shell #projects.spatial-desktop .spatial-stage{position:relative;display:block;width:max(138%,1080px);height:690px;padding:0;perspective:1300px;isolation:isolate;background:radial-gradient(ellipse at 32% 45%,#ba835918,transparent 48%)}
+ .spatial-shell #projects.spatial-desktop .spatial-stage::before{content:"";position:absolute;inset:12% 12%;border:1px solid #c5a18b22;border-radius:50%;transform:rotate(-12deg);pointer-events:none}
+ .spatial-shell #projects.spatial-desktop .spatial-stage>.project{position:absolute;left:calc(25px + var(--left,0%)*.72);top:calc(20px + var(--top,0%)*.74);width:clamp(210px,26%,330px);z-index:var(--layer,2);opacity:var(--fade,1);transform:translate3d(var(--px,0px),var(--py,0px),0) scale(var(--depth,1)) rotateY(var(--tilt,0deg)) rotate(calc(var(--tilt,0deg)*.35));transform-origin:center;transition:box-shadow .2s,border-color .2s,opacity .2s;will-change:transform;scroll-snap-align:none}
+ .spatial-shell #projects.spatial-desktop .spatial-stage>.project:focus-within,.spatial-shell #projects.spatial-desktop .spatial-stage>.project:hover{z-index:8;opacity:1;transform:translate3d(var(--px,0px),var(--py,0px),0) scale(1.05);border-color:#e6ad8788}
+ .spatial-shell #projects.spatial-desktop .spatial-stage.spatial-compact{width:100%;height:100%;min-width:0}
+ .spatial-shell #projects.spatial-desktop .spatial-stage.spatial-compact>.project{width:clamp(190px,29%,310px);left:calc(20px + var(--left,0%));top:calc(12px + var(--top,0%)*.6)}
+ .spatial-shell #projects.spatial-desktop .spatial-stage>.project:first-child{border-color:#e6ad8755}
+}
+@media(max-width:1049px){.spatial-shell #projects.spatial-ready{scroll-snap-type:x proximity}.spatial-shell #projects .spatial-stage{grid-auto-columns:min(76vw,350px)}}
+@media(max-width:767px){.spatial-shell .spatial-controls p{max-width:52%}.spatial-shell .spatial-controls button{min-width:38px;min-height:44px}.spatial-shell #projects.spatial-ready .spatial-stage>.project{scroll-snap-align:center}.spatial-shell .spatial-end a{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.spatial-shell #projects.spatial-ready .spatial-stage>.project{transform:none!important;transition:none!important;will-change:auto;opacity:1}}
