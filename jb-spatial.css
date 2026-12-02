@@ -1,0 +1,66 @@
+/* Spatial portfolio: local assets, no external runtime dependencies. */
+.spatial-shell{--sp-bg:#0a0b0e;--sp-ink:#f4f1eb;--sp-muted:#b9b8b5;--sp-accent:#e6ad87;position:relative;background:radial-gradient(ellipse at 48% 35%,#24272d 0, #101216 42%,#0a0b0e 78%);color:var(--sp-ink);overflow:hidden;isolation:isolate}
+.spatial-shell::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.28' d='M0 0h180v180H0z'/%3E%3C/svg%3E");opacity:.15}
+body.spatial-page .top{background:#0a0b0e;color:#f4f1eb;border-color:#ffffff18}
+body.spatial-page .top .navlinks{border-color:#ffffff18}
+body.spatial-page .top a{color:#f4f1eb}
+body.spatial-page .top .lang a[aria-current=page]{color:#e6ad87}
+body.spatial-page .top .nav>.btn{background:#f4f1eb;color:#141416}
+.spatial-shell .hero{background:none;padding:clamp(34px,5vw,74px) 0 16px}
+.spatial-shell .hero-grid{display:block;width:100%}
+.spatial-shell .hero h1{font-size:clamp(38px,5vw,76px);line-height:1.04;letter-spacing:-.055em;max-width:1050px;margin:16px 0 14px;color:var(--sp-ink);font-weight:500}
+.spatial-shell .hero h1 .ink-underline{color:var(--sp-accent);background:none}
+.spatial-shell .eyebrow{color:var(--sp-accent)}
+.spatial-shell .hero .lede,.spatial-shell .hero .micro,.spatial-shell .intro{color:var(--sp-muted)}
+.spatial-shell .hero .lede{max-width:750px;margin-bottom:20px;font-size:clamp(15px,1.4vw,18px)}
+.spatial-shell .hero .hero-arrow{display:none}
+.spatial-shell .hero .btn{background:#f4f1eb;color:#17191b;border-color:transparent}
+.spatial-shell .hero .btn.ghost{background:transparent;border-color:#ffffff3d;color:var(--sp-ink)}
+.spatial-shell #proyectos{padding:24px 0 36px;background:transparent;color:var(--sp-ink);scroll-margin-top:12px}
+.spatial-shell #proyectos .section-head{margin:0 0 12px;align-items:flex-end}
+.spatial-shell #proyectos h2{font-size:clamp(21px,2.5vw,36px);margin:8px 0;font-weight:500;letter-spacing:-.035em;color:var(--sp-ink)}
+.spatial-shell #proyectos .intro{font-size:13px}
+.spatial-shell #filters button{background:#ffffff08;color:#e7e5e2;border:1px solid #ffffff24;border-radius:99px;min-height:36px;padding:7px 13px}
+.spatial-shell #filters button[aria-pressed=true]{background:#e9e4dc;color:#151619;border-color:#e9e4dc}
+.spatial-shell #loadPreviews{color:var(--sp-ink);background:transparent;border-color:#ffffff30}
+.spatial-shell .spatial-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 4px;color:var(--sp-muted);font-size:12px}
+.spatial-shell .spatial-controls p{margin:0;letter-spacing:.04em}
+.spatial-controls .spatial-buttons{display:flex;gap:6px;flex-shrink:0}
+.spatial-controls button{border:1px solid #ffffff25;border-radius:8px;background:#ffffff08;color:#f5f3ed;min-width:42px;min-height:42px;font:inherit;padding:5px 10px;cursor:pointer}
+.spatial-shell #projects{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:20px;overflow-x:auto;padding:28px max(20px,calc((100vw - 1220px)/2)) 32px;max-width:none;width:100%;min-width:0;scrollbar-width:thin;scrollbar-color:#8c8179 #ffffff08;overscroll-behavior-x:contain}
+.spatial-shell #projects>.project{min-width:0;background:linear-gradient(150deg,#292c32,#15171b);border:1px solid #ffffff14;border-radius:14px;color:var(--sp-ink);box-shadow:0 16px 40px #0006;overflow:hidden;position:relative}
+.spatial-shell #projects .project-preview{padding:9px;background:transparent;min-height:0}
+.spatial-shell #projects .browser-shell{border:1px solid #ffffff19;border-radius:8px;background:#191b20;box-shadow:none}
+.spatial-shell #projects .browser-chrome{display:none}
+.spatial-shell #projects .preview-image,.spatial-shell #projects>.project>a>img{width:100%;aspect-ratio:8/5;object-fit:contain;object-position:center;background:#191b20;display:block;height:auto}
+.spatial-shell #projects .project-info{padding:9px 14px 16px}
+.spatial-shell #projects h3{color:var(--sp-ink);font-size:18px;font-weight:500;letter-spacing:-.025em;margin:0 0 4px}
+.spatial-shell #projects .project-info p{color:var(--sp-muted);font-size:12px}
+.spatial-shell #projects a{color:var(--sp-accent)}
+.spatial-shell #projects.spatial-ready{grid-template-columns:repeat(4,minmax(260px,1fr));grid-auto-rows:auto;align-items:center;gap:25px 32px;padding-top:32px;padding-bottom:45px;cursor:grab;touch-action:pan-x pan-y}
+.spatial-shell #projects.spatial-ready>.project{transform:translate3d(var(--px,0px),calc(var(--py,0px) + var(--stagger,0px)),0) scale(var(--depth,1)) rotate(var(--tilt,0deg));transform-origin:center;transition:box-shadow .25s,border-color .25s,opacity .25s;opacity:var(--fade,1)}
+.spatial-shell #projects.spatial-ready>.project:focus-within,.spatial-shell #projects.spatial-ready>.project:hover{z-index:3;opacity:1;border-color:#e6ad8777;box-shadow:0 18px 50px #000a,0 0 28px #d9a17a18}
+.spatial-shell #projects.spatial-ready>.project .project-info p,.spatial-shell #projects.spatial-ready>.project .project-info>a{display:none}
+.spatial-shell #projects.spatial-ready>.project .project-info{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.spatial-shell #projects .spatial-open{position:absolute;inset:0;z-index:2;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;border-radius:inherit}
+.spatial-shell #projects .spatial-open:focus-visible{outline:2px solid #e6ad87;outline-offset:-3px}
+.spatial-shell #projects .spatial-open span{position:absolute;right:12px;bottom:12px;font-size:10px;line-height:1.25;border:1px solid #ffffff22;border-radius:99px;background:#ffffff0c;padding:7px 9px;white-space:nowrap;opacity:.8;transition:background .2s,opacity .2s}
+.spatial-shell #projects .spatial-open:hover span,.spatial-shell #projects .spatial-open:focus-visible span{background:#e6ad87;color:#131313;opacity:1}
+.spatial-shell #projects.spatial-ready h3{padding-right:105px;font-size:clamp(14px,1.2vw,18px)}
+.spatial-shell #projects.is-dragging,.spatial-shell #projects.is-dragging *{cursor:grabbing!important;user-select:none}
+.spatial-shell .spatial-end{padding-top:8px;display:flex;justify-content:space-between;align-items:center;color:var(--sp-muted);font-size:12px;gap:14px}
+.spatial-shell .spatial-end a{color:var(--sp-accent);font-size:15px}
+.spatial-dialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(100%,540px);max-width:100%;height:100dvh;max-height:100dvh;overflow:auto;overscroll-behavior:contain;padding:clamp(22px,4vw,40px);border:1px solid #ffffff20;background:#15171b;color:#f4f1eb;box-shadow:-24px 0 100px #0009;z-index:999}
+.spatial-dialog::backdrop{background:#07080bc9}
+.spatial-dialog[open]{animation:sp-in .28s ease-out}
+@keyframes sp-in{from{transform:translateX(24px);opacity:.5}to{transform:translateX(0);opacity:1}}
+.spatial-dialog .spatial-close{display:block;margin-left:auto;background:transparent;border:1px solid #ffffff35;color:#fff;border-radius:8px;padding:9px 14px;cursor:pointer;min-height:44px}
+.spatial-dialog img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:contain;background:#202226;border:1px solid #ffffff20;border-radius:10px;margin:24px 0}
+.spatial-dialog h2{font-size:clamp(30px,5vw,48px);font-weight:500;letter-spacing:-.04em;margin:12px 0;color:#f4f1eb}
+.spatial-dialog p{color:#c6c5c1;line-height:1.6}
+.spatial-dialog .spatial-dialog-links{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}
+.spatial-dialog a{color:#e6ad87;text-decoration:none}
+.spatial-dialog .spatial-cta{display:inline-flex;background:#f4f1eb;color:#15171b;padding:14px 18px;border-radius:8px;font-weight:700}
+@media(min-width:768px) and (pointer:fine){.spatial-shell #projects.spatial-ready>.project{will-change:transform}}
+@media(max-width:767px){.spatial-shell .hero{padding-top:32px}.spatial-shell .hero h1{font-size:clamp(32px,9vw,48px)}.spatial-shell #proyectos .section-head{align-items:flex-start}.spatial-shell #projects,.spatial-shell #projects.spatial-ready{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(82vw,340px);grid-template-rows:1fr;gap:14px;padding:12px 17px 22px;scroll-snap-type:x proximity;cursor:auto}.spatial-shell #projects>.project,.spatial-shell #projects.spatial-ready>.project{transform:none!important;opacity:1;scroll-snap-align:center;will-change:auto}.spatial-shell #projects.spatial-ready h3{font-size:16px}.spatial-shell .spatial-controls p{max-width:50%;font-size:11px}.spatial-shell .spatial-end{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.spatial-shell #projects.spatial-ready>.project{transform:none!important;transition:none;will-change:auto;opacity:1}.spatial-dialog[open]{animation:none}}
