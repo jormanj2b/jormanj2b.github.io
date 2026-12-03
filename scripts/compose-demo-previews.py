@@ -12,7 +12,7 @@ Spanish pages use the Spanish capture. English pages use the English capture
 when that demo has an English version. Atelier Trazo is Spanish-only, so both
 languages share its Spanish capture. Reborde also has a single Spanish capture.
 
-Desktop viewport: 1440×900. Mobile viewport: 390×844 at deviceScaleFactor 2.
+Desktop viewport: 1440×900. Mobile viewport: 390×844 at deviceScaleFactor 3.
 Master composition: 2400×1500, exported as 2400×1500, 1920×1200, 1200×750, 960×600 and 480×300 WebP
 (8:5, the same ratio as `.preview-image` and `.seo-shot`).
 
@@ -203,7 +203,7 @@ def shoot(page, mobile: bool) -> Image.Image:
     )
     raw = page.screenshot(animations="disabled", full_page=False, type="png")
     image = Image.open(BytesIO(raw)).convert("RGB")
-    expect = (780, 1688) if mobile else (2880, 1800)
+    expect = (1170, 2532) if mobile else (2880, 1800)
     if image.size != expect:
         raise SystemExit(f"unexpected screenshot {image.size}, wanted {expect}")
     if image.getbbox() is None:
@@ -272,7 +272,7 @@ def export_project_views(desktop: Image.Image, mobile: Image.Image, slug: str, l
     desktop.resize((1440, 900), Image.Resampling.LANCZOS).save(
         desktop_path, "WEBP", quality=91, method=6
     )
-    mobile.save(mobile_path, "WEBP", quality=90, method=6)
+    mobile.save(mobile_path, "WEBP", quality=95, method=6)
     for path in (desktop_path, mobile_path):
         if path.stat().st_size < 8000:
             raise SystemExit(f"{path} looks too small to be a real project view")
@@ -296,7 +296,7 @@ def capture_all() -> None:
                 viewport = {"width": 390, "height": 844} if mobile else {"width": 1440, "height": 900}
                 context = browser.new_context(
                     viewport=viewport,
-                    device_scale_factor=2,
+                    device_scale_factor=3 if mobile else 2,
                     is_mobile=mobile,
                     has_touch=mobile,
                     locale="en-US" if lang == "en" else "es-ES",
