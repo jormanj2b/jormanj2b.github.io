@@ -299,6 +299,7 @@ def capture_all() -> None:
                     device_scale_factor=3 if mobile else 2,
                     is_mobile=mobile,
                     has_touch=mobile,
+                    ignore_https_errors=True,
                     locale="en-US" if lang == "en" else "es-ES",
                     reduced_motion="reduce",
                 )
