@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Capture each current portfolio demo and compose one preview.
 
+The uncomposited desktop and mobile screenshots are also exported to
+img/project-shots for the portfolio's side-by-side project viewer.
+
 The card already draws a browser bar (`.browser-chrome` in jb-studio.css), so
 the image itself is only the page: the real desktop screenshot, with a carbon
 phone in the lower-right showing the real mobile screenshot of the same demo.
@@ -36,6 +39,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 DEMO_SRC = Path(os.environ.get("DEMO_SRC", "/tmp/demo-sites"))
 OUT = ROOT / "img" / "previews"
+PROJECT_SHOTS = ROOT / "img" / "project-shots"
 PORT = int(os.environ.get("PREVIEW_PORT", "8765"))
 INK = (0x1A, 0x19, 0x17, 255)
 MASTER = (2400, 1500)
@@ -260,10 +264,31 @@ def export(image: Image.Image, slug: str, lang: str) -> None:
         print(f"  wrote {dest.relative_to(ROOT)} ({dest.stat().st_size} bytes)", flush=True)
 
 
+def export_project_views(desktop: Image.Image, mobile: Image.Image, slug: str, lang: str) -> None:
+    """Save the two real viewport captures separately for the portfolio viewer."""
+    PROJECT_SHOTS.mkdir(parents=True, exist_ok=True)
+    desktop_path = PROJECT_SHOTS / f"{slug}-{lang}-desktop.webp"
+    mobile_path = PROJECT_SHOTS / f"{slug}-{lang}-mobile.webp"
+    desktop.resize((1440, 900), Image.Resampling.LANCZOS).save(
+        desktop_path, "WEBP", quality=91, method=6
+    )
+    mobile.save(mobile_path, "WEBP", quality=90, method=6)
+    for path in (desktop_path, mobile_path):
+        if path.stat().st_size < 8000:
+            raise SystemExit(f"{path} looks too small to be a real project view")
+        print(f"  wrote {path.relative_to(ROOT)} ({path.stat().st_size} bytes)", flush=True)
+
+
 def capture_all() -> None:
     base = f"http://127.0.0.1:{PORT}"
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        browser_args = {"args": ["--no-sandbox"]}
+        chromium_path = os.environ.get("PLAYWRIGHT_CHROMIUM")
+        if not chromium_path and Path("/usr/bin/chromium").is_file():
+            chromium_path = "/usr/bin/chromium"
+        if chromium_path:
+            browser_args["executable_path"] = chromium_path
+        browser = playwright.chromium.launch(**browser_args)
         for slug, lang, path, _repo in DEMOS:
             print(f"capturing {slug} {lang} {path}", flush=True)
             shots = {}
@@ -288,6 +313,7 @@ def capture_all() -> None:
                     pass
                 shots[mobile] = shoot(page, mobile)
                 context.close()
+            export_project_views(shots[False], shots[True], slug, lang)
             export(compose(shots[False], shots[True]), slug, lang)
         browser.close()
 
