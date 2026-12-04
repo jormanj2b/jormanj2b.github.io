@@ -11,8 +11,131 @@ function totals(){return Object.entries(state.cart).reduce((a,[k,q])=>a+q*state.
 function available(k){return state.inventory[k]-(state.cart[k]||0)}
 function change(k,d){const q=(state.cart[k]||0)+d;if(!int(q,0,state.inventory[k]))return false;if(q===0)delete state.cart[k];else state.cart[k]=q;persist();return true}
 function badge(){if($('count'))$('count').textContent=Object.values(state.cart).reduce((a,b)=>a+b,0)}
-function renderQuick(){const host=$('hero-buy');if(!host)return;const p=find('hood'),v=selected.get('hood'),k=variant(p.id,v.c,v.s);host.replaceChildren();host.className='result-buy product-hood';const photo=root+'photos/hood-'+v.c+'.webp';document.querySelectorAll('.result-scene>img,#hero-img').forEach(i=>{i.src=photo;i.alt=p.name+' · '+(en?p.en:p.es)[v.c]});host.append(el('h3','','Essential Hoodie 450 GSM'),el('p','result-price',money(state.prices[p.id])),el('small','',t('Color: ','Color: ')+(en?p.en:p.es)[v.c]));const colors=el('div','swatches');for(let c=0;c<3;c++){const b=btn((en?p.en:p.es)[c].slice(0,2).toUpperCase(),()=>{v.c=c;render()});b.setAttribute('aria-pressed',String(v.c===c));b.setAttribute('aria-label',(en?p.en:p.es)[c]);colors.append(b)}host.append(colors,el('small','',t('Talla','Size')));const sizes=el('div','sizes');for(let s=0;s<4;s++){const b=btn(S[s],()=>{v.s=s;render()});b.setAttribute('aria-pressed',String(v.s===s));b.disabled=available(variant(p.id,v.c,s))===0&&v.s!==s;sizes.append(b)}host.append(sizes,el('small','stock',available(k)+' '+t('disponibles','available')));const add=btn(available(k)?t('Añadir a la bolsa','Add to bag'):t('Sin disponibilidad','Unavailable'),()=>{if(change(k,1)){render();renderBag();notify(t('Añadido: ','Added: ')+p.name)}},'primary');add.disabled=available(k)<=0;host.append(add)}
-function render(){badge();renderQuick();if(!$('catalog'))return;$('catalog').replaceChildren();for(const p of P){const v=selected.get(p.id),k=variant(p.id,v.c,v.s),article=el('article','product product-'+p.id),visual=el('div','product-visual'),photo=img(p,v.c,v.back),flip=btn(v.back?t('Frente','Front'):t('Espalda técnica','Technical back'),()=>{v.back=!v.back;render()},'view-toggle');visual.append(photo,flip);const b=el('div','product-body'),title=el('div','product-title'),colors=el('div','swatches'),sizes=el('div','sizes');title.append(el('h3','',p.name),el('b','',money(state.prices[p.id])));for(let c=0;c<3;c++){const x=btn((en?p.en:p.es)[c].slice(0,2).toUpperCase(),()=>{v.c=c;render()});x.setAttribute('aria-label',(en?p.en:p.es)[c]);x.title=(en?p.en:p.es)[c];x.setAttribute('aria-pressed',String(v.c===c));colors.append(x)}for(let s=0;s<4;s++){const x=btn(S[s],()=>{v.s=s;render()});x.setAttribute('aria-pressed',String(v.s===s));x.disabled=available(variant(p.id,v.c,s))===0&&v.s!==s;sizes.append(x)}const add=btn(available(k)?t('Añadir a la bolsa','Add to bag'):t('Sin disponibilidad','Unavailable'),()=>{if(change(k,1)){notify(t('Añadido: ','Added: ')+p.name);render();renderBag()}},'primary');add.disabled=available(k)<=0;b.append(title,el('p','',p.desc[en?1:0]),el('small','',t('Color: ','Color: ')+(en?p.en:p.es)[v.c]),colors,el('small','',t('Talla','Size')),sizes,el('div','stock',available(k)+' '+t('disponibles en esta variante','available in this variant')),add);article.append(visual,b);$('catalog').append(article)}}
+const stories = {
+  hood: {
+    material: t('El algodón pesado de 450 g/m² da cuerpo a la capucha y al bolsillo canguro.', 'Heavy 450 g/m² cotton gives the hood and kangaroo pocket their shape.'),
+    cut: t('Amplio, con capucha', 'Oversized, hooded'),
+    detail: t('Bolsillo canguro', 'Kangaroo pocket'),
+    fabric: t('Algodón · 450 g/m²', 'Cotton · 450 g/m²'),
+    photo: 'material-800.webp',
+    wear: t('La sudadera arena cae sobre la cintura. Un pantalón oscuro de pierna recta deja ver el volumen del bajo y los puños.', 'The sand hoodie falls over the waistband. Straight dark trousers frame the volume at the hem and cuffs.'),
+    color: t('Arena', 'Sand')
+  },
+  ash: {
+    material: t('El acabado ceniza acerca el tono de la capucha al del cuerpo. La ficha de esta prenda conceptual deja la composición y el gramaje por definir.', 'The ash finish brings the hood and body together tonally. Fibre composition and weight are unspecified for this concept piece.'),
+    cut: t('Relajado, con capucha', 'Relaxed, hooded'),
+    detail: t('Acabado tonal', 'Tonal finish'),
+    fabric: t('Composición sin especificar', 'Composition unspecified'),
+    photo: 'ash-0.webp',
+    wear: t('Con la capucha levantada, el gris claro enmarca el rostro. Un vaquero ancho y oscuro prolonga la caída relajada de la sudadera.', 'With the hood up, pale grey frames the face. Wide dark denim continues the relaxed line of the hoodie.'),
+    color: t('Ceniza', 'Ash')
+  },
+  jacket: {
+    material: t('El frontal mantiene la forma alrededor de los bolsillos de parche. La composición y el gramaje de esta chaqueta conceptual están por definir.', 'The front holds its shape around the patch pockets. Fibre composition and fabric weight are unspecified for this concept jacket.'),
+    cut: t('Chaqueta estructurada', 'Structured jacket'),
+    detail: t('Cierre frontal y bolsillos', 'Front closure and utility pockets'),
+    fabric: t('Composición sin especificar', 'Composition unspecified'),
+    photo: 'jacket-0.webp',
+    wear: t('El pantalón claro separa visualmente el bajo de la chaqueta oliva. Vista de lado, se aprecia el volumen de la manga y la posición del bolsillo.', 'Light trousers pick out the hem of the olive jacket. A three-quarter view shows the sleeve volume and the placement of the pocket.'),
+    color: t('Oliva oscuro', 'Dark olive')
+  }
+};
+const pieceFromHash = () => P.find(p => location.hash === '#piece-' + p.id)?.id;
+let activePiece = pieceFromHash() || 'hood';
+
+function renderStory(p) {
+  const story = stories[p.id];
+  $('material-story').textContent = story.material;
+  $('fabric-photo').src = root + 'photos/' + story.photo;
+  $('fabric-photo').alt = t('Detalle de ', 'Detail of ') + p.name;
+  const specs = $('spec-list');
+  specs.replaceChildren();
+  for (const [label, value] of [
+    [t('Tejido','Fabric'), story.fabric],
+    [t('Corte','Cut'), story.cut],
+    [t('Construcción','Construction'), story.detail]
+  ]) {
+    const row = el('div');
+    row.append(el('dt','',label), el('dd','',value));
+    specs.append(row);
+  }
+  $('look-title').textContent = p.name + ' / ' + story.color;
+  $('wear-story').textContent = story.wear;
+  $('wear-photo').src = root + 'photos/look-' + p.id + '.webp';
+  $('wear-photo').alt = t('Referencia de estilismo de ', 'Styling reference for ') + $('look-title').textContent;
+  document.querySelectorAll('[data-piece]').forEach(link => {
+    if (link.dataset.piece === p.id) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  });
+}
+
+function render() {
+  badge();
+  const host = $('catalog');
+  if (!host) return;
+  const p = find(activePiece);
+  const v = selected.get(p.id);
+  const k = variant(p.id,v.c,v.s);
+  const names = en ? p.en : p.es;
+  const focusKey = host.contains(document.activeElement) && document.activeElement.dataset.control;
+  const article = el('article','garment product-' + p.id);
+  const visual = el('figure','garment-visual');
+  const photo = img(p,v.c,v.back);
+  photo.alt = p.name + ' / ' + names[v.c] + (v.back ? t(' · dibujo técnico de espalda',' · technical back drawing') : '');
+  const flip = btn(v.back ? t('Ver frente','View front') : t('Ver espalda técnica','View technical back'), () => { v.back = !v.back; render(); }, 'view-toggle');
+  flip.dataset.control = 'flip';
+  visual.append(photo,flip);
+  const body = el('div','garment-info');
+  const title = el('h2','',p.name);
+  title.tabIndex = -1;
+  title.id = 'garment-title';
+  body.append(title,el('p','garment-price',money(state.prices[p.id])),el('p','',p.desc[en ? 1 : 0]));
+  function options(label, values, selectedIndex, type) {
+    const group = el('fieldset',type);
+    group.append(el('legend','',label));
+    values.forEach((value,index) => {
+      const control = btn(value,() => {
+        if (type === 'tones') v.c = index;
+        else v.s = index;
+        render();
+      });
+      control.setAttribute('aria-pressed',String(index === selectedIndex));
+      control.dataset.control = type + index;
+      if (type === 'size-options') control.disabled = available(variant(p.id,v.c,index)) === 0 && index !== selectedIndex;
+      group.append(control);
+    });
+    return group;
+  }
+  body.append(options('Color',names,v.c,'tones'), options(t('Talla','Size'),S,v.s,'size-options'));
+  const add = btn(available(k) ? t('Añadir a la bolsa','Add to bag') : t('Sin disponibilidad','Unavailable'),() => {
+    if (change(k,1)) { render(); renderBag(); notify(t('Añadido: ','Added: ') + p.name); }
+  },'primary');
+  add.disabled = available(k) <= 0;
+  add.dataset.control = 'add';
+  const more = el('a','text-link',t('Ver tejido y corte','View fabric and cut'));
+  more.href = '#material';
+  body.append(el('small','',available(k) + t(' disponibles en esta variante',' available in this variant')),add,more);
+  article.append(visual,body);
+  host.replaceChildren(article);
+  if (focusKey) host.querySelector('[data-control="' + focusKey + '"]')?.focus({preventScroll:true});
+  renderStory(p);
+}
+
+function openPiece() {
+  const id = pieceFromHash();
+  if (!id || !$('catalog')) return;
+  activePiece = id;
+  render();
+  $('garment-title').focus({preventScroll:true});
+  $('garment').scrollIntoView({block:'start'});
+}
+if ($('catalog')) {
+  window.addEventListener('hashchange',openPiece);
+  document.querySelectorAll('[data-piece]').forEach(link => {
+    link.addEventListener('click',() => { if (link.hash === location.hash) openPiece(); });
+  });
+  if (pieceFromHash()) requestAnimationFrame(openPiece);
+}
 function lineLabel(k){const [id,c,s]=k.split('|'),p=find(id);return p.name+' · '+(en?p.en:p.es)[Number(c)]+' · '+S[Number(s)]}
 function renderBag(){if(!$('lines'))return;const host=$('lines');host.replaceChildren();for(const [k,q] of Object.entries(state.cart)){const row=el('div','row'),a=el('div'),b=el('div');a.append(el('b','',lineLabel(k)),el('small','',money(state.prices[k.split('|')[0]]*q)));const plus=btn('+',()=>{change(k,1);render();renderBag()});plus.disabled=available(k)<=0;b.append(btn('−',()=>{change(k,-1);render();renderBag()}),el('span','',' '+q+' '),plus);row.append(a,b);host.append(row)}if(!host.childElementCount)host.append(el('p','',t('Tu bolsa está vacía.','Your bag is empty.')));$('total').textContent=money(totals());$('confirm').disabled=!Object.keys(state.cart).length}
 function checkout(e){e.preventDefault();if(!e.currentTarget.reportValidity()||!Object.keys(state.cart).length)return;if(state.orders.length>=100){notify(t('Restablece la demo para crear más pedidos.','Reset the demo to create more orders.'));return}const snapshot=JSON.stringify(state),items=Object.entries(state.cart).map(([k,q])=>({k,q,price:state.prices[k.split('|')[0]]}));if(items.some(x=>x.q>state.inventory[x.k]))return;const o={id:'VU-'+Date.now().toString(16).toUpperCase(),status:'new',items,total:totals()};for(const x of items)state.inventory[x.k]-=x.q;state.orders.unshift(o);state.cart={};if(!save()){state=normalize(JSON.parse(snapshot));$('status').textContent=t('No se pudo guardar el pedido.','Could not save the order.');return}render();renderBag();$('status').textContent=t('Pedido de prueba registrado: ','Sample order recorded: ')+o.id;e.currentTarget.reset()}
