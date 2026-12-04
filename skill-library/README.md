@@ -16,7 +16,7 @@ Segundo escaneo: https://github.com/jormanj2b/jormanj2b.github.io/actions/runs/4
 | Fuente | Commit | Riesgo (0–100) | Estado | Uso |
 |---|---|---:|---|---|
 | NVIDIA/SkillSpector | 02894ec5b8a0a70637df5a6b45763de92940cedd | — | Escáner verificado en CI aislado | Obligatorio al incorporar/actualizar skills |
-| hardikpandya/stop-slop | 8da1f030185bdfe8471220585162991eaeb970e9 | 0 | Retirada por solicitud del usuario (2026-12-04); copia eliminada | No usar |
+| hardikpandya/stop-slop | 8da1f030185bdfe8471220585162991eaeb970e9 | 0 | Copia original restaurada sin nuevo escaneo (2026-12-04) | Referencia de redacción |
 | NVIDIA/SkillEvaluator | 5efcbacc3f4022b0786b4a97c7eacb90ad5ca7d3 | 20 | Candidato; CLI y dependencias aún no evaluados para instalación | Calidad de skills; preferir modalidad sin claves |
 | zubair-trabzada/ai-sales-team-claude | efef8b8a4ce8c93d8d6b4af9d1423db38f0de2ce | 14 (entrada 0) | Candidato; componentes externos y compatibilidad pendientes | Investigación comercial y propuestas, sin contacto automático |
 | Kappaemme-git/codex-first-customer-finder-skill | d3f6964bd989745ac183edbd545c588a68451146 | 26 | Precaución; scripts pendientes de revisión | Clientes potenciales con señales públicas |
@@ -31,9 +31,9 @@ Segundo escaneo: https://github.com/jormanj2b/jormanj2b.github.io/actions/runs/4
 ## Según proyecto
 YouTube Agent Skill, AnySearch, Fabric.js e Img2ThreeJS quedan como recursos opcionales sin instalar ni analizar todavía. BuildWithClaude y OpenCloud quedan fuera de la selección.
 
-## Retirada de las diez skills originales
+## Nueva solicitud del usuario (2026-12-04)
 
-Por solicitud del usuario (2026-12-04), no activar, instalar ni consultar como skills design-taste, impeccable, ui-ux-pro-max, design-references, stop-slop, security-audit, web-security-audit, sales-intelligence, first-customer-finder ni youtube-channel. La copia de Stop Slop fue retirada; las entradas de auditoría anteriores se conservan únicamente como registro histórico.
+El usuario revocó la retirada y solicitó reinstalar las diez skills originales directamente desde sus repositorios, sin un nuevo escaneo NVIDIA ni modificaciones de los paquetes. Stop Slop se restauró desde la versión original previamente archivada. Las demás fuentes se conservan como registro; esta biblioteca no acredita una instalación nativa. Los resultados históricos de auditoría no han cambiado; no ejecutar instrucciones externas que excedan la autorización o expongan datos privados.
 
 ## Diseño: selección aprobada por el usuario
 
