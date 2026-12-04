@@ -1,0 +1,84 @@
+@font-face{font-family:Bricolage;src:url(/fonts/bricolage-grotesque-normal-var.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--bg:#22221e;--paper:#f6f1e7;--ink:#25241f;--muted:#ccc5bc;--acid:#eec59e;--line:#6a655d;--wine:#48242c;--cream:#f2eee3;--display:Bricolage,Arial,sans-serif}
+html{scroll-padding-top:85px}
+body{font-family:var(--display);background:var(--cream);color:var(--ink)}
+::selection{background:#653340;color:white}
+:focus-visible{outline:3px solid #a55731;outline-offset:3px}
+.demo{background:#262521;color:#eee9dd;padding:5px 5vw;letter-spacing:.09em}
+header{padding:15px 5vw;background:var(--cream);border-color:#ccc7bb;gap:1.4rem}
+header .logo,footer .logo{font-family:var(--display);font-weight:800}
+header .logo span{color:#843f45}
+header .logo small{color:#514d46}
+nav a:hover{color:#79323e}
+.bag{border:1px solid var(--ink);border-radius:2rem;color:var(--ink);font-family:inherit}
+.cover{display:grid;grid-template-columns:1fr 1fr;background:var(--wine);color:#fff6e4;isolation:isolate}
+figure{margin:0}
+.cover-copy{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(2rem,6vw,7rem);min-width:0}
+.cover-copy::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#371720cc,#461c29b8),url("photos/material-800.webp") center/cover;mix-blend-mode:luminosity;opacity:.45}
+.cover h1{font:650 clamp(3.7rem,7.8vw,9rem)/.94 var(--display);letter-spacing:-.075em;margin:0 0 .22em}
+.cover h1 em{display:block;font:italic 400 1.05em/.98 Georgia,serif;letter-spacing:-.065em;color:#f8c499}
+.cover-copy p{font-size:clamp(1rem,1.5vw,1.25rem);max-width:32ch;margin:1rem 0 1.8rem}
+.cover-action{border-radius:3rem;background:#fff2dc;color:#3d2427;font-weight:700;text-decoration:none;padding:.9rem 1.6rem}
+.cover-action:hover{background:#ffdab3}
+.cover-image{position:relative;height:clamp(500px,72svh,820px);overflow:hidden;background:#a99885}
+.cover-image img{height:100%;width:100%;object-fit:cover;object-position:center 8%}
+.cover-image figcaption{position:absolute;right:1.3rem;bottom:1.1rem;background:#272520f2;color:white;font-size:.9rem;padding:.4rem .8rem}
+.cover-image figcaption span{color:#ecceab}
+.collection-index{padding:1.25rem 5vw;display:flex;align-items:center;gap:4vw;border-bottom:1px solid #c7c0b4}
+.collection-index h2{margin:0;font:italic 1.75rem Georgia,serif;white-space:nowrap}
+.piece-links{display:flex;flex:1;gap:1.5vw}
+.piece-links a{flex:1;display:flex;align-items:center;gap:.85rem;padding:.4rem .1rem;text-decoration:none;font-weight:650;line-height:1.15;border-bottom:2px solid transparent}
+.piece-links a[aria-current],.piece-links a:hover{border-color:#80404b;color:#68303b}
+.piece-links img{width:clamp(38px,4vw,64px);aspect-ratio:1;object-fit:cover}
+.piece-detail{max-width:1560px;margin:auto;padding:clamp(3rem,7vw,7rem) 5vw}
+.garment{display:grid;grid-template-columns:1.1fr 1fr;gap:7vw;align-items:center}
+.garment-visual{position:relative;background:#dedbd3;overflow:hidden}
+.garment-visual img{width:100%;aspect-ratio:1.05;object-fit:contain}
+.view-toggle{border-radius:2rem;background:#fff9ef;color:var(--ink);border-color:#6b665e}
+.garment-info h2,.material-chapter h2,.wear-copy h2,.fit h2{font:600 clamp(2.9rem,5vw,5.6rem)/.94 var(--display);letter-spacing:-.065em;margin:0 0 .25em}
+.garment-info h2:focus:not(:focus-visible){outline:none}
+.garment-info p{max-width:39ch}
+.garment-price{font-size:1.3rem;margin:.7rem 0}
+.garment-info fieldset{border:0;padding:0;margin:1rem 0}
+.garment-info legend{font-weight:650;margin-bottom:.35rem}
+.garment-info fieldset button{min-width:44px;margin:0 .3rem .3rem 0;background:transparent;border:1px solid #898176;border-radius:4px;padding:.48rem .75rem}
+.garment-info button[aria-pressed=true]{background:var(--wine);color:white;border-color:var(--wine)}
+.garment-info small{display:block;color:#57524a;margin:.8rem 0}
+.primary{background:var(--wine);border-color:var(--wine);color:white;border-radius:4px}
+.primary:hover:not(:disabled){background:#683642;color:white}
+.text-link{display:inline-block;text-underline-offset:.28em;font-weight:600;padding:.75rem 0}
+.garment-info .text-link{margin-left:1rem}
+.material-chapter,.wear-chapter{display:grid;align-items:center;gap:7vw;padding:clamp(3rem,6vw,6rem) 7vw}
+.material-chapter{background:#ddd8c9;grid-template-columns:1fr 1fr}
+.material-chapter img{width:100%;aspect-ratio:1.24;object-fit:cover}
+.material-chapter dl{margin:1.5rem 0 0}
+.material-chapter dl div{border-top:1px solid #a7a08e;padding:.65rem 0;display:grid;grid-template-columns:1fr 1.5fr;gap:1rem}
+.material-chapter dd{margin:0;font-weight:600}
+.wear-chapter{grid-template-columns:.9fr 1fr;background:var(--wine);color:var(--paper);align-items:start}
+.wear-copy{position:sticky;top:25vh}
+.wear-copy h2{font:italic 400 clamp(3rem,6vw,6rem)/.98 Georgia,serif;letter-spacing:-.06em;color:#ffcea5}
+.wear-copy h3{margin:1.5rem 0 .7rem}
+.wear-chapter img{width:100%;aspect-ratio:2/3;object-fit:cover;object-position:center 5%}
+.wear-chapter figcaption{font-size:.85rem;padding:.7rem 0;color:#edd6c4}
+.fit{color:var(--ink)}.fit p{color:#57524a}.fit .tag{color:#70404a}.fit form{background:#262521;color:#fff}.fit form p{color:#f4d9b5}
+footer{background:#24231f;color:#eee8dc;padding:2rem 5vw}
+dialog{color:#f7f2e7}.check a{color:#f3cea8}
+.zip-intro{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;animation:zip-away .05s 1.05s forwards}
+.zip-panel{position:absolute;top:0;bottom:0;width:50%;background:#38272b url("photos/material-800.webp") center/cover;background-blend-mode:multiply;animation:unzip .76s .24s cubic-bezier(.65,.02,.23,1) both}
+.zip-panel.left{left:0;--shift:-100%}
+.zip-panel.right{right:0;--shift:100%}
+.zip-panel::after{content:"";position:absolute;top:0;bottom:0;width:8px;background:repeating-linear-gradient(0deg,#dfccac 0 3px,#473b34 3px 7px)}
+.zip-panel.left::after{right:0}.zip-panel.right::after{left:0;background-position:0 3px}
+.zip-pull{position:absolute;left:calc(50% - 10px);top:4%;width:20px;height:48px;background:#433a31;border:5px solid #e4cfac;border-radius:10px;animation:pull .68s ease-in both}
+@keyframes pull{to{transform:translateY(110vh)}}
+@keyframes unzip{to{transform:translateX(var(--shift))}}
+@keyframes zip-away{to{visibility:hidden}}
+@media(max-width:800px){header{flex-wrap:wrap;gap:.6rem}header nav{order:3;width:100%;justify-content:space-between}.cover-copy{padding:2.5rem 5vw}.cover-image{height:clamp(420px,58svh,600px)}.piece-links{gap:1rem}.piece-links a{font-size:.95rem}.garment{gap:4vw}.material-chapter,.wear-chapter{gap:4vw;padding-inline:5vw}}
+@media(max-width:620px){html{scroll-padding-top:112px}.cover{grid-template-columns:1fr}.cover-copy{padding:2.2rem 6vw 1.85rem}.cover h1{font-size:clamp(3.5rem,13.7vw,5.1rem)}.cover h1 em{display:inline}.cover-copy p{margin:.65rem 0 1.1rem}.cover-image{height:clamp(280px,44svh,440px)}.cover-image img{object-position:50% 8%}.collection-index{display:block;padding:1.3rem 5vw}.collection-index h2{margin-bottom:.6rem}.piece-links{gap:.5rem}.piece-links a{flex-direction:column;align-items:flex-start;justify-content:start;gap:.4rem;font-size:.9rem;padding-bottom:.5rem}.piece-links img{width:54px}.garment,.material-chapter,.wear-chapter{grid-template-columns:1fr}.garment-info{padding-top:1rem}.wear-copy{position:static}.wear-chapter figure{max-width:100%}.material-chapter figure{order:2}.material-chapter,.wear-chapter{gap:1.8rem}.wear-chapter img{max-height:84svh}.garment-info .text-link{margin-left:.7rem}}
+@media(prefers-reduced-motion:reduce){.zip-intro{display:none}.wear-copy{position:static}}
+@supports (animation-timeline:view()){
+  @media(prefers-reduced-motion:no-preference){
+    .material-chapter figure,.wear-chapter figure{animation:unfold linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+    @keyframes unfold{from{clip-path:inset(0 4% 6%);transform:translateY(1rem)}to{clip-path:inset(0);transform:none}}
+  }
+}
