@@ -16,7 +16,7 @@ Segundo escaneo: https://github.com/jormanj2b/jormanj2b.github.io/actions/runs/4
 | Fuente | Commit | Riesgo (0–100) | Estado | Uso |
 |---|---|---:|---|---|
 | NVIDIA/SkillSpector | 02894ec5b8a0a70637df5a6b45763de92940cedd | — | Escáner verificado en CI aislado | Obligatorio al incorporar/actualizar skills |
-| hardikpandya/stop-slop | 8da1f030185bdfe8471220585162991eaeb970e9 | 0 | Referencia preparada; 7 archivos, cobertura completa, revisión textual | Textos web y propuestas; preservar precisión, matices y tono |
+| hardikpandya/stop-slop | 8da1f030185bdfe8471220585162991eaeb970e9 | 0 | Retirada por solicitud del usuario (2026-12-04); copia eliminada | No usar |
 | NVIDIA/SkillEvaluator | 5efcbacc3f4022b0786b4a97c7eacb90ad5ca7d3 | 20 | Candidato; CLI y dependencias aún no evaluados para instalación | Calidad de skills; preferir modalidad sin claves |
 | zubair-trabzada/ai-sales-team-claude | efef8b8a4ce8c93d8d6b4af9d1423db38f0de2ce | 14 (entrada 0) | Candidato; componentes externos y compatibilidad pendientes | Investigación comercial y propuestas, sin contacto automático |
 | Kappaemme-git/codex-first-customer-finder-skill | d3f6964bd989745ac183edbd545c588a68451146 | 26 | Precaución; scripts pendientes de revisión | Clientes potenciales con señales públicas |
@@ -31,8 +31,9 @@ Segundo escaneo: https://github.com/jormanj2b/jormanj2b.github.io/actions/runs/4
 ## Según proyecto
 YouTube Agent Skill, AnySearch, Fabric.js e Img2ThreeJS quedan como recursos opcionales sin instalar ni analizar todavía. BuildWithClaude y OpenCloud quedan fuera de la selección.
 
-## Uso de la referencia preparada
-La carpeta `ready/stop-slop/` contiene una copia fijada al commit revisado, con licencia original. Consultar solo para redacción; aplicar criterios de estilo con flexibilidad sin sacrificar veracidad ni precisión. No contiene un instalador. Para activar una skill nativamente en otro entorno, usar su mecanismo compatible tras verificar alcance y aprobación; no copiar esta rama a producción.
+## Retirada de las diez skills originales
+
+Por solicitud del usuario (2026-12-04), no activar, instalar ni consultar como skills design-taste, impeccable, ui-ux-pro-max, design-references, stop-slop, security-audit, web-security-audit, sales-intelligence, first-customer-finder ni youtube-channel. La copia de Stop Slop fue retirada; las entradas de auditoría anteriores se conservan únicamente como registro histórico.
 
 ## Diseño: selección aprobada por el usuario
 
@@ -47,7 +48,7 @@ Escaneo: https://github.com/jormanj2b/jormanj2b.github.io/actions/runs/460110433
 
 Vercel: la licencia MIT está declarada en el README del repositorio de skills; se conserva la licencia de las directrices originales y la atribución de origen. Los dos archivos analizados se copian sin cambios. No descargar actualizaciones ni ejecutar los comandos de mantenimiento sin repetir el proceso de aprobación.
 
-Para cada proyecto, usar Premium Web Design al crear o rediseñar, consultar Thekorn cuando sea útil para dirección artística, Visual Quality Review al revisar el resultado renderizado, Vercel al comprobar código de interfaz y Stop Slop al revisar textos. No aplicar reglas de estilo mecánicamente si perjudican accesibilidad, precisión o requisitos del cliente. Las tres alternativas restantes quedan en reserva, sin incorporar.
+Para cada proyecto, usar Premium Web Design al crear o rediseñar, consultar Thekorn cuando sea útil para dirección artística, Visual Quality Review al revisar el resultado renderizado, Vercel al comprobar código de interfaz. No aplicar reglas de estilo mecánicamente si perjudican accesibilidad, precisión o requisitos del cliente. Las tres alternativas restantes quedan en reserva, sin incorporar.
 
 Las guías son referencias disponibles en esta rama, no una instalación global o persistente en ChatGPT ni en el ordenador del usuario.
 
