@@ -57,6 +57,20 @@
       background: #873B27;
     }
 
+    #sp-dots { gap: 0; }
+    .project-dot { width: 26px; height: 32px; display: grid; place-items: center; cursor: pointer; }
+    .project-dot::before { content: ""; width: 8px; height: 8px; background: #83796f; border-radius: 1rem; }
+    .project-dot[aria-current="true"]::before { width: 19px; background: #763f2a; }
+    #proyectos { scroll-margin-top: 6rem; }
+    .work-picker { margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #ded7cd; }
+    .work-picker h2 { font-size: clamp(1.35rem, 2.2vw, 1.85rem); line-height: 1.2; margin-bottom: .75rem; }
+    #sp-filters { display: flex; flex-wrap: wrap; gap: .375rem; }
+    #sp-filters button { min-height: 44px; padding: .45rem .75rem; border: 1px solid #928778; border-radius: .55rem; font: inherit; font-size: .875rem; cursor: pointer; }
+    #sp-filters button:hover { border-color: #623827; }
+    #sp-filters button[aria-pressed="true"] { color: white; background: #623827; border-color: #623827; }
+    #sp-filters button:focus-visible, .work-archive:focus-visible { outline: 3px solid #285a8b; outline-offset: 2px; }
+    #sp-prev:disabled, #sp-next:disabled { opacity: .45; cursor: default; }
+    .work-archive { font-size: .875rem; color: #763f2a; text-decoration: underline; text-underline-offset: 3px; }
     .project-views {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(100px, .25fr);
@@ -242,6 +256,10 @@
           tabindex="0"
           class="lg:col-span-7 bg-paper rounded-2xl border border-line p-4 sm:p-6 shadow-sm"
         >
+          <div class="work-picker">
+            <h2 id="work-picker-label" class="font-serif">¿Qué quieres que haga tu web?</h2>
+            <div id="sp-filters" role="group" aria-labelledby="work-picker-label"></div>
+          </div>
           <!-- Tarjeta activa del visor -->
           <div id="sp-cards" class="relative"></div>
 
@@ -278,27 +296,11 @@
             <!-- Miniaturas rápidas -->
             <div id="sp-dots" class="hidden sm:flex items-center gap-1.5"></div>
 
-            <button
-              type="button"
-              onclick="openAllProjectsModal()"
-              class="text-xs font-semibold text-terracotta hover:underline underline-offset-4 cursor-pointer"
-            >
-              Todos los proyectos (9) →
-            </button>
+            <a class="work-archive" href="/proyectos/">Ver los 9 proyectos</a>
           </div>
         </section>
       </div>
 
-      <!-- Barra de filtros por tipo de negocio -->
-      <section aria-label="Filtrar proyectos" class="max-w-7xl mx-auto px-4 sm:px-8 pb-8">
-        <div class="bg-cream-alt/80 rounded-xl border border-line p-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-wider text-muted">
-            <span>Explora por tipo de negocio</span>
-            <span class="hidden sm:inline-block w-6 h-[1px] bg-line"></span>
-          </div>
-          <div id="sp-filters" class="flex flex-wrap items-center gap-2"></div>
-        </div>
-      </section>
     </div>
 
     <!-- Modal de Caso de Estudio (#sp-case) -->
@@ -789,7 +791,7 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <article class="bg-obsidian-card rounded-2xl border border-white/10 p-6 sm:p-7 flex flex-col justify-between">
             <div>
-              <div class="flex items-baseline justify-between gap-2">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 class="font-serif font-semibold text-2xl text-white">Lead Research Pack</h3>
                 <span class="font-serif font-bold text-2xl text-terracotta">$160</span>
               </div>
@@ -808,7 +810,7 @@
 
           <article class="bg-obsidian-card rounded-2xl border border-white/10 p-6 sm:p-7 flex flex-col justify-between">
             <div>
-              <div class="flex items-baseline justify-between gap-2">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 class="font-serif font-semibold text-2xl text-white">Website Audit Pack</h3>
                 <span class="font-serif font-bold text-2xl text-terracotta">$100</span>
               </div>
@@ -827,7 +829,7 @@
 
           <article class="bg-obsidian-card rounded-2xl border border-white/10 p-6 sm:p-7 flex flex-col justify-between">
             <div>
-              <div class="flex items-baseline justify-between gap-2">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 class="font-serif font-semibold text-2xl text-white">Implementación Web White-Label</h3>
                 <span class="font-serif font-bold text-2xl text-terracotta">Desde $250</span>
               </div>
@@ -1293,7 +1295,7 @@
         id: 'forja',
         title: 'Forja',
         category: 'Reservas & Fitness',
-        filterKey: 'reservas',
+        filterKey: 'servicios',
         summary: 'Gimnasio y entrenamiento funcional: comparador de planes, semana de prueba y captación directa.',
         highlights: ['Planes mensuales', 'Semana de prueba', 'Landing de captación'],
         builderBiz: 'Negocio local con citas'
@@ -1373,11 +1375,11 @@
     }
 
     const FILTER_CATEGORIES = [
-      { key: 'all', label: 'Todos (9)' },
-      { key: 'reservas', label: 'Reservas & Citas' },
-      { key: 'hosteleria', label: 'Hostelería & QR' },
-      { key: 'comercio', label: 'Comercio & Catálogo' },
-      { key: 'servicios', label: 'Servicios & Estudios' }
+      { key: 'all', label: 'Ver todo' },
+      { key: 'reservas', label: 'Gestionar citas' },
+      { key: 'hosteleria', label: 'Mostrar mi carta' },
+      { key: 'comercio', label: 'Mostrar productos' },
+      { key: 'servicios', label: 'Presentar servicios' }
     ];
 
     let activeFilter = 'all';
@@ -1391,28 +1393,24 @@
 
     function renderSpatialFilters() {
       const container = document.getElementById('sp-filters');
-      container.innerHTML = FILTER_CATEGORIES.map(cat => {
-        const active = cat.key === activeFilter;
-        return `
-          <button
-            type="button"
-            onclick="setSpatialFilter('${cat.key}')"
-            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-              active
-                ? 'bg-ink text-cream'
-                : 'bg-paper border border-line text-ink hover:border-ink'
-            }"
-          >
-            ${cat.label}
-          </button>
-        `;
-      }).join('');
+      for (const category of FILTER_CATEGORIES) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = category.label;
+        button.dataset.filter = category.key;
+        button.setAttribute('aria-controls', 'sp-cards');
+        button.setAttribute('aria-pressed', String(category.key === activeFilter));
+        button.addEventListener('click', () => setSpatialFilter(category.key));
+        container.append(button);
+      }
     }
 
     function setSpatialFilter(key) {
       activeFilter = key;
       currentProjectIndex = 0;
-      renderSpatialFilters();
+      document.querySelectorAll('#sp-filters button').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.filter === key));
+      });
       renderSpatialCard();
     }
 
@@ -1428,6 +1426,9 @@
 
       counterEl.textContent = `${String(currentProjectIndex + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}`;
 
+      for (const id of ['sp-prev', 'sp-next']) {
+        document.getElementById(id).disabled = list.length === 1;
+      }
       cardsEl.innerHTML = '<article class="group">' +
         renderProjectViews(project) +
         '<div class="mt-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4">' +
@@ -1443,14 +1444,13 @@
       cardsEl.querySelector('.project-case-button').addEventListener('click', () => openCaseModal(project.id));
 
 
-      dotsEl.innerHTML = list.map((p, idx) => `
+      dotsEl.innerHTML = list.length === 1 ? '' : list.map((p, idx) => `
         <button
           type="button"
           aria-label="${PORTFOLIO_LANG === 'en' ? 'Go to' : 'Ir a'} ${p.title}"
           onclick="goToProject(${idx})"
-          class="h-2 rounded-full transition-all cursor-pointer ${
-            idx === currentProjectIndex ? 'w-6 bg-terracotta' : 'w-2 bg-line hover:bg-muted'
-          }"
+          aria-current="${idx === currentProjectIndex}"
+          class="project-dot"
         ></button>
       `).join('');
     }
@@ -1513,11 +1513,6 @@
       };
 
       caseDialog.showModal();
-    }
-
-    function openAllProjectsModal() {
-      setSpatialFilter('all');
-      openCaseModal(PROJECTS[currentProjectIndex].id);
     }
 
     document.getElementById('sp-close').addEventListener('click', () => caseDialog.close());
@@ -1852,7 +1847,7 @@
                 : 'border-line bg-cream/60 hover:border-ink'
             }"
           >
-            <div class="flex items-baseline justify-between gap-2">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
               <span class="font-bold text-sm text-ink">${plan.name}</span>
               <span class="font-serif font-bold text-xl text-terracotta">$${plan.price}</span>
             </div>
