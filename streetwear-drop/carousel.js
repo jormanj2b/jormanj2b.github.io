@@ -9,13 +9,24 @@ window.buildVoidCarousel = function buildVoidCarousel({viewport, track, pieces, 
     card.className = 'reel-piece';
     card.tabIndex = -1;
     card.setAttribute('aria-label', piece.name);
-    image.src = root + photos[piece.id].soloFront;
+    const assets = photos[piece.assets];
+    const cutout = assets.imagenRecortada;
+    image.srcset = root + cutout.src + ' 1x, ' + root + cutout.src2x + ' 2x';
+    image.src = root + cutout.src;
     image.alt = '';
-    image.width = 422;
-    image.height = 402;
+    image.width = cutout.width;
+    image.height = cutout.height;
     image.draggable = false;
-    image.loading = 'lazy';
-    card.append(image);
+    image.decoding = 'async';
+    image.addEventListener('error', () => {
+      image.removeAttribute('srcset');
+      image.src = root + 'art/' + piece.id + '-' + assets.referenceColor + '-front.svg';
+    }, {once:true});
+    const caption = document.createElement('span');
+    caption.className = 'reel-tooltip';
+    caption.textContent = piece.name;
+    caption.setAttribute('aria-hidden','true');
+    card.append(image,caption);
     card.addEventListener('click', () => {
       if (!suppressClick) {
         const direction = Math.sign(offset(index));
@@ -36,23 +47,27 @@ window.buildVoidCarousel = function buildVoidCarousel({viewport, track, pieces, 
   let suppressClick = false;
   let wheelTotal = 0;
   let lastWheel = 0;
+  let sealAngle = 0;
+  let lastScroll = scrollY;
+  const seal = viewport.querySelector('.scene-seal');
 
   function offset(cardIndex) {
     return ((cardIndex - position + cycle / 2) % cycle + cycle) % cycle - cycle / 2;
   }
 
   function paint() {
-    const stride = Math.min(380, viewport.clientWidth * .36);
+    const stride = viewport.clientWidth * .327;
     cards.forEach((card, cardIndex) => {
       const distance = offset(cardIndex);
       const depth = Math.min(Math.abs(distance), 2);
       card.style.setProperty('--travel', distance * stride + 'px');
-      card.style.setProperty('--rise', distance * -19 + 'px');
-      card.style.setProperty('--tilt', (reduced.matches ? 0 : distance * -8) + 'deg');
-      card.style.setProperty('--depth', reduced.matches ? 1 : 1 - depth * .15);
+      card.style.setProperty('--rise', distance * -7 + 'px');
+      card.style.setProperty('--tilt', (reduced.matches ? 0 : distance * 8) + 'deg');
+      card.style.setProperty('--depth', reduced.matches ? 1 : 1 - depth * .10);
       card.style.zIndex = String(6 - Math.round(depth * 2));
       card.hidden = Math.abs(distance) >= 2;
     });
+    if (!reduced.matches) seal.style.transform = 'translate(-50%,-50%) rotate(' + (position * 13 + sealAngle) + 'deg)';
   }
 
   function move(destination) {
@@ -81,9 +96,14 @@ window.buildVoidCarousel = function buildVoidCarousel({viewport, track, pieces, 
   viewport.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
     suppressClick = false;
-    drag = {id: event.pointerId, start: event.clientX, base: current, moved: false};
+    drag = {id:event.pointerId,start:event.clientX,previous:event.clientX,time:event.timeStamp,speed:0,base:position,moved:false};
   });
   viewport.addEventListener('pointermove', event => {
+    if (!drag && !reduced.matches && event.pointerType === 'mouse') {
+      const bounds = viewport.getBoundingClientRect();
+      sealAngle = ((event.clientX - bounds.left) / bounds.width - .5) * 16;
+      paint();
+    }
     if (drag?.id !== event.pointerId) return;
     const dx = event.clientX - drag.start;
     if (!drag.moved && Math.abs(dx) < 8) return;
@@ -93,21 +113,31 @@ window.buildVoidCarousel = function buildVoidCarousel({viewport, track, pieces, 
       cancelAnimationFrame(animation);
       drag.moved = true;
     }
+    const dt = Math.max(1,event.timeStamp - drag.time);
+    drag.speed = drag.speed * .35 + (event.clientX - drag.previous) / dt * .65;
+    drag.previous = event.clientX;
+    drag.time = event.timeStamp;
     if (!reduced.matches) {
-      position = drag.base - Math.max(-1.15, Math.min(1.15, dx / (viewport.clientWidth * .32)));
+      position = drag.base - dx / (viewport.clientWidth * .327);
       paint();
     }
   });
   function finish(event) {
     if (drag?.id !== event.pointerId) return;
     const dx = event.clientX - drag.start;
+    const flick = event.timeStamp - drag.time < 90 ? drag.speed * 135 : 0;
     const moved = drag.moved;
     drag = undefined;
     viewport.classList.remove('is-dragging');
     if (!moved) return;
     suppressClick = true;
-    if (event.type === 'pointerup' && Math.abs(dx) > 38) change(-Math.sign(dx));
-    else move(current);
+    if (event.type !== 'pointerup' || Math.abs(dx) < 26) {
+      move(current);
+      return;
+    }
+    const projected = (dx + flick) / (viewport.clientWidth * .327);
+    const steps = Math.max(1,Math.min(3,Math.round(Math.abs(projected))));
+    change(-Math.sign(dx) * (reduced.matches ? 1 : steps));
   }
   viewport.addEventListener('pointerup', finish);
   viewport.addEventListener('pointercancel', finish);
@@ -116,10 +146,11 @@ window.buildVoidCarousel = function buildVoidCarousel({viewport, track, pieces, 
   });
   viewport.addEventListener('pointerleave', () => { if (!drag?.moved) drag = undefined; });
   viewport.addEventListener('wheel', event => {
-    if (event.ctrlKey || (!event.shiftKey && Math.abs(event.deltaX) <= Math.abs(event.deltaY))) return;
+    const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+    if (event.ctrlKey || (!horizontal && !event.shiftKey && !viewport.matches(':focus-visible'))) return;
     event.preventDefault();
     const now = performance.now();
-    const delta = event.shiftKey ? event.deltaY || event.deltaX : event.deltaX;
+    const delta = horizontal ? event.deltaX : event.deltaY || event.deltaX;
     if (now - lastWheel < 420) return;
     wheelTotal += delta * (event.deltaMode === 0 ? 1 : 18);
     if (Math.abs(wheelTotal) < 33) return;
@@ -132,6 +163,12 @@ window.buildVoidCarousel = function buildVoidCarousel({viewport, track, pieces, 
     event.preventDefault();
     change(event.key === 'ArrowLeft' ? -1 : 1);
   });
+  window.addEventListener('scroll', () => {
+    if (reduced.matches || Math.abs(scrollY - lastScroll) < 2 || scrollY > viewport.clientHeight) return;
+    lastScroll = scrollY;
+    sealAngle = scrollY * .045;
+    if (!drag?.moved) paint();
+  }, {passive:true});
   new ResizeObserver(paint).observe(viewport);
   reduced.addEventListener('change', () => move(current));
 

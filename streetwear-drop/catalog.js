@@ -26,6 +26,7 @@ window.VOID_CATALOG = [
       "Heavy cotton hoodie, oversized cut and kangaroo pocket."
     ],
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -59,6 +60,7 @@ window.VOID_CATALOG = [
     ],
     "fit": {
       "chestMax": [
+        86,
         92,
         100,
         108,
@@ -118,6 +120,11 @@ window.VOID_CATALOG = [
         ],
         "asset": "collar"
       }
+    ],
+    "assets": "hood",
+    "drape": [
+      "Cuerpo amplio, bajo con peso y hombros caídos",
+      "Roomy body, weighted hem and dropped shoulders"
     ]
   },
   {
@@ -183,7 +190,9 @@ window.VOID_CATALOG = [
       "La referencia oliva muestra el volumen de la manga y la posición de los bolsillos.",
       "The olive reference shows sleeve volume and pocket placement."
     ],
-    "process": []
+    "process": [],
+    "assets": "jacket",
+    "drape": null
   },
   {
     "id": "ash",
@@ -210,6 +219,7 @@ window.VOID_CATALOG = [
       "Relaxed silhouette in an ash finish with tonal details."
     ],
     "sizes": [
+      "XS",
       "S",
       "M",
       "L",
@@ -237,6 +247,7 @@ window.VOID_CATALOG = [
     ],
     "fit": {
       "chestMax": [
+        86,
         92,
         100,
         108,
@@ -296,6 +307,11 @@ window.VOID_CATALOG = [
         ],
         "asset": "collar"
       }
+    ],
+    "assets": "ash",
+    "drape": [
+      "Caída recta, manga holgada y bajo a la cadera en la referencia",
+      "Straight drape, roomy sleeves and hip-length hem in the reference"
     ]
   }
 ];
