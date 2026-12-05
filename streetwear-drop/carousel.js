@@ -46,6 +46,7 @@ window.buildVoidCarousel = function buildVoidCarousel({viewport, track, pieces, 
   let current = 0;
   let position = 0;
   let animation = 0;
+  let initialized = false;
   let drag;
   let suppressClick = false;
   let wheelTotal = 0;
@@ -185,6 +186,12 @@ window.buildVoidCarousel = function buildVoidCarousel({viewport, track, pieces, 
         card.setAttribute('aria-pressed', String(i % pieces.length === target));
         card.dataset.center = String(i === ((current % cycle) + cycle) % cycle);
       });
+      if (!initialized) {
+        initialized = true;
+        position = current;
+        paint();
+        return;
+      }
       move(current);
     }
   };
