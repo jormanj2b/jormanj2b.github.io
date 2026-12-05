@@ -11,7 +11,10 @@ window.buildVoidCarousel = function buildVoidCarousel({viewport, track, pieces, 
     card.setAttribute('aria-label', piece.name);
     const assets = photos[piece.assets];
     const cutout = assets.imagenRecortada;
-    image.srcset = root + cutout.src + ' 1x, ' + root + cutout.src2x + ' 2x';
+    image.srcset = [
+      [cutout.small,288], [cutout.src,420], [cutout.medium,640], [cutout.src2x,840]
+    ].map(([path,width]) => root + path + ' ' + width + 'w').join(', ');
+    image.sizes = '(max-width:700px) min(59vw,44svh,370px), min(25.5vw,49svh,480px)';
     image.src = root + cutout.src;
     image.alt = '';
     image.width = cutout.width;

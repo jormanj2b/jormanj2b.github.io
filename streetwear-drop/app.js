@@ -26,8 +26,16 @@ function el(tag,cls,txt){const x=document.createElement(tag);if(cls)x.className=
   const fallback = root + 'art/' + product.id + '-' + color + '-' + (back ? 'back' : 'front') + '.svg';
   const assets = window.VOID_PHOTOS?.[product.assets];
   const front = color === assets?.referenceColor ? assets.imagenSola : assets?.fronts[color];
+  if (!back && color === assets?.referenceColor && assets.imagenRecortada) {
+    const cutout = assets.imagenRecortada;
+    image.srcset = root + cutout.src + ' 420w, ' + root + cutout.medium + ' 640w, ' + root + cutout.src2x + ' 840w';
+    image.sizes = '(max-width:620px) 90vw, 46vw';
+  }
   image.src = !back && front ? root + front : fallback;
-  image.addEventListener('error', () => { image.src = fallback; }, {once:true});
+  image.addEventListener('error', () => {
+    image.removeAttribute('srcset');
+    image.src = fallback;
+  }, {once:true});
   image.alt = product.name + ' · ' + (en ? product.en : product.es)[color];
   image.width = 500;
   image.height = 470;
@@ -51,8 +59,15 @@ let activePiece = pieceFromHash() || defaultPiece;
 let lookMode = 'compare';
 let reel;
 
-function setImage(id, path, alt) {
+function setImage(id, path, alt, cutout) {
   const image = $(id);
+  if (cutout) {
+    image.srcset = root + cutout.src + ' 420w, ' + root + cutout.medium + ' 640w, ' + root + cutout.src2x + ' 840w';
+    image.sizes = '(max-width:620px) 90vw, 50vw';
+  } else {
+    image.removeAttribute('srcset');
+    image.removeAttribute('sizes');
+  }
   if (image.getAttribute('src') !== root + path) image.src = root + path;
   image.alt = alt;
 }
@@ -66,7 +81,7 @@ function renderLook(p) {
   $('wear-views').dataset.mode = lookMode;
   $('solo-look').hidden = lookMode === 'full' || lookMode === 'fit';
   $('model-look').hidden = lookMode === 'solo';
-  setImage('solo-photo',assets.imagenSola,title + t(' · frontal',' · front'));
+  setImage('solo-photo',assets.imagenSola,title + t(' · frontal',' · front'),assets.imagenRecortada);
   setImage('wear-photo',lookMode === 'fit' ? assets.onModelFit : assets.imagenEnHumano,
     title + (lookMode === 'fit' ? t(' · detalle del largo y el ajuste',' · length and fit detail') : t(' · estilismo en modelo',' · styling on model')));
   document.querySelectorAll('[data-look]').forEach(button => {
@@ -74,11 +89,15 @@ function renderLook(p) {
   });
 }
 
-function detailFigure(path, label) {
+function detailFigure(path, label, cutout) {
   const figure = el('figure');
   const image = el('img');
   image.src = root + path;
   image.alt = label;
+  if (cutout) {
+    image.srcset = root + cutout.small + ' 288w, ' + root + cutout.src + ' 420w, ' + root + cutout.medium + ' 640w, ' + root + cutout.src2x + ' 840w';
+    image.sizes = '(max-width:620px) 44vw, 25vw';
+  }
   image.width = 420;
   image.height = 360;
   image.loading = 'lazy';
@@ -109,11 +128,11 @@ function renderStory(p) {
     specs.append(row);
   }
   $('detail-gallery').replaceChildren(...[
-    [assets.imagenSola,t('Vista frontal','Front view')],
+    [assets.imagenSola,t('Vista frontal','Front view'),assets.imagenRecortada],
     [assets.imagenDetalleTela,t('Punto y bolsillo','Knit and pocket')],
     [assets.collar,t('Cuello y capucha','Neckline and hood')],
     [assets.cuff,t('Puño y bajo','Cuff and hem')]
-  ].map(([path,label]) => detailFigure(path,label)));
+  ].map(([path,label,cutout]) => detailFigure(path,label,cutout)));
   $('process').hidden = !p.process.length;
   $('process-list').replaceChildren(...p.process.map(stage => {
     const row = el('li');

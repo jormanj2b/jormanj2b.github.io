@@ -66,15 +66,15 @@ dialog{color:#f7f2e7}.check a{color:#f3cea8}
   z-index: 90;
   overflow: hidden;
   pointer-events: none;
-  animation: zip-open 820ms 90ms cubic-bezier(.5,.1,.4,1) both, zip-hide 0s 1200ms forwards;
+  animation: zip-open 680ms 65ms cubic-bezier(.5,.1,.4,1) both, zip-hide 0s 970ms forwards;
 }
 .zip-panel {
   position: absolute;
   inset-block: 0;
   width: calc(50% + 1px);
-  background: #3a292c url("photos/material-800.webp") center/cover;
+  background: #3a292c url("photos/zip-knit.webp") center/360px auto;
   background-blend-mode: multiply;
-  animation: zip-clear 300ms 900ms ease-in both;
+  animation: zip-clear 250ms 720ms ease-in both;
 }
 .zip-panel.left {
   left: 0;

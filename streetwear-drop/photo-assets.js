@@ -20,7 +20,9 @@ window.VOID_PHOTOS = {
     "imagenDetalleTela": "photos/hood-detail.webp",
     "imagenEnHumano": "photos/editorial-hood.webp",
     "imagenRecortada": {
+      "small": "photos/studio-hood-288.webp",
       "src": "photos/studio-hood-420.webp",
+      "medium": "photos/studio-hood-640.webp",
       "src2x": "photos/studio-hood-840.webp",
       "width": 840,
       "height": 875
@@ -41,7 +43,9 @@ window.VOID_PHOTOS = {
     "imagenDetalleTela": "photos/ash-detail.webp",
     "imagenEnHumano": "photos/editorial-ash.webp",
     "imagenRecortada": {
+      "small": "photos/studio-ash-288.webp",
       "src": "photos/studio-ash-420.webp",
+      "medium": "photos/studio-ash-640.webp",
       "src2x": "photos/studio-ash-840.webp",
       "width": 840,
       "height": 875
