@@ -100,12 +100,11 @@ function footer(i) {
 function hero(i) {
   const en = i === 1;
   const project = catalogueProjects[0];
-  const catalogueHref = projectIndex[i];
   const liveLabel = en?'Try it here':'Probar aquí';
   const planes = ['gimnasio','asesoria','streetwear-drop','atelier-trazo'].map((id,j)=>{
     const picked = catalogueProjects.find(item=>item.id === id);
     return `<a class="hero-plane hero-side plane-${j}" href="${esc(projectDemoUrl(picked,i))}"
-      data-open-catalogue data-hero-pick="${catalogueProjects.indexOf(picked)}" aria-label="${liveLabel} · ${esc(picked.name)}">
+      data-open-demo="${picked.id}" aria-label="${liveLabel} · ${esc(picked.name)}">
       <div class="window-bar" aria-hidden="true"><b></b><b></b><b></b></div>
       ${img(projectShot(picked,i,'plane'),820,513,'','decoding="async" fetchpriority="low"')}</a>`;
   }).join('');
@@ -115,10 +114,10 @@ function hero(i) {
     <h1 id="hero-title">${en?'Web design<br>with intention.':'Diseño web<br>con intención.'}<br><em>${en?'Technology<br class="hero-break"> with purpose.':'Tecnología<br class="hero-break"> con propósito.'}</em></h1>
     <p class="hero-intro">${en?'I design, build and optimise custom websites. I connect your site to the tools and workflows your business needs.':'Diseño, desarrollo y optimizo sitios web a medida. Conecto tu web con las herramientas y procesos que necesita tu negocio.'}</p>
     <div class="actions">${action('#configurar',en?'Configure my project':'Configurar mi proyecto')}${action('#proyectos',en?'Explore projects':'Explorar proyectos','outline','external')}</div>
-  </div><div class="hero-canvas" data-hero-catalogue role="region" aria-label="${en?'Project catalogue':'Catálogo de proyectos'}">
+  </div><div class="hero-canvas" data-hero-catalogue role="region" aria-label="${en?'Project previews':'Vistas previas de proyectos'}">
     <svg class="hero-lines" aria-hidden="true" width="760" height="520" viewBox="0 0 760 520" fill="none"><ellipse cx="382" cy="263" rx="328" ry="145" transform="rotate(23 382 263)"/><ellipse cx="390" cy="278" rx="294" ry="105" transform="rotate(-26 390 278)"/><path d="M84 104v33m-16-16h32m554 300v30m-15-15h30"/><circle cx="640" cy="88" r="3"/><circle cx="145" cy="381" r="3"/></svg>
     <div class="canvas-grid" aria-hidden="true"></div><div class="planes">
-      <a class="hero-plane plane-4 hero-preview" href="${esc(projectDemoUrl(project,i))}" data-open-catalogue data-hero-preview aria-label="${liveLabel} · ${esc(project.name)}">
+      <a class="hero-plane plane-4 hero-preview" href="${esc(projectDemoUrl(project,i))}" data-open-demo="${project.id}" data-hero-preview aria-label="${liveLabel} · ${esc(project.name)}">
         <div class="window-bar" aria-hidden="true"><b></b><b></b><b></b></div>
         ${img(projectShot(project,i,'plane'),820,513,'','fetchpriority="high" data-hero-image')}
         <span class="preview-loader" data-hero-loading hidden>${previewBot}<span>${en?'Loading preview':'Cargando vista previa'}</span></span>
@@ -134,48 +133,48 @@ function hero(i) {
           <button class="icon-button" type="button" data-hero-prev aria-label="${en?'Previous preview':'Vista anterior'}">${icon('left')}</button>
           <button class="icon-button" type="button" data-hero-next aria-label="${en?'Next preview':'Vista siguiente'}">${icon('arrow')}</button>
         </div>
-        <a class="text-link hero-catalogue-link" href="${catalogueHref}" data-open-catalogue>${en?'Browse catalogue':'Ver catálogo'} ${icon('grid')}</a>
+        <a class="text-link hero-catalogue-link" href="#proyectos">${en?'Browse catalogue':'Ver catálogo'} ${icon('grid')}</a>
       </div>
     </div>
   </div></div>
   <div class="frame service-ribbon">${services.map((s,j)=>`<a href="#service-${s.id}">${icon(s.icon)}<span>${s.short[i]}</span><span class="service-number" aria-hidden="true">0${j+1}</span></a>`).join('')}</div>
-  ${liveCatalogue(i,project)}
 </section>`;
 }
 
-function liveCatalogue(i, project) {
+function liveCatalogue(i, standalone) {
   const en = i === 1;
-  return `<section class="frame live-catalogue" id="catalogue-live" data-live-catalogue aria-labelledby="catalogue-title" hidden>
+  const project = projects[0];
+  const Head = standalone ? 'h2' : 'h3';
+  return `<section class="live-catalogue" id="catalogue-live" data-live-catalogue aria-labelledby="catalogue-title" hidden>
     <header class="catalogue-header">
-      <h2 id="catalogue-title" tabindex="-1">${en?'Try the demos':'Prueba las demos'}</h2>
-      <button type="button" class="icon-button" data-catalogue-close aria-label="${en?'Close live view':'Cerrar vista en vivo'}">${icon('close')}</button>
-    </header>
-    <div class="catalogue-body">
-      <div class="catalogue-feature">
-        <div class="catalogue-toolbar">
-          <h3 data-catalogue-name aria-live="polite">${esc(project.name)}</h3>
-          <div class="catalogue-tools">
-            <div class="segmented demo-viewport-tools" role="group" aria-label="${en?'Demo size':'Tamaño de la demo'}">
-              <button type="button" data-demo-viewport="wide" aria-pressed="true">${icon('screen')} ${en?'Full width':'Ancho completo'}</button>
-              <button type="button" data-demo-viewport="mobile" aria-pressed="false">${icon('mobile')} ${en?'Mobile':'Móvil'}</button>
-            </div>
-            <button type="button" class="icon-button" data-demo-reload aria-label="${en?'Reload the demo':'Recargar la demo'}" title="${en?'Reload the demo':'Recargar la demo'}">${icon('reload')}</button>
-            <a class="text-link" data-catalogue-demo href="${esc(new URL(projectDemoUrl(project,i),site.origin).href)}" target="_blank" rel="noopener noreferrer">
-              ${en?'Open original':'Abrir original'} ${icon('external')}
-            </a>
-          </div>
-        </div>
-        <div class="demo-window" data-demo-window data-viewport="wide">
-          <div class="demo-frame-slot" data-demo-frame-slot></div>
-          <span class="preview-loader" role="status" data-catalogue-loading hidden>${previewBot}<span>${en?'Loading live demo':'Cargando demo en vivo'}</span></span>
-        </div>
-        <p class="catalogue-description" data-catalogue-description>${project.description[i]}</p>
+      <div>${small(en?'LIVE DEMO':'DEMO EN VIVO')}
+        <${Head} id="catalogue-title" data-catalogue-name aria-live="polite" tabindex="-1">${esc(project.name)}</${Head}>
       </div>
-      <ul class="catalogue-list" aria-label="${en?'All demos':'Todas las demos'}">
-        ${catalogueProjects.map((item,index)=>`<li><button type="button" data-catalogue-pick="${index}" aria-pressed="${index===0}">
-          ${img(projectShot(item,i,'plane'),82,51,'','loading="lazy" decoding="async"')}<span>${esc(item.name)}<small>${item.category[i]}</small></span>${icon('playCircle')}
-        </button></li>`).join('')}
-      </ul>
+      <button type="button" class="button outline" data-catalogue-close>${icon('left')} ${en?'Back to projects':'Volver a los proyectos'}</button>
+    </header>
+    <div class="catalogue-feature">
+      <div class="catalogue-toolbar">
+        <div class="demo-pagination" role="group" aria-label="${en?'Switch demo':'Cambiar de demo'}">
+          <button type="button" class="icon-button" data-demo-prev aria-label="${en?'Previous demo':'Demo anterior'}">${icon('left')}</button>
+          <span data-demo-position>01 / ${String(projects.length).padStart(2,'0')}</span>
+          <button type="button" class="icon-button" data-demo-next aria-label="${en?'Next demo':'Demo siguiente'}">${icon('arrow')}</button>
+        </div>
+        <div class="catalogue-tools">
+          <div class="segmented demo-viewport-tools" role="group" aria-label="${en?'Demo size':'Tamaño de la demo'}">
+            <button type="button" data-demo-viewport="wide" aria-pressed="true">${icon('screen')} ${en?'Full width':'Ancho completo'}</button>
+            <button type="button" data-demo-viewport="mobile" aria-pressed="false">${icon('mobile')} ${en?'Mobile':'Móvil'}</button>
+          </div>
+          <button type="button" class="icon-button" data-demo-reload aria-label="${en?'Reload the demo':'Recargar la demo'}" title="${en?'Reload the demo':'Recargar la demo'}">${icon('reload')}</button>
+          <a class="text-link" data-catalogue-demo href="${esc(new URL(projectDemoUrl(project,i),site.origin).href)}" target="_blank" rel="noopener noreferrer">
+            ${en?'Open original':'Abrir original'} ${icon('external')}
+          </a>
+        </div>
+      </div>
+      <div class="demo-window" data-demo-window data-viewport="wide">
+        <div class="demo-frame-slot" data-demo-frame-slot></div>
+        <span class="preview-loader" role="status" data-catalogue-loading hidden>${previewBot}<span>${en?'Loading live demo':'Cargando demo en vivo'}</span></span>
+      </div>
+      <p class="catalogue-description" data-catalogue-description>${project.description[i]}</p>
     </div>
   </section>`;
 }
@@ -229,11 +228,14 @@ function projectMedia(project,i) {
 }
 function projectCard(project,i) {
   const en = i === 1;
+  const liveLabel = en?'Try it here':'Probar aquí';
   return `<article class="project-card" id="project-${project.id}" data-project-card>
-  ${projectMedia(project,i)}
+  <a class="project-preview" data-open-demo="${project.id}" href="${esc(projectDemoUrl(project,i))}" aria-label="${liveLabel} · ${esc(project.name)}">
+    ${projectMedia(project,i)}
+    <span class="hero-preview-action">${icon('playCircle')} ${liveLabel}</span>
+  </a>
   <div class="project-info"><p class="eyebrow">${project.category[i]}</p><h3>${esc(project.name)}</h3><p>${project.description[i]}</p>
     <details><summary>${en?'Project details':'Ficha del proyecto'}</summary><ul>${project.abilities[i].map(item=>`<li>${item}</li>`).join('')}</ul><p>${project.tech}</p></details>
-    <a class="text-link" data-demo-link href="${esc(projectDemoUrl(project,i))}">${en?'Open demo':'Abrir demo'} ${icon('external')}</a>
     <span class="project-label">${en?'Concept demo':'Demo conceptual'}${en&&!project.path[1]?' · ES':''}</span>
   </div></article>`;
 }
@@ -255,16 +257,16 @@ function portfolio(i, standalone = false) {
   return `<section id="proyectos" class="section portfolio${standalone?' portfolio-page':''}" data-portfolio><div class="frame">
   <div class="portfolio-heading"><div>${small(en?'SELECTED PROJECTS':'PROYECTOS SELECCIONADOS')}
   <${Head}>${en?'Design in':'Diseño en'} <em>${en?'practice.':'acción.'}</em></${Head}>
-  <p>${en?'Explore working demos for commerce, architecture, bookings and professional services.':'Explora demos funcionales de comercio, arquitectura, reservas y servicios profesionales.'}</p></div>
+  <p>${en?'Choose a project and try it here. Browse shops, book appointments or use a digital menu.':'Elige un proyecto y pruébalo aquí. Recorre tiendas, explora reservas o usa una carta digital.'}</p></div>
   <div class="segmented portfolio-switch" data-view-switch hidden><button type="button" data-view="spatial" aria-pressed="false">${icon('cube')} ${en?'Spatial':'Espacial'}</button><button type="button" data-view="index" aria-pressed="true">${icon('grid')} ${en?'Index':'Índice'}</button></div></div>
-  <div class="portfolio-viewport"><div class="project-track" data-track>${projects.map(p=>projectCard(p,i)).join('')}</div></div>
+  <div data-portfolio-browser><div class="portfolio-viewport"><div class="project-track" data-track>${projects.map(p=>projectCard(p,i)).join('')}</div></div>
   <div class="portfolio-controls" data-portfolio-controls hidden>
     <div class="portfolio-progress" data-portfolio-status role="status"></div>
     <button class="icon-button" type="button" data-project-prev aria-label="${en?'Previous project':'Proyecto anterior'}">${icon('left')}</button>
     <button class="icon-button" type="button" data-project-next aria-label="${en?'Next project':'Proyecto siguiente'}">${icon('arrow')}</button>
   </div>
 ${standalone?'':`<a class="text-link portfolio-all" href="${projectIndex[i]}">${en?'View the project archive':'Ver archivo de proyectos'} ${icon('arrow')}</a>`}
-  </div></section>`;
+  </div>${liveCatalogue(i,standalone)}</div></section>`;
 }
 
 function methodology(i) {
@@ -359,7 +361,7 @@ function documentPage(i, pair, title, description, content, type='WebPage', list
 <title>${esc(title)} | JB Studio</title><meta name="description" content="${esc(description)}">
 <meta name="theme-color" content="#0B0B0C">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://*.clarity.ms https://c.bing.com https://gc.zgo.at; frame-src ${pair === homePath ? site.origin+" " : ""}https://www.google.com https://recaptcha.google.com; style-src 'self'; font-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com https://*.clarity.ms https://c.bing.com https://jormanj2b.goatcounter.com; connect-src 'self' https://formspree.io https://www.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.clarity.ms https://c.bing.com https://jormanj2b.goatcounter.com; upgrade-insecure-requests">${listed?'':'<meta name="robots" content="noindex,follow">'}
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://*.clarity.ms https://c.bing.com https://gc.zgo.at; frame-src ${[homePath,projectIndex].includes(pair) ? site.origin+' ' : ''}https://www.google.com https://recaptcha.google.com; style-src 'self'; font-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com https://*.clarity.ms https://c.bing.com https://jormanj2b.goatcounter.com; connect-src 'self' https://formspree.io https://www.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.clarity.ms https://c.bing.com https://jormanj2b.goatcounter.com; upgrade-insecure-requests">${listed?'':'<meta name="robots" content="noindex,follow">'}
 <link rel="canonical" href="${canonical}">${alt}
 <meta property="og:type" content="website"><meta property="og:site_name" content="JB Studio">
 <meta property="og:locale" content="${en?'en_US':'es_ES'}"><meta property="og:title" content="${esc(title)} | JB Studio">

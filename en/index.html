@@ -30,10 +30,10 @@
     <h1 id="hero-title">Web design<br>with intention.<br><em>Technology<br class="hero-break"> with purpose.</em></h1>
     <p class="hero-intro">I design, build and optimise custom websites. I connect your site to the tools and workflows your business needs.</p>
     <div class="actions"><a class="button primary" href="#configurar">Configure my project<svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></a><a class="button outline" href="#proyectos">Explore projects<svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></a></div>
-  </div><div class="hero-canvas" data-hero-catalogue role="region" aria-label="Project catalogue">
+  </div><div class="hero-canvas" data-hero-catalogue role="region" aria-label="Project previews">
     <svg class="hero-lines" aria-hidden="true" width="760" height="520" viewBox="0 0 760 520" fill="none"><ellipse cx="382" cy="263" rx="328" ry="145" transform="rotate(23 382 263)"/><ellipse cx="390" cy="278" rx="294" ry="105" transform="rotate(-26 390 278)"/><path d="M84 104v33m-16-16h32m554 300v30m-15-15h30"/><circle cx="640" cy="88" r="3"/><circle cx="145" cy="381" r="3"/></svg>
     <div class="canvas-grid" aria-hidden="true"></div><div class="planes">
-      <a class="hero-plane plane-4 hero-preview" href="https://jormanbravo.com/demo-tienda/en/" data-open-catalogue data-hero-preview aria-label="Try it here · Barro Lento">
+      <a class="hero-plane plane-4 hero-preview" href="https://jormanbravo.com/demo-tienda/en/" data-open-demo="tienda" data-hero-preview aria-label="Try it here · Barro Lento">
         <div class="window-bar" aria-hidden="true"><b></b><b></b><b></b></div>
         <img src="/editorial/art/tienda-en-plane.webp" width="820" height="513" alt="" fetchpriority="high" data-hero-image>
         <span class="preview-loader" data-hero-loading hidden><svg class="preview-bot" width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
@@ -47,16 +47,16 @@
         <span class="hero-preview-action"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg> Try it here</span>
       </a>
       <a class="hero-plane hero-side plane-0" href="https://jormanbravo.com/demo-gimnasio/en/"
-      data-open-catalogue data-hero-pick="7" aria-label="Try it here · Forja">
+      data-open-demo="gimnasio" aria-label="Try it here · Forja">
       <div class="window-bar" aria-hidden="true"><b></b><b></b><b></b></div>
       <img src="/editorial/art/gimnasio-en-plane.webp" width="820" height="513" alt="" decoding="async" fetchpriority="low"></a><a class="hero-plane hero-side plane-1" href="https://jormanbravo.com/demo-asesoria/en/"
-      data-open-catalogue data-hero-pick="6" aria-label="Try it here · Ribera &amp; Ochoa">
+      data-open-demo="asesoria" aria-label="Try it here · Ribera &amp; Ochoa">
       <div class="window-bar" aria-hidden="true"><b></b><b></b><b></b></div>
       <img src="/editorial/art/asesoria-en-plane.webp" width="820" height="513" alt="" decoding="async" fetchpriority="low"></a><a class="hero-plane hero-side plane-2" href="/streetwear-drop/en/"
-      data-open-catalogue data-hero-pick="2" aria-label="Try it here · VOID / UNIT">
+      data-open-demo="streetwear-drop" aria-label="Try it here · VOID / UNIT">
       <div class="window-bar" aria-hidden="true"><b></b><b></b><b></b></div>
       <img src="/editorial/art/streetwear-drop-en-plane.webp" width="820" height="513" alt="" decoding="async" fetchpriority="low"></a><a class="hero-plane hero-side plane-3" href="/atelier-trazo/"
-      data-open-catalogue data-hero-pick="1" aria-label="Try it here · Atelier Trazo">
+      data-open-demo="atelier-trazo" aria-label="Try it here · Atelier Trazo">
       <div class="window-bar" aria-hidden="true"><b></b><b></b><b></b></div>
       <img src="/editorial/art/atelier-trazo-es-plane.webp" width="820" height="513" alt="" decoding="async" fetchpriority="low"></a>
     </div>
@@ -67,66 +67,11 @@
           <button class="icon-button" type="button" data-hero-prev aria-label="Previous preview"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg></button>
           <button class="icon-button" type="button" data-hero-next aria-label="Next preview"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button>
         </div>
-        <a class="text-link hero-catalogue-link" href="/en/projects/" data-open-catalogue>Browse catalogue <svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></a>
+        <a class="text-link hero-catalogue-link" href="#proyectos">Browse catalogue <svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></a>
       </div>
     </div>
   </div></div>
   <div class="frame service-ribbon"><a href="#service-web"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13" rx="1.5"/><path d="M8.5 21h7M12 16.5V21"/></svg><span>Design and development</span><span class="service-number" aria-hidden="true">01</span></a><a href="#service-automation"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="m10.8 7.3-4.6 8.4m7-8.4 4.6 8.4M7.5 18h9"/></svg><span>Automation</span><span class="service-number" aria-hidden="true">02</span></a><a href="#service-audit"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Website audits</span><span class="service-number" aria-hidden="true">03</span></a><a href="#service-maintenance"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span>Website maintenance</span><span class="service-number" aria-hidden="true">04</span></a></div>
-  <section class="frame live-catalogue" id="catalogue-live" data-live-catalogue aria-labelledby="catalogue-title" hidden>
-    <header class="catalogue-header">
-      <h2 id="catalogue-title" tabindex="-1">Try the demos</h2>
-      <button type="button" class="icon-button" data-catalogue-close aria-label="Close live view"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
-    </header>
-    <div class="catalogue-body">
-      <div class="catalogue-feature">
-        <div class="catalogue-toolbar">
-          <h3 data-catalogue-name aria-live="polite">Barro Lento</h3>
-          <div class="catalogue-tools">
-            <div class="segmented demo-viewport-tools" role="group" aria-label="Demo size">
-              <button type="button" data-demo-viewport="wide" aria-pressed="true"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13" rx="1.5"/><path d="M8.5 21h7M12 16.5V21"/></svg> Full width</button>
-              <button type="button" data-demo-viewport="mobile" aria-pressed="false"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg> Mobile</button>
-            </div>
-            <button type="button" class="icon-button" data-demo-reload aria-label="Reload the demo" title="Reload the demo"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.1 6M20 5v7h-7"/></svg></button>
-            <a class="text-link" data-catalogue-demo href="https://jormanbravo.com/demo-tienda/en/" target="_blank" rel="noopener noreferrer">
-              Open original <svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg>
-            </a>
-          </div>
-        </div>
-        <div class="demo-window" data-demo-window data-viewport="wide">
-          <div class="demo-frame-slot" data-demo-frame-slot></div>
-          <span class="preview-loader" role="status" data-catalogue-loading hidden><svg class="preview-bot" width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-  <path d="M24 13V8m-3-2a3 3 0 1 0 6 0 3 3 0 0 0-6 0Z" stroke="currentColor" stroke-width="1.3"/>
-  <path d="M7 22H4v9h3m34-9h3v9h-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-  <rect x="7" y="13" width="34" height="26" rx="7" stroke="currentColor" stroke-width="1.4"/>
-  <path class="preview-bot-eyes" d="M17 25h3m8 0h3" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-  <path d="M21 32h6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-</svg><span>Loading live demo</span></span>
-        </div>
-        <p class="catalogue-description" data-catalogue-description>A ceramics shop that explains finishes and variants before adding to cart.</p>
-      </div>
-      <ul class="catalogue-list" aria-label="All demos">
-        <li><button type="button" data-catalogue-pick="0" aria-pressed="true">
-          <img src="/editorial/art/tienda-en-plane.webp" width="82" height="51" alt="" loading="lazy" decoding="async"><span>Barro Lento<small>Artisan commerce</small></span><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg>
-        </button></li><li><button type="button" data-catalogue-pick="1" aria-pressed="false">
-          <img src="/editorial/art/atelier-trazo-es-plane.webp" width="82" height="51" alt="" loading="lazy" decoding="async"><span>Atelier Trazo<small>Architecture and interiors</small></span><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg>
-        </button></li><li><button type="button" data-catalogue-pick="2" aria-pressed="false">
-          <img src="/editorial/art/streetwear-drop-en-plane.webp" width="82" height="51" alt="" loading="lazy" decoding="async"><span>VOID / UNIT<small>Fashion and commerce</small></span><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg>
-        </button></li><li><button type="button" data-catalogue-pick="3" aria-pressed="false">
-          <img src="/editorial/art/hearth-en-plane.webp" width="82" height="51" alt="" loading="lazy" decoding="async"><span>Hearth &amp; Crumb<small>Bakery and commerce</small></span><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg>
-        </button></li><li><button type="button" data-catalogue-pick="4" aria-pressed="false">
-          <img src="/editorial/art/barberia-en-plane.webp" width="82" height="51" alt="" loading="lazy" decoding="async"><span>Corte Norte<small>Barbershop and bookings</small></span><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg>
-        </button></li><li><button type="button" data-catalogue-pick="5" aria-pressed="false">
-          <img src="/editorial/art/cafe-en-plane.webp" width="82" height="51" alt="" loading="lazy" decoding="async"><span>Café Almendro<small>Hospitality and QR menu</small></span><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg>
-        </button></li><li><button type="button" data-catalogue-pick="6" aria-pressed="false">
-          <img src="/editorial/art/asesoria-en-plane.webp" width="82" height="51" alt="" loading="lazy" decoding="async"><span>Ribera &amp; Ochoa<small>Professional services</small></span><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg>
-        </button></li><li><button type="button" data-catalogue-pick="7" aria-pressed="false">
-          <img src="/editorial/art/gimnasio-en-plane.webp" width="82" height="51" alt="" loading="lazy" decoding="async"><span>Forja<small>Fitness and enquiries</small></span><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg>
-        </button></li><li><button type="button" data-catalogue-pick="8" aria-pressed="false">
-          <img src="/editorial/art/reborde-es-plane.webp" width="82" height="51" alt="" loading="lazy" decoding="async"><span>Reborde<small>Food and commerce</small></span><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg>
-        </button></li>
-      </ul>
-    </div>
-  </section>
 </section><section class="section ecosystem" id="servicios"><div class="frame ecosystem-layout">
   <div class="section-copy"><p class="eyebrow"><span aria-hidden="true"></span>THE JB STUDIO ECOSYSTEM</p>
   <h2>Your website at the centre.<br><em>Everything connected.</em></h2>
@@ -163,79 +108,97 @@
   </div></div></section><section id="proyectos" class="section portfolio" data-portfolio><div class="frame">
   <div class="portfolio-heading"><div><p class="eyebrow"><span aria-hidden="true"></span>SELECTED PROJECTS</p>
   <h2>Design in <em>practice.</em></h2>
-  <p>Explore working demos for commerce, architecture, bookings and professional services.</p></div>
+  <p>Choose a project and try it here. Browse shops, book appointments or use a digital menu.</p></div>
   <div class="segmented portfolio-switch" data-view-switch hidden><button type="button" data-view="spatial" aria-pressed="false"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10 9-5m-9 5L3 7m9 5v10"/></svg> Spatial</button><button type="button" data-view="index" aria-pressed="true"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> Index</button></div></div>
-  <div class="portfolio-viewport"><div class="project-track" data-track><article class="project-card" id="project-atelier-trazo" data-project-card>
-  <div class="project-media">
+  <div data-portfolio-browser><div class="portfolio-viewport"><div class="project-track" data-track><article class="project-card" id="project-atelier-trazo" data-project-card>
+  <a class="project-preview" data-open-demo="atelier-trazo" href="/atelier-trazo/" aria-label="Try it here · Atelier Trazo">
+    <div class="project-media">
   <div class="project-desktop"><div class="window-bar"><b></b><b></b><b></b></div><img src="/editorial/art/atelier-trazo-es-desktop.webp" width="1440" height="900" alt="Desktop version of Atelier Trazo" loading="lazy" decoding="async"></div>
   <div class="project-phone"><img src="/editorial/art/atelier-trazo-es-mobile.webp" width="640" height="1385" alt="Mobile version of Atelier Trazo" loading="lazy" decoding="async"></div></div>
+    <span class="hero-preview-action"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg> Try it here</span>
+  </a>
   <div class="project-info"><p class="eyebrow">Architecture and interiors</p><h3>Atelier Trazo</h3><p>How to explain an interior project before it’s built.</p>
     <details><summary>Project details</summary><ul><li>Interactive SVG floor plan</li><li>Material simulator</li><li>Render gallery</li></ul><p>HTML · CSS · JavaScript</p></details>
-    <a class="text-link" data-demo-link href="/atelier-trazo/">Open demo <svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
     <span class="project-label">Concept demo · ES</span>
   </div></article><article class="project-card" id="project-tienda" data-project-card>
-  <div class="project-media">
+  <a class="project-preview" data-open-demo="tienda" href="https://jormanbravo.com/demo-tienda/en/" aria-label="Try it here · Barro Lento">
+    <div class="project-media">
   <div class="project-desktop"><div class="window-bar"><b></b><b></b><b></b></div><img src="/editorial/art/tienda-en-desktop.webp" width="1440" height="900" alt="Desktop version of Barro Lento" loading="lazy" decoding="async"></div>
   <div class="project-phone"><img src="/editorial/art/tienda-en-mobile.webp" width="640" height="1385" alt="Mobile version of Barro Lento" loading="lazy" decoding="async"></div></div>
+    <span class="hero-preview-action"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg> Try it here</span>
+  </a>
   <div class="project-info"><p class="eyebrow">Artisan commerce</p><h3>Barro Lento</h3><p>A ceramics shop that explains finishes and variants before adding to cart.</p>
     <details><summary>Project details</summary><ul><li>Product pages</li><li>Glaze variants</li><li>Demo cart</li></ul><p>HTML · CSS · JavaScript</p></details>
-    <a class="text-link" data-demo-link href="https://jormanbravo.com/demo-tienda/en/">Open demo <svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
     <span class="project-label">Concept demo</span>
   </div></article><article class="project-card" id="project-streetwear-drop" data-project-card>
-  <div class="project-media">
+  <a class="project-preview" data-open-demo="streetwear-drop" href="/streetwear-drop/en/" aria-label="Try it here · VOID / UNIT">
+    <div class="project-media">
   <div class="project-desktop"><div class="window-bar"><b></b><b></b><b></b></div><img src="/editorial/art/streetwear-drop-en-desktop.webp" width="1440" height="900" alt="Desktop version of VOID / UNIT" loading="lazy" decoding="async"></div>
   <div class="project-phone"><img src="/editorial/art/streetwear-drop-en-mobile.webp" width="640" height="1385" alt="Mobile version of VOID / UNIT" loading="lazy" decoding="async"></div></div>
+    <span class="hero-preview-action"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg> Try it here</span>
+  </a>
   <div class="project-info"><p class="eyebrow">Fashion and commerce</p><h3>VOID / UNIT</h3><p>A fashion release that showcases fabric, silhouette and the making process.</p>
     <details><summary>Project details</summary><ul><li>Size and colour selection</li><li>Shopping bag</li><li>Sample inventory management</li></ul><p>HTML · CSS · JavaScript</p></details>
-    <a class="text-link" data-demo-link href="/streetwear-drop/en/">Open demo <svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
     <span class="project-label">Concept demo</span>
   </div></article><article class="project-card" id="project-hearth" data-project-card>
-  <div class="project-media">
+  <a class="project-preview" data-open-demo="hearth" href="/hearth-and-crumb/en.html" aria-label="Try it here · Hearth &amp; Crumb">
+    <div class="project-media">
   <div class="project-desktop"><div class="window-bar"><b></b><b></b><b></b></div><img src="/editorial/art/hearth-en-desktop.webp" width="1440" height="900" alt="Desktop version of Hearth &amp; Crumb" loading="lazy" decoding="async"></div>
   <div class="project-phone"><img src="/editorial/art/hearth-en-mobile.webp" width="640" height="1385" alt="Mobile version of Hearth &amp; Crumb" loading="lazy" decoding="async"></div></div>
+    <span class="hero-preview-action"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg> Try it here</span>
+  </a>
   <div class="project-info"><p class="eyebrow">Bakery and commerce</p><h3>Hearth &amp; Crumb</h3><p>A bakery catalogue for reserving items and collecting in store.</p>
     <details><summary>Project details</summary><ul><li>Catalogue</li><li>Shopping bag</li><li>Sample management panel</li></ul><p>HTML · CSS · JavaScript</p></details>
-    <a class="text-link" data-demo-link href="/hearth-and-crumb/en.html">Open demo <svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
     <span class="project-label">Concept demo</span>
   </div></article><article class="project-card" id="project-barberia" data-project-card>
-  <div class="project-media">
+  <a class="project-preview" data-open-demo="barberia" href="https://jormanbravo.com/demo-barberia/en/" aria-label="Try it here · Corte Norte">
+    <div class="project-media">
   <div class="project-desktop"><div class="window-bar"><b></b><b></b><b></b></div><img src="/editorial/art/barberia-en-desktop.webp" width="1440" height="900" alt="Desktop version of Corte Norte" loading="lazy" decoding="async"></div>
   <div class="project-phone"><img src="/editorial/art/barberia-en-mobile.webp" width="640" height="1385" alt="Mobile version of Corte Norte" loading="lazy" decoding="async"></div></div>
+    <span class="hero-preview-action"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg> Try it here</span>
+  </a>
   <div class="project-info"><p class="eyebrow">Barbershop and bookings</p><h3>Corte Norte</h3><p>A four-step flow to arrange a barbershop appointment.</p>
     <details><summary>Project details</summary><ul><li>Stylist and time selection</li><li>Calendar export (.ics)</li><li>Example WhatsApp confirmation</li></ul><p>HTML · CSS · JavaScript</p></details>
-    <a class="text-link" data-demo-link href="https://jormanbravo.com/demo-barberia/en/">Open demo <svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
     <span class="project-label">Concept demo</span>
   </div></article><article class="project-card" id="project-cafe" data-project-card>
-  <div class="project-media">
+  <a class="project-preview" data-open-demo="cafe" href="https://jormanbravo.com/demo-cafe/en/?mesa=7" aria-label="Try it here · Café Almendro">
+    <div class="project-media">
   <div class="project-desktop"><div class="window-bar"><b></b><b></b><b></b></div><img src="/editorial/art/cafe-en-desktop.webp" width="1440" height="900" alt="Desktop version of Café Almendro" loading="lazy" decoding="async"></div>
   <div class="project-phone"><img src="/editorial/art/cafe-en-mobile.webp" width="640" height="1385" alt="Mobile version of Café Almendro" loading="lazy" decoding="async"></div></div>
+    <span class="hero-preview-action"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg> Try it here</span>
+  </a>
   <div class="project-info"><p class="eyebrow">Hospitality and QR menu</p><h3>Café Almendro</h3><p>A digital menu customers open from their table’s QR code.</p>
     <details><summary>Project details</summary><ul><li>Table-specific menu</li><li>Product filtering</li><li>Pricing and hours panel</li></ul><p>HTML · CSS · JavaScript</p></details>
-    <a class="text-link" data-demo-link href="https://jormanbravo.com/demo-cafe/en/?mesa=7">Open demo <svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
     <span class="project-label">Concept demo</span>
   </div></article><article class="project-card" id="project-asesoria" data-project-card>
-  <div class="project-media">
+  <a class="project-preview" data-open-demo="asesoria" href="https://jormanbravo.com/demo-asesoria/en/" aria-label="Try it here · Ribera &amp; Ochoa">
+    <div class="project-media">
   <div class="project-desktop"><div class="window-bar"><b></b><b></b><b></b></div><img src="/editorial/art/asesoria-en-desktop.webp" width="1440" height="900" alt="Desktop version of Ribera &amp; Ochoa" loading="lazy" decoding="async"></div>
   <div class="project-phone"><img src="/editorial/art/asesoria-en-mobile.webp" width="640" height="1385" alt="Mobile version of Ribera &amp; Ochoa" loading="lazy" decoding="async"></div></div>
+    <span class="hero-preview-action"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg> Try it here</span>
+  </a>
   <div class="project-info"><p class="eyebrow">Professional services</p><h3>Ribera &amp; Ochoa</h3><p>A site that explains tax services and requests the right documents up front.</p>
     <details><summary>Project details</summary><ul><li>Price list</li><li>Guided form</li><li>Editorial hierarchy</li></ul><p>HTML · CSS · JavaScript</p></details>
-    <a class="text-link" data-demo-link href="https://jormanbravo.com/demo-asesoria/en/">Open demo <svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
     <span class="project-label">Concept demo</span>
   </div></article><article class="project-card" id="project-gimnasio" data-project-card>
-  <div class="project-media">
+  <a class="project-preview" data-open-demo="gimnasio" href="https://jormanbravo.com/demo-gimnasio/en/" aria-label="Try it here · Forja">
+    <div class="project-media">
   <div class="project-desktop"><div class="window-bar"><b></b><b></b><b></b></div><img src="/editorial/art/gimnasio-en-desktop.webp" width="1440" height="900" alt="Desktop version of Forja" loading="lazy" decoding="async"></div>
   <div class="project-phone"><img src="/editorial/art/gimnasio-en-mobile.webp" width="640" height="1385" alt="Mobile version of Forja" loading="lazy" decoding="async"></div></div>
+    <span class="hero-preview-action"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg> Try it here</span>
+  </a>
   <div class="project-info"><p class="eyebrow">Fitness and enquiries</p><h3>Forja</h3><p>A landing page for choosing a training programme and requesting a trial.</p>
     <details><summary>Project details</summary><ul><li>Plan comparison</li><li>Trial-week enquiry</li><li>Responsive design</li></ul><p>HTML · CSS · JavaScript</p></details>
-    <a class="text-link" data-demo-link href="https://jormanbravo.com/demo-gimnasio/en/">Open demo <svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
     <span class="project-label">Concept demo</span>
   </div></article><article class="project-card" id="project-reborde" data-project-card>
-  <div class="project-media">
+  <a class="project-preview" data-open-demo="reborde" href="/reborde/" aria-label="Try it here · Reborde">
+    <div class="project-media">
   <div class="project-desktop"><div class="window-bar"><b></b><b></b><b></b></div><img src="/editorial/art/reborde-es-desktop.webp" width="1440" height="900" alt="Desktop version of Reborde" loading="lazy" decoding="async"></div>
   <div class="project-phone"><img src="/editorial/art/reborde-es-mobile.webp" width="640" height="1385" alt="Mobile version of Reborde" loading="lazy" decoding="async"></div></div>
+    <span class="hero-preview-action"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg> Try it here</span>
+  </a>
   <div class="project-info"><p class="eyebrow">Food and commerce</p><h3>Reborde</h3><p>A concept cookie-dough brand that connects products with recipes.</p>
     <details><summary>Project details</summary><ul><li>Interactive catalogue</li><li>Dynamic recipes</li><li>Mobile-first design</li></ul><p>HTML · CSS · JavaScript</p></details>
-    <a class="text-link" data-demo-link href="/reborde/">Open demo <svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
     <span class="project-label">Concept demo · ES</span>
   </div></article></div></div>
   <div class="portfolio-controls" data-portfolio-controls hidden>
@@ -244,7 +207,44 @@
     <button class="icon-button" type="button" data-project-next aria-label="Next project"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button>
   </div>
 <a class="text-link portfolio-all" href="/en/projects/">View the project archive <svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></a>
-  </div></section><section class="section process"><div class="frame"><p class="eyebrow"><span aria-hidden="true"></span>METHODOLOGY</p><h2>From first brief to <em>launch.</em></h2><ol><li><div class="process-mark"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span aria-hidden="true">01</span></div><h3>Understand</h3><p>Define the goal and the scope.</p></li><li><div class="process-mark"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span aria-hidden="true">02</span></div><h3>Design</h3><p>Give the content a clear structure.</p></li><li><div class="process-mark"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="m10.8 7.3-4.6 8.4m7-8.4 4.6 8.4M7.5 18h9"/></svg><span aria-hidden="true">03</span></div><h3>Develop</h3><p>Build layouts and connect tools.</p></li><li><div class="process-mark"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg><span aria-hidden="true">04</span></div><h3>Validate</h3><p>Test the site on real devices.</p></li><li><div class="process-mark"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg><span aria-hidden="true">05</span></div><h3>Publish</h3><p>Launch and review the live site.</p></li><li><div class="process-mark"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c2.4 2 5.7 3.2 9 4v5c0 5-3.6 9-9 11-5.4-2-9-6-9-11V6c3.3-.8 6.6-2 9-4Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span aria-hidden="true">06</span></div><h3>Maintain</h3><p>Agree on support and ongoing care.</p></li></ol></div></section><section class="section agency" id="agencias"><div class="frame agency-layout">
+  </div><section class="live-catalogue" id="catalogue-live" data-live-catalogue aria-labelledby="catalogue-title" hidden>
+    <header class="catalogue-header">
+      <div><p class="eyebrow"><span aria-hidden="true"></span>LIVE DEMO</p>
+        <h3 id="catalogue-title" data-catalogue-name aria-live="polite" tabindex="-1">Atelier Trazo</h3>
+      </div>
+      <button type="button" class="button outline" data-catalogue-close><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg> Back to projects</button>
+    </header>
+    <div class="catalogue-feature">
+      <div class="catalogue-toolbar">
+        <div class="demo-pagination" role="group" aria-label="Switch demo">
+          <button type="button" class="icon-button" data-demo-prev aria-label="Previous demo"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg></button>
+          <span data-demo-position>01 / 09</span>
+          <button type="button" class="icon-button" data-demo-next aria-label="Next demo"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button>
+        </div>
+        <div class="catalogue-tools">
+          <div class="segmented demo-viewport-tools" role="group" aria-label="Demo size">
+            <button type="button" data-demo-viewport="wide" aria-pressed="true"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13" rx="1.5"/><path d="M8.5 21h7M12 16.5V21"/></svg> Full width</button>
+            <button type="button" data-demo-viewport="mobile" aria-pressed="false"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg> Mobile</button>
+          </div>
+          <button type="button" class="icon-button" data-demo-reload aria-label="Reload the demo" title="Reload the demo"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.1 6M20 5v7h-7"/></svg></button>
+          <a class="text-link" data-catalogue-demo href="https://jormanbravo.com/atelier-trazo/" target="_blank" rel="noopener noreferrer">
+            Open original <svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="demo-window" data-demo-window data-viewport="wide">
+        <div class="demo-frame-slot" data-demo-frame-slot></div>
+        <span class="preview-loader" role="status" data-catalogue-loading hidden><svg class="preview-bot" width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+  <path d="M24 13V8m-3-2a3 3 0 1 0 6 0 3 3 0 0 0-6 0Z" stroke="currentColor" stroke-width="1.3"/>
+  <path d="M7 22H4v9h3m34-9h3v9h-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+  <rect x="7" y="13" width="34" height="26" rx="7" stroke="currentColor" stroke-width="1.4"/>
+  <path class="preview-bot-eyes" d="M17 25h3m8 0h3" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+  <path d="M21 32h6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+</svg><span>Loading live demo</span></span>
+      </div>
+      <p class="catalogue-description" data-catalogue-description>How to explain an interior project before it’s built.</p>
+    </div>
+  </section></div></section><section class="section process"><div class="frame"><p class="eyebrow"><span aria-hidden="true"></span>METHODOLOGY</p><h2>From first brief to <em>launch.</em></h2><ol><li><div class="process-mark"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span aria-hidden="true">01</span></div><h3>Understand</h3><p>Define the goal and the scope.</p></li><li><div class="process-mark"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span aria-hidden="true">02</span></div><h3>Design</h3><p>Give the content a clear structure.</p></li><li><div class="process-mark"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="m10.8 7.3-4.6 8.4m7-8.4 4.6 8.4M7.5 18h9"/></svg><span aria-hidden="true">03</span></div><h3>Develop</h3><p>Build layouts and connect tools.</p></li><li><div class="process-mark"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg><span aria-hidden="true">04</span></div><h3>Validate</h3><p>Test the site on real devices.</p></li><li><div class="process-mark"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg><span aria-hidden="true">05</span></div><h3>Publish</h3><p>Launch and review the live site.</p></li><li><div class="process-mark"><svg class="icon " aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c2.4 2 5.7 3.2 9 4v5c0 5-3.6 9-9 11-5.4-2-9-6-9-11V6c3.3-.8 6.6-2 9-4Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span aria-hidden="true">06</span></div><h3>Maintain</h3><p>Agree on support and ongoing care.</p></li></ol></div></section><section class="section agency" id="agencias"><div class="frame agency-layout">
   <div class="agency-art" data-agency-orbit><svg class="wire-art" aria-hidden="true" viewBox="0 0 500 300" fill="none">
   <defs><linearGradient id="wire-light" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4f1ea"/><stop offset="1" stop-color="#756d5e"/></linearGradient></defs>
   <path d="M 480 150 A 230 66 0 1 1 20 150 A 230 66 0 1 1 480 150" transform="rotate(15 250 150)" stroke="#8a7e6e" stroke-width="1"/><path d="M 54 150 A 196 75 0 1 1 446 150 A 196 75 0 1 1 54 150" transform="rotate(-24 250 150)" stroke="#8a7e6e" stroke-width="1"/>

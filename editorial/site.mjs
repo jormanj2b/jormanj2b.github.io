@@ -1,4 +1,4 @@
-import { businesses, catalogueProjects, compatible, features, needs, plans, projectDemoUrl, projectShot, recommendation, services, site } from './catalog.mjs';
+import { businesses, catalogueProjects, compatible, features, needs, plans, projectDemoUrl, projectShot, projects, recommendation, services, site } from './catalog.mjs';
 
 const lang = document.documentElement.lang === 'en' ? 'en' : 'es';
 const en = lang === 'en';
@@ -29,9 +29,7 @@ document.addEventListener('keydown',event=>{
 });
 
 const heroCatalogue = document.querySelector('[data-hero-catalogue]');
-const liveCatalogue = document.querySelector('[data-live-catalogue]');
-
-if (heroCatalogue && liveCatalogue) {
+if (heroCatalogue) {
   const heroPreview = heroCatalogue.querySelector('[data-hero-preview]');
   const heroImage = heroCatalogue.querySelector('[data-hero-image]');
   const loader = heroPreview.querySelector('[data-hero-loading]');
@@ -39,18 +37,8 @@ if (heroCatalogue && liveCatalogue) {
   const pagination = heroCatalogue.querySelector('[data-hero-pagination]');
   const status = heroCatalogue.querySelector('[data-hero-status] strong');
   const count = heroCatalogue.querySelector('[data-hero-count]');
-  const triggers = [...heroCatalogue.querySelectorAll('[data-open-catalogue]')];
-  const heading = liveCatalogue.querySelector('h2');
-  const picks = [...liveCatalogue.querySelectorAll('[data-catalogue-pick]')];
-  const frameSlot = liveCatalogue.querySelector('[data-demo-frame-slot]');
-  const demoWindow = liveCatalogue.querySelector('[data-demo-window]');
-  const detailLoader = liveCatalogue.querySelector('[data-catalogue-loading]');
-  const name = liveCatalogue.querySelector('[data-catalogue-name]');
-  const description = liveCatalogue.querySelector('[data-catalogue-description]');
-  const demo = liveCatalogue.querySelector('[data-catalogue-demo]');
   let active = 0;
   let previewRequest = 0;
-  let opener;
 
   async function loadPreview(src) {
     const request = ++previewRequest;
@@ -66,89 +54,18 @@ if (heroCatalogue && liveCatalogue) {
     }
   }
 
-  function showDemo() {
-    const project = catalogueProjects[active];
-    const url = new URL(projectDemoUrl(project,l),site.origin);
-    name.textContent = project.name;
-    description.textContent = text(project.description);
-    demo.href = url.href;
-    for (const [index,pick] of picks.entries()) pick.setAttribute('aria-pressed',String(index===active));
-
-    const frame = document.createElement('iframe');
-    frame.title = choose('Demo en vivo de ','Live demo of ')+project.name;
-    frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    if (url.origin !== location.origin) frame.sandbox = 'allow-scripts allow-same-origin allow-forms';
-    frame.addEventListener('load',()=>{
-      if (frame.parentNode === frameSlot) detailLoader.hidden = true;
-    },{once:true});
-    frame.src = url.href;
-    detailLoader.hidden = false;
-    frameSlot.replaceChildren(frame);
-  }
-
-  function select(index) {
-    const next = (index + catalogueProjects.length) % catalogueProjects.length;
-    if (active === next) return;
-    active = next;
+  pagination.addEventListener('click',event=>{
+    const arrow = event.target.closest('button');
+    if (!arrow) return;
+    const step = arrow.hasAttribute('data-hero-next') ? 1 : -1;
+    active = (active + step + catalogueProjects.length) % catalogueProjects.length;
     const project = catalogueProjects[active];
     heroPreview.href = projectDemoUrl(project,l);
+    heroPreview.dataset.openDemo = project.id;
     heroPreview.setAttribute('aria-label',choose('Probar aquí · ','Try it here · ')+project.name);
     status.textContent = project.name;
     count.textContent = String(active+1).padStart(2,'0')+' / '+String(catalogueProjects.length).padStart(2,'0');
     void loadPreview(projectShot(project,l,'plane'));
-    if (!liveCatalogue.hidden) showDemo();
-  }
-
-  function setExpanded(open) {
-    liveCatalogue.hidden = !open;
-    for (const trigger of triggers) trigger.setAttribute('aria-expanded',String(open));
-  }
-
-  function closeCatalogue() {
-    setExpanded(false);
-    frameSlot.replaceChildren();
-    opener?.focus();
-  }
-
-  for (const link of triggers) {
-    link.setAttribute('aria-controls',liveCatalogue.id);
-    link.setAttribute('aria-expanded','false');
-    link.addEventListener('click',event=>{
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      opener = link;
-      if (link.hasAttribute('data-hero-pick')) select(Number(link.dataset.heroPick));
-      if (liveCatalogue.hidden) {
-        setExpanded(true);
-        showDemo();
-      }
-      heading.focus({preventScroll:true});
-      liveCatalogue.scrollIntoView();
-    });
-  }
-
-  liveCatalogue.addEventListener('click',event=>{
-    const pick = event.target.closest('[data-catalogue-pick]');
-    if (pick) select(Number(pick.dataset.cataloguePick));
-    if (event.target.closest('[data-catalogue-close]')) closeCatalogue();
-    if (event.target.closest('[data-demo-reload]')) showDemo();
-    const viewport = event.target.closest('[data-demo-viewport]');
-    if (viewport) {
-      demoWindow.dataset.viewport = viewport.dataset.demoViewport;
-      for (const btn of viewport.parentElement.querySelectorAll('button')) {
-        btn.setAttribute('aria-pressed',String(btn === viewport));
-      }
-    }
-    if (event.target.closest('[data-catalogue-demo]') && demo.hostname !== location.hostname) {
-      window.JBTrack?.('click_demo',false,demo.pathname);
-    }
-  });
-  liveCatalogue.addEventListener('keydown',event=>{
-    if (event.key === 'Escape') closeCatalogue();
-  });
-  pagination.addEventListener('click',event=>{
-    const arrow = event.target.closest('button');
-    if (arrow) select(active+(arrow.hasAttribute('data-hero-next')?1:-1));
   });
   pagination.hidden = false;
   count.hidden = false;
@@ -199,8 +116,41 @@ if (portfolio) {
   const controls = portfolio.querySelector('[data-portfolio-controls]');
   const status = controls.querySelector('[data-portfolio-status]');
   const viewButtons = portfolio.querySelector('[data-view-switch]');
+  const browser = portfolio.querySelector('[data-portfolio-browser]');
+  const liveCatalogue = portfolio.querySelector('[data-live-catalogue]');
+  const heading = liveCatalogue.querySelector('[data-catalogue-name]');
+  const frameSlot = liveCatalogue.querySelector('[data-demo-frame-slot]');
+  const demoWindow = liveCatalogue.querySelector('[data-demo-window]');
+  const detailLoader = liveCatalogue.querySelector('[data-catalogue-loading]');
+  const description = liveCatalogue.querySelector('[data-catalogue-description]');
+  const demo = liveCatalogue.querySelector('[data-catalogue-demo]');
+  const demoPosition = liveCatalogue.querySelector('[data-demo-position]');
   let active = Math.max(0,cards.findIndex(card=>('#'+card.id) === location.hash));
   let mode = 'index';
+  function loadDemo(project, reload = false) {
+    const alreadyOpen = frameSlot.firstElementChild?.dataset.project === project.id;
+    if (alreadyOpen && !reload) return;
+
+    const url = new URL(projectDemoUrl(project,l),site.origin);
+    heading.textContent = project.name;
+    description.textContent = text(project.description);
+    demo.href = url.href;
+    demoPosition.textContent = String(active+1).padStart(2,'0')+' / '+String(projects.length).padStart(2,'0');
+
+    const frame = document.createElement('iframe');
+    frame.dataset.project = project.id;
+    frame.title = choose('Demo en vivo de ','Live demo of ')+project.name;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    if (url.origin !== location.origin) frame.sandbox = 'allow-scripts allow-same-origin allow-forms';
+    frame.addEventListener('load',()=>{
+      if (frame.parentNode === frameSlot) detailLoader.hidden = true;
+    },{once:true});
+    frame.src = url.href;
+    detailLoader.hidden = false;
+    frameSlot.replaceChildren(frame);
+    if (!alreadyOpen) window.JBTrack?.('click_demo',false,url.href);
+  }
+
   function selectProject(index) {
     active = (index + cards.length) % cards.length;
     const positions = ['current','next','after'];
@@ -210,7 +160,8 @@ if (portfolio) {
       else delete card.dataset.position;
       card.inert = mode === 'spatial' && distance !== 0;
     });
-    status.textContent = `${String(active+1).padStart(2,'0')} / ${String(cards.length).padStart(2,'0')} · ${cards[active].querySelector('h3').textContent}`;
+    status.textContent = `${String(active+1).padStart(2,'0')} / ${String(cards.length).padStart(2,'0')} · ${projects[active].name}`;
+    if (!liveCatalogue.hidden) loadDemo(projects[active]);
   }
   function setView(view) {
     mode = view;
@@ -233,13 +184,49 @@ if (portfolio) {
     event.preventDefault();
     selectProject(active+(event.key === 'ArrowRight'?1:-1));
   });
-  for (const link of portfolio.querySelectorAll('[data-demo-link]')) {
-    if (link.hostname === location.hostname && link.origin === location.origin && !link.pathname.startsWith('/demo-')) continue;
-    link.addEventListener('click',()=>{
-      if (location.hostname === new URL(site.origin).hostname && link.hostname === location.hostname) return;
-      window.JBTrack?.('click_demo',false,link.pathname);
+  function showCatalogue(open) {
+    browser.hidden = open;
+    viewButtons.hidden = open;
+    liveCatalogue.hidden = !open;
+    if (open) return;
+    frameSlot.replaceChildren();
+    cards[active].querySelector('[data-open-demo]').focus();
+  }
+
+  const triggers = [...document.querySelectorAll('[data-open-demo]')];
+  for (const link of triggers) {
+    link.setAttribute('aria-controls',liveCatalogue.id);
+    link.addEventListener('click',event=>{
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const index = projects.findIndex(project=>project.id === link.dataset.openDemo);
+      if (index < 0) return;
+      event.preventDefault();
+      showCatalogue(true);
+      selectProject(index);
+      heading.focus({preventScroll:true});
+      liveCatalogue.scrollIntoView({behavior:'instant'});
     });
   }
+
+  liveCatalogue.addEventListener('click',event=>{
+    if (event.target.closest('[data-catalogue-close]')) return showCatalogue(false);
+    if (event.target.closest('[data-demo-prev]')) return selectProject(active-1);
+    if (event.target.closest('[data-demo-next]')) return selectProject(active+1);
+    if (event.target.closest('[data-demo-reload]')) return loadDemo(projects[active],true);
+    const viewport = event.target.closest('[data-demo-viewport]');
+    if (viewport) {
+      demoWindow.dataset.viewport = viewport.dataset.demoViewport;
+      for (const btn of viewport.parentElement.querySelectorAll('button')) {
+        btn.setAttribute('aria-pressed',String(btn === viewport));
+      }
+    }
+    if (event.target.closest('[data-catalogue-demo]') && demo.hostname !== location.hostname) {
+      window.JBTrack?.('click_demo',false,demo.href);
+    }
+  });
+  liveCatalogue.addEventListener('keydown',event=>{
+    if (event.key === 'Escape') showCatalogue(false);
+  });
   // A hash always opens the archive view so the target remains available.
   setView(portfolio.classList.contains('portfolio-page') || location.hash.startsWith('#project-') || motion.matches ? 'index' : 'spatial');
   motion.addEventListener('change',event=>{ if (event.matches) setView('index'); });
