@@ -30,6 +30,9 @@ const icons = {
   shield:'<path d="M12 2c2.4 2 5.7 3.2 9 4v5c0 5-3.6 9-9 11-5.4-2-9-6-9-11V6c3.3-.8 6.6-2 9-4Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
   send:'<path d="m22 3-6.7 18-4.5-7.7L3 9l19-6ZM10.8 13.3 22 3"/>',
   menu:'<path d="M3 8h18M3 16h18"/>',
+  mobile:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
+  reload:'<path d="M20 11a8 8 0 1 0-2.1 6M20 5v7h-7"/>',
+  playCircle:'<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/>',
   pause:'<path d="M9 5v14m6-14v14"/>',
   play:'<path d="m9 5 11 7-11 7V5Z"/>',
   close:'<path d="m5 5 14 14M19 5 5 19"/>',
@@ -98,8 +101,14 @@ function hero(i) {
   const en = i === 1;
   const project = catalogueProjects[0];
   const catalogueHref = projectIndex[i];
-  const planes = ['gimnasio','asesoria','streetwear-drop','atelier-trazo']
-    .map((id,j) => `<div class="hero-plane plane-${j}"><div class="window-bar"><b></b><b></b><b></b></div>${img(projectShot(projects.find(item=>item.id===id),i,'plane'),820,513,'','decoding="async" fetchpriority="low"')}</div>`).join('');
+  const liveLabel = en?'Try it here':'Probar aquí';
+  const planes = ['gimnasio','asesoria','streetwear-drop','atelier-trazo'].map((id,j)=>{
+    const picked = catalogueProjects.find(item=>item.id === id);
+    return `<a class="hero-plane hero-side plane-${j}" href="${esc(projectDemoUrl(picked,i))}"
+      data-open-catalogue data-hero-pick="${catalogueProjects.indexOf(picked)}" aria-label="${liveLabel} · ${esc(picked.name)}">
+      <div class="window-bar" aria-hidden="true"><b></b><b></b><b></b></div>
+      ${img(projectShot(picked,i,'plane'),820,513,'','decoding="async" fetchpriority="low"')}</a>`;
+  }).join('');
   return `<section class="hero" aria-labelledby="hero-title">
   <div class="frame hero-layout"><div class="hero-copy">
     ${small(en?'INDEPENDENT DIGITAL STUDIO':'ESTUDIO DIGITAL INDEPENDIENTE')}
@@ -108,13 +117,15 @@ function hero(i) {
     <div class="actions">${action('#configurar',en?'Configure my project':'Configurar mi proyecto')}${action('#proyectos',en?'Explore projects':'Explorar proyectos','outline','external')}</div>
   </div><div class="hero-canvas" data-hero-catalogue role="region" aria-label="${en?'Project catalogue':'Catálogo de proyectos'}">
     <svg class="hero-lines" aria-hidden="true" width="760" height="520" viewBox="0 0 760 520" fill="none"><ellipse cx="382" cy="263" rx="328" ry="145" transform="rotate(23 382 263)"/><ellipse cx="390" cy="278" rx="294" ry="105" transform="rotate(-26 390 278)"/><path d="M84 104v33m-16-16h32m554 300v30m-15-15h30"/><circle cx="640" cy="88" r="3"/><circle cx="145" cy="381" r="3"/></svg>
-    <div class="canvas-grid" aria-hidden="true"></div><div class="planes"><div aria-hidden="true">${planes}</div>
-      <a class="hero-plane plane-4 hero-preview" href="${catalogueHref}#project-${project.id}" data-open-catalogue data-hero-preview aria-label="${en?'View project':'Ver proyecto'} · ${esc(project.name)}">
+    <div class="canvas-grid" aria-hidden="true"></div><div class="planes">
+      <a class="hero-plane plane-4 hero-preview" href="${esc(projectDemoUrl(project,i))}" data-open-catalogue data-hero-preview aria-label="${liveLabel} · ${esc(project.name)}">
         <div class="window-bar" aria-hidden="true"><b></b><b></b><b></b></div>
         ${img(projectShot(project,i,'plane'),820,513,'','fetchpriority="high" data-hero-image')}
         <span class="preview-loader" data-hero-loading hidden>${previewBot}<span>${en?'Loading preview':'Cargando vista previa'}</span></span>
-        <span class="preview-loader" data-hero-unavailable hidden>${icon('screen')}<span>${en?'Open project':'Abrir proyecto'}</span></span>
+        <span class="preview-loader" data-hero-unavailable hidden>${icon('screen')}</span>
+        <span class="hero-preview-action">${icon('playCircle')} ${liveLabel}</span>
       </a>
+      ${planes}
     </div>
     <div class="hero-catalogue-controls">
       <p class="hero-catalogue-title" role="status" data-hero-status><strong>${esc(project.name)}</strong><span data-hero-count hidden>01 / ${String(catalogueProjects.length).padStart(2,'0')}</span></p>
@@ -128,33 +139,45 @@ function hero(i) {
     </div>
   </div></div>
   <div class="frame service-ribbon">${services.map((s,j)=>`<a href="#service-${s.id}">${icon(s.icon)}<span>${s.short[i]}</span><span class="service-number" aria-hidden="true">0${j+1}</span></a>`).join('')}</div>
-  ${catalogueDialog(i,project)}
+  ${liveCatalogue(i,project)}
 </section>`;
 }
 
-function catalogueDialog(i, project) {
+function liveCatalogue(i, project) {
   const en = i === 1;
-  return `<dialog class="catalogue-dialog" data-catalogue-dialog aria-labelledby="catalogue-title">
-    <header class="catalogue-header"><h2 id="catalogue-title">${en?'Project catalogue':'Catálogo de proyectos'}</h2>
-      <form method="dialog"><button class="icon-button" autofocus aria-label="${en?'Close catalogue':'Cerrar catálogo'}">${icon('close')}</button></form>
+  return `<section class="frame live-catalogue" id="catalogue-live" data-live-catalogue aria-labelledby="catalogue-title" hidden>
+    <header class="catalogue-header">
+      <h2 id="catalogue-title" tabindex="-1">${en?'Try the demos':'Prueba las demos'}</h2>
+      <button type="button" class="icon-button" data-catalogue-close aria-label="${en?'Close live view':'Cerrar vista en vivo'}">${icon('close')}</button>
     </header>
     <div class="catalogue-body">
       <div class="catalogue-feature">
-        ${projectMedia(project,i,`<span class="preview-loader" data-catalogue-loading hidden>${previewBot}<span>${en?'Loading preview':'Cargando vista previa'}</span></span>
-          <span class="preview-loader" data-catalogue-unavailable hidden>${icon('screen')}<span>${en?'Preview unavailable':'Vista previa no disponible'}</span></span>`)}
-        <div class="catalogue-detail">
-          <div aria-live="polite"><p class="eyebrow" data-catalogue-category>${project.category[i]}</p><h3 data-catalogue-name>${esc(project.name)}</h3></div>
-          <p data-catalogue-description>${project.description[i]}</p>
-          <a class="button primary" data-catalogue-demo href="${esc(projectDemoUrl(project,i))}">${en?'Open live demo':'Abrir demo interactiva'} ${icon('external')}</a>
+        <div class="catalogue-toolbar">
+          <h3 data-catalogue-name aria-live="polite">${esc(project.name)}</h3>
+          <div class="catalogue-tools">
+            <div class="segmented demo-viewport-tools" role="group" aria-label="${en?'Demo size':'Tamaño de la demo'}">
+              <button type="button" data-demo-viewport="wide" aria-pressed="true">${icon('screen')} ${en?'Full width':'Ancho completo'}</button>
+              <button type="button" data-demo-viewport="mobile" aria-pressed="false">${icon('mobile')} ${en?'Mobile':'Móvil'}</button>
+            </div>
+            <button type="button" class="icon-button" data-demo-reload aria-label="${en?'Reload the demo':'Recargar la demo'}" title="${en?'Reload the demo':'Recargar la demo'}">${icon('reload')}</button>
+            <a class="text-link" data-catalogue-demo href="${esc(new URL(projectDemoUrl(project,i),site.origin).href)}" target="_blank" rel="noopener noreferrer">
+              ${en?'Open original':'Abrir original'} ${icon('external')}
+            </a>
+          </div>
         </div>
+        <div class="demo-window" data-demo-window data-viewport="wide">
+          <div class="demo-frame-slot" data-demo-frame-slot></div>
+          <span class="preview-loader" role="status" data-catalogue-loading hidden>${previewBot}<span>${en?'Loading live demo':'Cargando demo en vivo'}</span></span>
+        </div>
+        <p class="catalogue-description" data-catalogue-description>${project.description[i]}</p>
       </div>
-      <ul class="catalogue-list" aria-label="${en?'All projects':'Todos los proyectos'}">
+      <ul class="catalogue-list" aria-label="${en?'All demos':'Todas las demos'}">
         ${catalogueProjects.map((item,index)=>`<li><button type="button" data-catalogue-pick="${index}" aria-pressed="${index===0}">
-          ${img(projectShot(item,i,'plane'),82,51,'','loading="lazy" decoding="async"')}<span>${esc(item.name)}<small>${item.category[i]}</small></span>${icon('external')}
+          ${img(projectShot(item,i,'plane'),82,51,'','loading="lazy" decoding="async"')}<span>${esc(item.name)}<small>${item.category[i]}</small></span>${icon('playCircle')}
         </button></li>`).join('')}
       </ul>
     </div>
-  </dialog>`;
+  </section>`;
 }
 
 function ecosystem(i) {
@@ -196,13 +219,13 @@ function builder(i) {
   </div></div></section>`;
 }
 
-function projectMedia(project,i,overlay='') {
+function projectMedia(project,i) {
   const en = i === 1;
   const label = en ? 'Desktop version of ' : 'Versión de escritorio de ';
   const mobile = en ? 'Mobile version of ' : 'Versión móvil de ';
   return `<div class="project-media">
   <div class="project-desktop"><div class="window-bar"><b></b><b></b><b></b></div>${img(projectShot(project,i,'desktop'),1440,900,label+project.name,'loading="lazy" decoding="async"')}</div>
-  <div class="project-phone">${img(projectShot(project,i,'mobile'),640,1385,mobile+project.name,'loading="lazy" decoding="async"')}</div>${overlay}</div>`;
+  <div class="project-phone">${img(projectShot(project,i,'mobile'),640,1385,mobile+project.name,'loading="lazy" decoding="async"')}</div></div>`;
 }
 function projectCard(project,i) {
   const en = i === 1;
@@ -336,7 +359,7 @@ function documentPage(i, pair, title, description, content, type='WebPage', list
 <title>${esc(title)} | JB Studio</title><meta name="description" content="${esc(description)}">
 <meta name="theme-color" content="#0B0B0C">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://*.clarity.ms https://c.bing.com https://gc.zgo.at; frame-src https://www.google.com https://recaptcha.google.com; style-src 'self'; font-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com https://*.clarity.ms https://c.bing.com https://jormanj2b.goatcounter.com; connect-src 'self' https://formspree.io https://www.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.clarity.ms https://c.bing.com https://jormanj2b.goatcounter.com; upgrade-insecure-requests">${listed?'':'<meta name="robots" content="noindex,follow">'}
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://*.clarity.ms https://c.bing.com https://gc.zgo.at; frame-src ${pair === homePath ? site.origin+" " : ""}https://www.google.com https://recaptcha.google.com; style-src 'self'; font-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com https://*.clarity.ms https://c.bing.com https://jormanj2b.goatcounter.com; connect-src 'self' https://formspree.io https://www.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.clarity.ms https://c.bing.com https://jormanj2b.goatcounter.com; upgrade-insecure-requests">${listed?'':'<meta name="robots" content="noindex,follow">'}
 <link rel="canonical" href="${canonical}">${alt}
 <meta property="og:type" content="website"><meta property="og:site_name" content="JB Studio">
 <meta property="og:locale" content="${en?'en_US':'es_ES'}"><meta property="og:title" content="${esc(title)} | JB Studio">

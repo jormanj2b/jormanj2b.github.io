@@ -29,9 +29,9 @@ document.addEventListener('keydown',event=>{
 });
 
 const heroCatalogue = document.querySelector('[data-hero-catalogue]');
-const catalogueDialog = document.querySelector('[data-catalogue-dialog]');
+const liveCatalogue = document.querySelector('[data-live-catalogue]');
 
-if (heroCatalogue && typeof catalogueDialog?.showModal === 'function') {
+if (heroCatalogue && liveCatalogue) {
   const heroPreview = heroCatalogue.querySelector('[data-hero-preview]');
   const heroImage = heroCatalogue.querySelector('[data-hero-image]');
   const loader = heroPreview.querySelector('[data-hero-loading]');
@@ -39,18 +39,17 @@ if (heroCatalogue && typeof catalogueDialog?.showModal === 'function') {
   const pagination = heroCatalogue.querySelector('[data-hero-pagination]');
   const status = heroCatalogue.querySelector('[data-hero-status] strong');
   const count = heroCatalogue.querySelector('[data-hero-count]');
-  const picks = [...catalogueDialog.querySelectorAll('[data-catalogue-pick]')];
-  const desktop = catalogueDialog.querySelector('.project-desktop img');
-  const mobile = catalogueDialog.querySelector('.project-phone img');
-  const detailLoader = catalogueDialog.querySelector('[data-catalogue-loading]');
-  const detailUnavailable = catalogueDialog.querySelector('[data-catalogue-unavailable]');
-  const category = catalogueDialog.querySelector('[data-catalogue-category]');
-  const name = catalogueDialog.querySelector('[data-catalogue-name]');
-  const description = catalogueDialog.querySelector('[data-catalogue-description]');
-  const demo = catalogueDialog.querySelector('[data-catalogue-demo]');
+  const triggers = [...heroCatalogue.querySelectorAll('[data-open-catalogue]')];
+  const heading = liveCatalogue.querySelector('h2');
+  const picks = [...liveCatalogue.querySelectorAll('[data-catalogue-pick]')];
+  const frameSlot = liveCatalogue.querySelector('[data-demo-frame-slot]');
+  const demoWindow = liveCatalogue.querySelector('[data-demo-window]');
+  const detailLoader = liveCatalogue.querySelector('[data-catalogue-loading]');
+  const name = liveCatalogue.querySelector('[data-catalogue-name]');
+  const description = liveCatalogue.querySelector('[data-catalogue-description]');
+  const demo = liveCatalogue.querySelector('[data-catalogue-demo]');
   let active = 0;
   let previewRequest = 0;
-  let detailRequest = 0;
   let opener;
 
   async function loadPreview(src) {
@@ -67,57 +66,85 @@ if (heroCatalogue && typeof catalogueDialog?.showModal === 'function') {
     }
   }
 
-  function showProject() {
+  function showDemo() {
     const project = catalogueProjects[active];
-    desktop.src = projectShot(project,l,'desktop');
-    desktop.alt = choose('Versión de escritorio de ','Desktop version of ')+project.name;
-    mobile.src = projectShot(project,l,'mobile');
-    mobile.alt = choose('Versión móvil de ','Mobile version of ')+project.name;
-    category.textContent = text(project.category);
+    const url = new URL(projectDemoUrl(project,l),site.origin);
     name.textContent = project.name;
     description.textContent = text(project.description);
-    demo.href = projectDemoUrl(project,l);
+    demo.href = url.href;
     for (const [index,pick] of picks.entries()) pick.setAttribute('aria-pressed',String(index===active));
 
-    const request = ++detailRequest;
-    detailLoader.hidden = [desktop,mobile].every(image=>image.complete && image.naturalWidth > 0);
-    detailUnavailable.hidden = true;
-    Promise.all([desktop.decode(),mobile.decode()])
-      .catch(()=>{ if (request === detailRequest) detailUnavailable.hidden = false; })
-      .finally(()=>{ if (request === detailRequest) detailLoader.hidden = true; });
+    const frame = document.createElement('iframe');
+    frame.title = choose('Demo en vivo de ','Live demo of ')+project.name;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    if (url.origin !== location.origin) frame.sandbox = 'allow-scripts allow-same-origin allow-forms';
+    frame.addEventListener('load',()=>{
+      if (frame.parentNode === frameSlot) detailLoader.hidden = true;
+    },{once:true});
+    frame.src = url.href;
+    detailLoader.hidden = false;
+    frameSlot.replaceChildren(frame);
   }
 
   function select(index) {
-    active = (index + catalogueProjects.length) % catalogueProjects.length;
+    const next = (index + catalogueProjects.length) % catalogueProjects.length;
+    if (active === next) return;
+    active = next;
     const project = catalogueProjects[active];
-    heroPreview.hash = 'project-'+project.id;
-    heroPreview.setAttribute('aria-label',choose('Ver proyecto · ','View project · ')+project.name);
+    heroPreview.href = projectDemoUrl(project,l);
+    heroPreview.setAttribute('aria-label',choose('Probar aquí · ','Try it here · ')+project.name);
     status.textContent = project.name;
     count.textContent = String(active+1).padStart(2,'0')+' / '+String(catalogueProjects.length).padStart(2,'0');
     void loadPreview(projectShot(project,l,'plane'));
-    if (catalogueDialog.open) showProject();
+    if (!liveCatalogue.hidden) showDemo();
   }
 
-  for (const link of heroCatalogue.querySelectorAll('[data-open-catalogue]')) {
-    link.setAttribute('aria-haspopup','dialog');
+  function setExpanded(open) {
+    liveCatalogue.hidden = !open;
+    for (const trigger of triggers) trigger.setAttribute('aria-expanded',String(open));
+  }
+
+  function closeCatalogue() {
+    setExpanded(false);
+    frameSlot.replaceChildren();
+    opener?.focus();
+  }
+
+  for (const link of triggers) {
+    link.setAttribute('aria-controls',liveCatalogue.id);
+    link.setAttribute('aria-expanded','false');
     link.addEventListener('click',event=>{
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       opener = link;
-      catalogueDialog.showModal();
-      catalogueDialog.scrollTop = 0;
-      showProject();
+      if (link.hasAttribute('data-hero-pick')) select(Number(link.dataset.heroPick));
+      if (liveCatalogue.hidden) {
+        setExpanded(true);
+        showDemo();
+      }
+      heading.focus({preventScroll:true});
+      liveCatalogue.scrollIntoView();
     });
   }
-  catalogueDialog.addEventListener('close',()=>opener?.focus({preventScroll:true}));
-  catalogueDialog.addEventListener('click',event=>{
+
+  liveCatalogue.addEventListener('click',event=>{
     const pick = event.target.closest('[data-catalogue-pick]');
     if (pick) select(Number(pick.dataset.cataloguePick));
-    if (event.target === demo || demo.contains(event.target)) {
-      if (location.hostname !== new URL(site.origin).hostname && demo.hostname !== location.hostname) {
-        window.JBTrack?.('click_demo',false,demo.pathname);
+    if (event.target.closest('[data-catalogue-close]')) closeCatalogue();
+    if (event.target.closest('[data-demo-reload]')) showDemo();
+    const viewport = event.target.closest('[data-demo-viewport]');
+    if (viewport) {
+      demoWindow.dataset.viewport = viewport.dataset.demoViewport;
+      for (const btn of viewport.parentElement.querySelectorAll('button')) {
+        btn.setAttribute('aria-pressed',String(btn === viewport));
       }
     }
+    if (event.target.closest('[data-catalogue-demo]') && demo.hostname !== location.hostname) {
+      window.JBTrack?.('click_demo',false,demo.pathname);
+    }
+  });
+  liveCatalogue.addEventListener('keydown',event=>{
+    if (event.key === 'Escape') closeCatalogue();
   });
   pagination.addEventListener('click',event=>{
     const arrow = event.target.closest('button');

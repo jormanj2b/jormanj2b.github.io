@@ -29,6 +29,14 @@ function watch(page,test) {
     if (!response.ok() && response.status()!==304 && response.url().startsWith(origin)) assets.push([test,response.status(),response.url()]);
   });
 }
+async function fixtureDemos(context) {
+  await context.route(site.origin+'/**',route=>route.fulfill({
+    contentType:'text/html; charset=utf-8',
+    body:`<!doctype html><html lang="es"><title>Demo de prueba</title><h1>Demo de prueba</h1>
+      <button type="button" aria-pressed="false" onclick="this.setAttribute('aria-pressed','true')">Probar control del sitio</button>
+      <p>${new URL(route.request().url()).pathname}</p></html>`,
+  }));
+}
 async function ready(page, lang) {
   await page.getByRole('button',{name:caps[lang].reject,exact:true}).click();
   await page.evaluate(()=>document.fonts.ready);
@@ -103,6 +111,7 @@ try {
   });
 
   const desktop = await browser.newContext({viewport:{width:1440,height:900}});
+  await fixtureDemos(desktop);
   const page = await desktop.newPage();
   watch(page,'desktop');
   await page.goto(origin+'/');
@@ -117,24 +126,44 @@ try {
   assert.match(await hero.locator('[data-hero-count]').innerText(),/09 \/ 09/);
   await hero.getByRole('button',{name:'Vista siguiente'}).click();
   await hero.getByRole('button',{name:'Vista siguiente'}).click();
-  const featured = hero.getByRole('link',{name:/Ver proyecto · Atelier Trazo/});
+  const featured = hero.locator('[data-hero-preview]');
+  assert.match(await featured.getAttribute('aria-label'),/Probar aquí · Atelier Trazo/);
+  assert.equal(await page.locator('[data-demo-frame-slot] iframe').count(),0);
   await featured.focus();
   await page.keyboard.press('Enter');
-  const catalogue = page.getByRole('dialog',{name:'Catálogo de proyectos'});
+  const catalogue = page.getByRole('region',{name:'Prueba las demos'});
   await catalogue.waitFor();
+  assert.equal(await featured.getAttribute('aria-expanded'),'true');
   assert.equal(await catalogue.locator('[data-catalogue-pick]').count(),projects.length);
   assert.equal(await catalogue.locator('[data-catalogue-name]').innerText(),'Atelier Trazo');
+  const iframe = catalogue.locator('iframe');
+  const frame = iframe.contentFrame();
+  const control = frame.getByRole('button',{name:'Probar control del sitio'});
+  await frame.getByText('/atelier-trazo/',{exact:true}).waitFor();
   await catalogue.getByRole('button',{name:/VOID \/ UNIT/}).click();
-  assert.equal(await catalogue.locator('[data-catalogue-demo]').getAttribute('href'),'/streetwear-drop/');
+  await frame.getByText('/streetwear-drop/',{exact:true}).waitFor();
+  assert.equal(await catalogue.locator('[data-catalogue-demo]').getAttribute('href'),site.origin+'/streetwear-drop/');
   await catalogue.locator('[data-catalogue-loading]').waitFor({state:'hidden'});
-  assert.equal(await catalogue.locator('[data-catalogue-unavailable]').isVisible(),false);
-  assert.match(await catalogue.locator('.project-desktop img').getAttribute('src'),/streetwear-drop-es-desktop/);
-  assert.ok(await catalogue.locator('.project-desktop img').evaluate(image=>image.naturalWidth>0));
-  await screenshots(page,'catalogo-es-1440');
-  await scan(page,'catalogue');
+  await control.click();
+  assert.equal(await control.getAttribute('aria-pressed'),'true');
+  const widthBefore = (await iframe.boundingBox()).width;
+  await catalogue.getByRole('button',{name:'Móvil',exact:true}).click();
+  assert.ok(widthBefore > 390);
+  assert.equal((await iframe.boundingBox()).width,390);
+  assert.equal(await control.getAttribute('aria-pressed'),'true');
+  await catalogue.getByRole('button',{name:'Recargar la demo'}).click();
+  assert.equal(await control.getAttribute('aria-pressed'),'false');
+  await catalogue.getByRole('button',{name:'Ancho completo'}).click();
+  await scan(page,'live-catalogue');
   await page.keyboard.press('Escape');
   await catalogue.waitFor({state:'hidden'});
+  assert.equal(await iframe.count(),0);
+  assert.equal(await featured.getAttribute('aria-expanded'),'false');
   assert.equal(await page.locator('[data-hero-preview]:focus').count(),1);
+  await hero.locator('[data-hero-pick]').first().focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await catalogue.locator('[data-catalogue-name]').innerText(),'Forja');
+  await catalogue.getByRole('button',{name:'Cerrar vista en vivo'}).click();
 
   const orbit = page.locator('[data-agency-orbit]');
   const drawing = orbit.locator('.wire-art');
@@ -153,7 +182,7 @@ try {
   assert.equal(await drawing.evaluate(svg=>svg.animationsPaused()),true);
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.getByRole('button',{name:'Espacial',exact:true}).click();
-  flow.push('Hero catalogue, colour captures, nine projects, linked demos, keyboard focus and orbit loop, pause and reduced motion.');
+  flow.push('Inline demo catalogue, clickable preview planes, interactive frame, phone width, reload, close and restored focus. Orbit looping, pause and reduced motion.');
   await page.getByRole('button',{name:'Proyecto siguiente'}).click();
   assert.match(await page.locator('[data-portfolio-status]').textContent(),/Barro Lento/);
   await page.keyboard.press('ArrowRight');
@@ -220,6 +249,7 @@ try {
   await desktop.close();
 
   const mobile = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+  await fixtureDemos(mobile);
   const phone = await mobile.newPage();
   watch(phone,'mobile');
   await phone.goto(origin+'/en/');
@@ -233,13 +263,14 @@ try {
   await phone.getByRole('link',{name:/Leer en español/}).tap();
   await phone.waitForURL(origin+'/');
   await phone.getByRole('link',{name:'Ver catálogo',exact:true}).tap();
-  const mobileCatalogue = phone.getByRole('dialog',{name:'Catálogo de proyectos'});
+  const mobileCatalogue = phone.getByRole('region',{name:'Prueba las demos'});
   await mobileCatalogue.getByRole('button',{name:/Hearth & Crumb/}).tap();
-  await mobileCatalogue.locator('[data-catalogue-loading]').waitFor({state:'hidden'});
+  await mobileCatalogue.locator('iframe').contentFrame().getByText('/hearth-and-crumb/',{exact:true}).waitFor();
   assert.equal(await mobileCatalogue.locator('[data-catalogue-name]').textContent(),'Hearth & Crumb');
-  assert.equal(await mobileCatalogue.locator('[data-catalogue-unavailable]').isVisible(),false);
-  await screenshots(phone,'catalogo-es-390');
-  await mobileCatalogue.getByRole('button',{name:'Cerrar catálogo'}).tap();
+  assert.ok((await mobileCatalogue.locator('iframe').boundingBox()).width < 390);
+  await mobileCatalogue.locator('iframe').contentFrame().getByRole('button',{name:'Probar control del sitio'}).tap();
+  assert.equal(await mobileCatalogue.locator('iframe').contentFrame().getByRole('button',{name:'Probar control del sitio'}).getAttribute('aria-pressed'),'true');
+  await mobileCatalogue.getByRole('button',{name:'Cerrar vista en vivo'}).tap();
   await phone.getByRole('button',{name:'Espacial',exact:true}).tap();
   await screenshots(phone,'portada-es-390',true);
   await scan(phone,'mobile-spatial');
