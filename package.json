@@ -1,0 +1,15 @@
+{
+  "name": "jb-studio",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build-editorial.mjs",
+    "lint": "node --check editorial/catalog.mjs && node --check editorial/site.mjs && node --check cookies.js && node --check scripts/build-editorial.mjs && node --check scripts/audit-editorial.mjs && node scripts/build-editorial.mjs --check",
+    "test": "node scripts/check-pricing.mjs",
+    "test:browser": "node scripts/audit-editorial.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.62.1"
+  }
+}

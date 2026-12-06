@@ -1,0 +1,258 @@
+[
+  {
+    "id": "asesoria",
+    "lang": "en",
+    "device": "desktop",
+    "path": "/demo-asesoria/en/",
+    "status": 200,
+    "title": "Rivera & Ochoa Tax & Accounting · Tax and bookkeeping for freelancers and small businesses in Denver"
+  },
+  {
+    "id": "asesoria",
+    "lang": "en",
+    "device": "mobile",
+    "path": "/demo-asesoria/en/",
+    "status": 200,
+    "title": "Rivera & Ochoa Tax & Accounting · Tax and bookkeeping for freelancers and small businesses in Denver"
+  },
+  {
+    "id": "asesoria",
+    "lang": "es",
+    "device": "desktop",
+    "path": "/demo-asesoria/",
+    "status": 200,
+    "title": "Ribera & Ochoa Asesores · Gestoría para autónomos y pymes en Madrid"
+  },
+  {
+    "id": "asesoria",
+    "lang": "es",
+    "device": "mobile",
+    "path": "/demo-asesoria/",
+    "status": 200,
+    "title": "Ribera & Ochoa Asesores · Gestoría para autónomos y pymes en Madrid"
+  },
+  {
+    "id": "atelier-trazo",
+    "lang": "es",
+    "device": "desktop",
+    "path": "/atelier-trazo/",
+    "status": 200,
+    "title": "ATELIER TRAZO · Estudio de interiores"
+  },
+  {
+    "id": "atelier-trazo",
+    "lang": "es",
+    "device": "mobile",
+    "path": "/atelier-trazo/",
+    "status": 200,
+    "title": "ATELIER TRAZO · Estudio de interiores"
+  },
+  {
+    "id": "barberia",
+    "lang": "en",
+    "device": "desktop",
+    "path": "/demo-barberia/en/",
+    "status": 200,
+    "title": "Northside Barber Co. · Book your cut in Logan Square, Chicago"
+  },
+  {
+    "id": "barberia",
+    "lang": "en",
+    "device": "mobile",
+    "path": "/demo-barberia/en/",
+    "status": 200,
+    "title": "Northside Barber Co. · Book your cut in Logan Square, Chicago"
+  },
+  {
+    "id": "barberia",
+    "lang": "es",
+    "device": "desktop",
+    "path": "/demo-barberia/",
+    "status": 200,
+    "title": "Barbería Corte Norte · Reserva tu cita en Ruzafa, Valencia"
+  },
+  {
+    "id": "barberia",
+    "lang": "es",
+    "device": "mobile",
+    "path": "/demo-barberia/",
+    "status": 200,
+    "title": "Barbería Corte Norte · Reserva tu cita en Ruzafa, Valencia"
+  },
+  {
+    "id": "cafe",
+    "lang": "en",
+    "device": "desktop",
+    "path": "/demo-cafe/en/?mesa=7",
+    "status": 200,
+    "title": "Almond Tree Café · Online menu with allergen filters · Austin, TX"
+  },
+  {
+    "id": "cafe",
+    "lang": "en",
+    "device": "mobile",
+    "path": "/demo-cafe/en/?mesa=7",
+    "status": 200,
+    "title": "Almond Tree Café · Online menu with allergen filters · Austin, TX"
+  },
+  {
+    "id": "cafe",
+    "lang": "es",
+    "device": "desktop",
+    "path": "/demo-cafe/?mesa=7",
+    "status": 200,
+    "title": "Café Almendro · Carta digital con alérgenos · Sevilla"
+  },
+  {
+    "id": "cafe",
+    "lang": "es",
+    "device": "mobile",
+    "path": "/demo-cafe/?mesa=7",
+    "status": 200,
+    "title": "Café Almendro · Carta digital con alérgenos · Sevilla"
+  },
+  {
+    "id": "gimnasio",
+    "lang": "en",
+    "device": "desktop",
+    "path": "/demo-gimnasio/en/",
+    "status": 200,
+    "title": "FORJA · Train with purpose"
+  },
+  {
+    "id": "gimnasio",
+    "lang": "en",
+    "device": "mobile",
+    "path": "/demo-gimnasio/en/",
+    "status": 200,
+    "title": "FORJA · Train with purpose"
+  },
+  {
+    "id": "gimnasio",
+    "lang": "es",
+    "device": "desktop",
+    "path": "/demo-gimnasio/",
+    "status": 200,
+    "title": "FORJA · Entrena con propósito"
+  },
+  {
+    "id": "gimnasio",
+    "lang": "es",
+    "device": "mobile",
+    "path": "/demo-gimnasio/",
+    "status": 200,
+    "title": "FORJA · Entrena con propósito"
+  },
+  {
+    "id": "hearth",
+    "lang": "en",
+    "device": "desktop",
+    "path": "/hearth-and-crumb/en.html",
+    "status": 200,
+    "title": "Hearth & Crumb | Neighborhood bakery · JB Studios"
+  },
+  {
+    "id": "hearth",
+    "lang": "en",
+    "device": "mobile",
+    "path": "/hearth-and-crumb/en.html",
+    "status": 200,
+    "title": "Hearth & Crumb | Neighborhood bakery · JB Studios"
+  },
+  {
+    "id": "hearth",
+    "lang": "es",
+    "device": "desktop",
+    "path": "/hearth-and-crumb/",
+    "status": 200,
+    "title": "Hearth & Crumb | Pastelería de barrio · JB Studios"
+  },
+  {
+    "id": "hearth",
+    "lang": "es",
+    "device": "mobile",
+    "path": "/hearth-and-crumb/",
+    "status": 200,
+    "title": "Hearth & Crumb | Pastelería de barrio · JB Studios"
+  },
+  {
+    "id": "reborde",
+    "lang": "es",
+    "device": "desktop",
+    "path": "/reborde/",
+    "status": 200,
+    "title": "Reborde — Masa para galletas"
+  },
+  {
+    "id": "reborde",
+    "lang": "es",
+    "device": "mobile",
+    "path": "/reborde/",
+    "status": 200,
+    "title": "Reborde — Masa para galletas"
+  },
+  {
+    "id": "streetwear-drop",
+    "lang": "en",
+    "device": "desktop",
+    "path": "/streetwear-drop/en/",
+    "status": 200,
+    "title": "VOID / UNIT — Drop 001"
+  },
+  {
+    "id": "streetwear-drop",
+    "lang": "en",
+    "device": "mobile",
+    "path": "/streetwear-drop/en/",
+    "status": 200,
+    "title": "VOID / UNIT — Drop 001"
+  },
+  {
+    "id": "streetwear-drop",
+    "lang": "es",
+    "device": "desktop",
+    "path": "/streetwear-drop/",
+    "status": 200,
+    "title": "VOID / UNIT — Drop 001"
+  },
+  {
+    "id": "streetwear-drop",
+    "lang": "es",
+    "device": "mobile",
+    "path": "/streetwear-drop/",
+    "status": 200,
+    "title": "VOID / UNIT — Drop 001"
+  },
+  {
+    "id": "tienda",
+    "lang": "en",
+    "device": "desktop",
+    "path": "/demo-tienda/en/",
+    "status": 200,
+    "title": "Barro Lento · Handmade stoneware from Miami"
+  },
+  {
+    "id": "tienda",
+    "lang": "en",
+    "device": "mobile",
+    "path": "/demo-tienda/en/",
+    "status": 200,
+    "title": "Barro Lento · Handmade stoneware from Miami"
+  },
+  {
+    "id": "tienda",
+    "lang": "es",
+    "device": "desktop",
+    "path": "/demo-tienda/",
+    "status": 200,
+    "title": "Barro Lento · Cerámica hecha a mano en Miami"
+  },
+  {
+    "id": "tienda",
+    "lang": "es",
+    "device": "mobile",
+    "path": "/demo-tienda/",
+    "status": 200,
+    "title": "Barro Lento · Cerámica hecha a mano en Miami"
+  }
+]

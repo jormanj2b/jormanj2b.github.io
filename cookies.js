@@ -88,6 +88,7 @@
 
   // JB Studio: basic consent mode. Do not contact GTM before opt-in.
   var gtmLoaded = false;
+  var isLiveStudio = /^(?:www\.)?jormanbravo\.com$/.test(location.hostname);
   function googleConsent(choice) {
     return {
       analytics_storage: choice && choice.analitica ? 'granted' : 'denied',
@@ -116,7 +117,7 @@
       window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
       window.clarity('consentv2', {ad_Storage: 'denied', analytics_Storage: 'granted'});
     }
-    if (!gtmLoaded && choice.analitica) {
+    if (!gtmLoaded && choice.analitica && isLiveStudio) {
       gtmLoaded = true;
       window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
       var script = document.createElement('script');
@@ -222,7 +223,7 @@
     syncGtm(c);
     document.documentElement.classList.remove('has-cookie-banner');
     Array.prototype.forEach.call(document.querySelectorAll('script[type="text/plain"][data-cookie-category]'), function (s) {
-      if (!c || !c[s.dataset.cookieCategory] || s.dataset.done) return;
+      if (!c || !c[s.dataset.cookieCategory] || s.dataset.done || (isStudio && !isLiveStudio)) return;
       var n = document.createElement('script');
       if (s.dataset.src) n.src = s.dataset.src; else n.textContent = s.textContent;
       if (s.dataset.goatcounter) n.setAttribute('data-goatcounter', s.dataset.goatcounter);
