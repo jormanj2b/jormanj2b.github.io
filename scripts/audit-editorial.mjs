@@ -110,6 +110,50 @@ try {
   assert.equal(await page.locator('[data-portfolio]').getAttribute('data-mode'),'spatial');
   await screenshots(page,'portada-es-1440',true);
   await scan(page,'home-spatial');
+  const hero = page.getByRole('region',{name:'Catálogo de proyectos'});
+  assert.match(await hero.locator('[data-hero-status]').innerText(),/Barro Lento/);
+  assert.equal(await hero.locator('[data-hero-image]').evaluate(image=>getComputedStyle(image).filter),'none');
+  await hero.getByRole('button',{name:'Vista anterior'}).click();
+  assert.match(await hero.locator('[data-hero-count]').innerText(),/09 \/ 09/);
+  await hero.getByRole('button',{name:'Vista siguiente'}).click();
+  await hero.getByRole('button',{name:'Vista siguiente'}).click();
+  const featured = hero.getByRole('link',{name:/Ver proyecto · Atelier Trazo/});
+  await featured.focus();
+  await page.keyboard.press('Enter');
+  const catalogue = page.getByRole('dialog',{name:'Catálogo de proyectos'});
+  await catalogue.waitFor();
+  assert.equal(await catalogue.locator('[data-catalogue-pick]').count(),projects.length);
+  assert.equal(await catalogue.locator('[data-catalogue-name]').innerText(),'Atelier Trazo');
+  await catalogue.getByRole('button',{name:/VOID \/ UNIT/}).click();
+  assert.equal(await catalogue.locator('[data-catalogue-demo]').getAttribute('href'),'/streetwear-drop/');
+  await catalogue.locator('[data-catalogue-loading]').waitFor({state:'hidden'});
+  assert.equal(await catalogue.locator('[data-catalogue-unavailable]').isVisible(),false);
+  assert.match(await catalogue.locator('.project-desktop img').getAttribute('src'),/streetwear-drop-es-desktop/);
+  assert.ok(await catalogue.locator('.project-desktop img').evaluate(image=>image.naturalWidth>0));
+  await screenshots(page,'catalogo-es-1440');
+  await scan(page,'catalogue');
+  await page.keyboard.press('Escape');
+  await catalogue.waitFor({state:'hidden'});
+  assert.equal(await page.locator('[data-hero-preview]:focus').count(),1);
+
+  const orbit = page.locator('[data-agency-orbit]');
+  const drawing = orbit.locator('.wire-art');
+  await orbit.scrollIntoViewIfNeeded();
+  await orbit.locator('.orbit-satellite').first().waitFor();
+  const time = await drawing.evaluate(svg=>svg.getCurrentTime());
+  await page.waitForFunction(after=>document.querySelector('.wire-art').getCurrentTime()>after+.1,time);
+  const pause = orbit.getByRole('button',{name:'Pausar órbita'});
+  await pause.click();
+  assert.equal(await pause.getAttribute('aria-pressed'),'true');
+  assert.equal(await drawing.evaluate(svg=>svg.animationsPaused()),true);
+  await pause.click();
+  assert.equal(await drawing.evaluate(svg=>svg.animationsPaused()),false);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await pause.waitFor({state:'hidden'});
+  assert.equal(await drawing.evaluate(svg=>svg.animationsPaused()),true);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.getByRole('button',{name:'Espacial',exact:true}).click();
+  flow.push('Hero catalogue, colour captures, nine projects, linked demos, keyboard focus and orbit loop, pause and reduced motion.');
   await page.getByRole('button',{name:'Proyecto siguiente'}).click();
   assert.match(await page.locator('[data-portfolio-status]').textContent(),/Barro Lento/);
   await page.keyboard.press('ArrowRight');
@@ -188,6 +232,14 @@ try {
   assert.equal(await phone.locator('.menu-toggle:focus').count(),1);
   await phone.getByRole('link',{name:/Leer en español/}).tap();
   await phone.waitForURL(origin+'/');
+  await phone.getByRole('link',{name:'Ver catálogo',exact:true}).tap();
+  const mobileCatalogue = phone.getByRole('dialog',{name:'Catálogo de proyectos'});
+  await mobileCatalogue.getByRole('button',{name:/Hearth & Crumb/}).tap();
+  await mobileCatalogue.locator('[data-catalogue-loading]').waitFor({state:'hidden'});
+  assert.equal(await mobileCatalogue.locator('[data-catalogue-name]').textContent(),'Hearth & Crumb');
+  assert.equal(await mobileCatalogue.locator('[data-catalogue-unavailable]').isVisible(),false);
+  await screenshots(phone,'catalogo-es-390');
+  await mobileCatalogue.getByRole('button',{name:'Cerrar catálogo'}).tap();
   await phone.getByRole('button',{name:'Espacial',exact:true}).tap();
   await screenshots(phone,'portada-es-390',true);
   await scan(phone,'mobile-spatial');
@@ -274,12 +326,36 @@ try {
   flow.push('Cookie categories and revocation, reCAPTCHA on demand, failed request recovery and confirmed Formspree response (intercepted).');
   await scripted.close();
 
+  const slow = await browser.newPage();
+  let releasePreview;
+  const pendingPreview = new Promise(resolve=>{ releasePreview = resolve; });
+  await slow.route('**/tienda-es-plane.webp',async route=>{
+    await pendingPreview;
+    await route.continue();
+  });
+  try {
+    await slow.goto(origin+'/',{waitUntil:'domcontentloaded'});
+    const bot = slow.locator('[data-hero-loading]');
+    await bot.waitFor();
+    assert.equal(await slow.locator('h1').isVisible(),true);
+    assert.equal(await bot.locator('svg').isVisible(),true);
+    await bot.screenshot({path:resolve(output,'bot-cargando.png')});
+    releasePreview();
+    await bot.waitFor({state:'hidden'});
+    assert.ok(await slow.locator('[data-hero-image]').evaluate(image=>image.naturalWidth>0));
+    flow.push('Animated bot during delayed hero image loading, immediate heading, and automatic preview reveal.');
+  } finally {
+    releasePreview();
+    await slow.close();
+  }
+
   const noScript = await browser.newContext({javaScriptEnabled:false});
   const plain = await noScript.newPage();
   await plain.goto(origin+'/');
   assert.equal(await plain.locator('h1').isVisible(),true);
   assert.equal(await plain.locator('[data-project-card]:visible').count(),9);
   assert.equal(await plain.locator('[data-plan-order]:visible').count(),3);
+  assert.equal(await plain.getByRole('link',{name:'Ver catálogo',exact:true}).getAttribute('href'),'/proyectos/');
   await noScript.close();
   flow.push('Static hero, plans, links and index without JavaScript or WebGL.');
 

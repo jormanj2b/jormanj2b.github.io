@@ -1,4 +1,4 @@
-import { businesses, compatible, features, needs, plans, recommendation, services, site } from './catalog.mjs';
+import { businesses, catalogueProjects, compatible, features, needs, plans, projectDemoUrl, projectShot, recommendation, services, site } from './catalog.mjs';
 
 const lang = document.documentElement.lang === 'en' ? 'en' : 'es';
 const en = lang === 'en';
@@ -28,19 +28,142 @@ document.addEventListener('keydown',event=>{
   }
 });
 
-const canvas = document.querySelector('.hero-canvas');
-if (canvas && matchMedia('(pointer: fine)').matches) {
-  const hero = canvas.closest('.hero');
-  hero.addEventListener('pointermove',event=>{
-    if (motion.matches) return;
-    const rect = hero.getBoundingClientRect();
-    canvas.style.setProperty('--motion-x',((event.clientX-rect.left)/rect.width - .5)*18+'px');
-    canvas.style.setProperty('--motion-y',((event.clientY-rect.top)/rect.height - .5)*15+'px');
-  },{passive:true});
-  hero.addEventListener('pointerleave',()=>{
-    canvas.style.removeProperty('--motion-x');
-    canvas.style.removeProperty('--motion-y');
+const heroCatalogue = document.querySelector('[data-hero-catalogue]');
+const catalogueDialog = document.querySelector('[data-catalogue-dialog]');
+
+if (heroCatalogue && typeof catalogueDialog?.showModal === 'function') {
+  const heroPreview = heroCatalogue.querySelector('[data-hero-preview]');
+  const heroImage = heroCatalogue.querySelector('[data-hero-image]');
+  const loader = heroPreview.querySelector('[data-hero-loading]');
+  const unavailable = heroPreview.querySelector('[data-hero-unavailable]');
+  const pagination = heroCatalogue.querySelector('[data-hero-pagination]');
+  const status = heroCatalogue.querySelector('[data-hero-status] strong');
+  const count = heroCatalogue.querySelector('[data-hero-count]');
+  const picks = [...catalogueDialog.querySelectorAll('[data-catalogue-pick]')];
+  const desktop = catalogueDialog.querySelector('.project-desktop img');
+  const mobile = catalogueDialog.querySelector('.project-phone img');
+  const detailLoader = catalogueDialog.querySelector('[data-catalogue-loading]');
+  const detailUnavailable = catalogueDialog.querySelector('[data-catalogue-unavailable]');
+  const category = catalogueDialog.querySelector('[data-catalogue-category]');
+  const name = catalogueDialog.querySelector('[data-catalogue-name]');
+  const description = catalogueDialog.querySelector('[data-catalogue-description]');
+  const demo = catalogueDialog.querySelector('[data-catalogue-demo]');
+  let active = 0;
+  let previewRequest = 0;
+  let detailRequest = 0;
+  let opener;
+
+  async function loadPreview(src) {
+    const request = ++previewRequest;
+    if (heroImage.getAttribute('src') !== src) heroImage.src = src;
+    loader.hidden = heroImage.complete && heroImage.naturalWidth > 0;
+    unavailable.hidden = true;
+    try {
+      await heroImage.decode();
+    } catch {
+      if (request === previewRequest) unavailable.hidden = false;
+    } finally {
+      if (request === previewRequest) loader.hidden = true;
+    }
+  }
+
+  function showProject() {
+    const project = catalogueProjects[active];
+    desktop.src = projectShot(project,l,'desktop');
+    desktop.alt = choose('Versión de escritorio de ','Desktop version of ')+project.name;
+    mobile.src = projectShot(project,l,'mobile');
+    mobile.alt = choose('Versión móvil de ','Mobile version of ')+project.name;
+    category.textContent = text(project.category);
+    name.textContent = project.name;
+    description.textContent = text(project.description);
+    demo.href = projectDemoUrl(project,l);
+    for (const [index,pick] of picks.entries()) pick.setAttribute('aria-pressed',String(index===active));
+
+    const request = ++detailRequest;
+    detailLoader.hidden = [desktop,mobile].every(image=>image.complete && image.naturalWidth > 0);
+    detailUnavailable.hidden = true;
+    Promise.all([desktop.decode(),mobile.decode()])
+      .catch(()=>{ if (request === detailRequest) detailUnavailable.hidden = false; })
+      .finally(()=>{ if (request === detailRequest) detailLoader.hidden = true; });
+  }
+
+  function select(index) {
+    active = (index + catalogueProjects.length) % catalogueProjects.length;
+    const project = catalogueProjects[active];
+    heroPreview.hash = 'project-'+project.id;
+    heroPreview.setAttribute('aria-label',choose('Ver proyecto · ','View project · ')+project.name);
+    status.textContent = project.name;
+    count.textContent = String(active+1).padStart(2,'0')+' / '+String(catalogueProjects.length).padStart(2,'0');
+    void loadPreview(projectShot(project,l,'plane'));
+    if (catalogueDialog.open) showProject();
+  }
+
+  for (const link of heroCatalogue.querySelectorAll('[data-open-catalogue]')) {
+    link.setAttribute('aria-haspopup','dialog');
+    link.addEventListener('click',event=>{
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      opener = link;
+      catalogueDialog.showModal();
+      catalogueDialog.scrollTop = 0;
+      showProject();
+    });
+  }
+  catalogueDialog.addEventListener('close',()=>opener?.focus({preventScroll:true}));
+  catalogueDialog.addEventListener('click',event=>{
+    const pick = event.target.closest('[data-catalogue-pick]');
+    if (pick) select(Number(pick.dataset.cataloguePick));
+    if (event.target === demo || demo.contains(event.target)) {
+      if (location.hostname !== new URL(site.origin).hostname && demo.hostname !== location.hostname) {
+        window.JBTrack?.('click_demo',false,demo.pathname);
+      }
+    }
   });
+  pagination.addEventListener('click',event=>{
+    const arrow = event.target.closest('button');
+    if (arrow) select(active+(arrow.hasAttribute('data-hero-next')?1:-1));
+  });
+  pagination.hidden = false;
+  count.hidden = false;
+  void loadPreview(heroImage.getAttribute('src'));
+}
+
+for (const orbit of document.querySelectorAll('[data-agency-orbit]')) {
+  const drawing = orbit.querySelector('svg.wire-art');
+  const toggle = orbit.querySelector('[data-orbit-toggle]');
+  const particles = [...drawing.querySelectorAll('[data-orbit-motion]')];
+  if (typeof drawing.pauseAnimations !== 'function' || typeof particles[0]?.beginElement !== 'function') continue;
+  let started = false;
+  let visible = !('IntersectionObserver' in window);
+  let paused = false;
+
+  function syncOrbit() {
+    const reduced = motion.matches;
+    toggle.hidden = reduced;
+    if (!visible || paused || reduced) {
+      drawing.pauseAnimations();
+      return;
+    }
+    drawing.unpauseAnimations();
+    if (started) return;
+    for (const particle of particles) particle.beginElement();
+    orbit.dataset.orbitStarted = '';
+    started = true;
+  }
+  toggle.addEventListener('click',()=>{
+    paused = !paused;
+    toggle.setAttribute('aria-pressed',String(paused));
+    syncOrbit();
+  });
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry])=>{
+      visible = entry.isIntersecting;
+      syncOrbit();
+    });
+    observer.observe(orbit);
+  }
+  motion.addEventListener('change',syncOrbit);
+  syncOrbit();
 }
 
 const portfolio = document.querySelector('[data-portfolio]');

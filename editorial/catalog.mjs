@@ -76,3 +76,18 @@ export const projects = [
   {id:'gimnasio', name:'Forja', path:['/demo-gimnasio/','/demo-gimnasio/en/'], category:['Fitness y captación','Fitness and enquiries'], description:['Una landing que ayuda a elegir un programa de entrenamiento y solicitar una prueba.','A landing page for choosing a training programme and requesting a trial.'], abilities:[['Comparador de planes','Consulta de semana de prueba','Diseño adaptable'],['Plan comparison','Trial-week enquiry','Responsive design']]},
   {id:'reborde', name:'Reborde', path:['/reborde/'], category:['Alimentación y comercio','Food and commerce'], description:['Una marca conceptual de masa para galletas que vincula sus productos con recetas.','A concept cookie-dough brand that connects products with recipes.'], abilities:[['Catálogo interactivo','Recetario dinámico','Diseño para móvil'],['Interactive catalogue','Dynamic recipes','Mobile-first design']]},
 ].map(project => ({...project, tech:'HTML · CSS · JavaScript'}));
+
+export function projectShot(project, language, view) {
+  const locale = language === 1 && project.path[1] ? 'en' : 'es';
+  return '/editorial/art/'+project.id+'-'+locale+'-'+view+'.webp';
+}
+
+export function projectDemoUrl(project, language) {
+  const path = project.path[language] || project.path[0];
+  return path.startsWith('/demo-') ? site.origin+path : path;
+}
+
+export const catalogueProjects = [
+  projects.find(project=>project.id === 'tienda'),
+  ...projects.filter(project=>project.id !== 'tienda'),
+];

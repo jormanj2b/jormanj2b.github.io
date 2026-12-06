@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { plans, projects, services, site } from '../editorial/catalog.mjs';
+import { catalogueProjects, plans, projectDemoUrl, projects, projectShot, services, site } from '../editorial/catalog.mjs';
 
 const args = process.argv.slice(2);
 const check = args.includes('--check');
@@ -30,6 +30,8 @@ const icons = {
   shield:'<path d="M12 2c2.4 2 5.7 3.2 9 4v5c0 5-3.6 9-9 11-5.4-2-9-6-9-11V6c3.3-.8 6.6-2 9-4Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
   send:'<path d="m22 3-6.7 18-4.5-7.7L3 9l19-6ZM10.8 13.3 22 3"/>',
   menu:'<path d="M3 8h18M3 16h18"/>',
+  pause:'<path d="M9 5v14m6-14v14"/>',
+  play:'<path d="m9 5 11 7-11 7V5Z"/>',
   close:'<path d="m5 5 14 14M19 5 5 19"/>',
 };
 const icon = (name, cls='') => `<svg class="icon ${cls}" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
@@ -37,7 +39,27 @@ const action = (href, label, style='primary', mark='arrow') => `<a class="button
 const small = text => `<p class="eyebrow"><span aria-hidden="true"></span>${text}</p>`;
 const img = (path, w, h, alt='', opts='') => `<img src="${path}" width="${w}" height="${h}" alt="${esc(alt)}" ${opts}>`;
 const ridge = (cls='') => `<div class="ridge ${cls}" aria-hidden="true"></div>`;
-const wire = `<svg class="wire-art" aria-hidden="true" viewBox="0 0 500 300" fill="none"><defs><linearGradient id="wire-light" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4f1ea"/><stop offset="1" stop-color="#756d5e"/></linearGradient></defs><g stroke="#736b60" stroke-width=".65"><ellipse cx="250" cy="150" rx="230" ry="66" transform="rotate(15 250 150)"/><ellipse cx="250" cy="150" rx="196" ry="75" transform="rotate(-24 250 150)"/></g><g stroke="url(#wire-light)" stroke-width="1"><path d="m250 36 93 53v106l-93 55-93-55V89l93-53Z M157 89l93 53 93-53m-93 53v108m0-214v106m93 53-93-53-93 53"/><path opacity=".46" d="m203 63 94 53v106m-94 0V116l94-53M157 141l93 54 93-54m-93-52 93 53m-93-53-93 53m0-53 93 161m93-161-93 161m0-214-93 159m93-159 93 159"/></g><circle cx="59" cy="151" r="3" fill="#e8d9c2"/><circle cx="432" cy="119" r="3" fill="#e8d9c2"/></svg>`;
+const orbitTracks = [
+  { rotation:15, path:'M 480 150 A 230 66 0 1 1 20 150 A 230 66 0 1 1 480 150', kind:'outer' },
+  { rotation:-24, path:'M 54 150 A 196 75 0 1 1 446 150 A 196 75 0 1 1 54 150', kind:'inner' },
+];
+const wire = `<svg class="wire-art" aria-hidden="true" viewBox="0 0 500 300" fill="none">
+  <defs><linearGradient id="wire-light" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4f1ea"/><stop offset="1" stop-color="#756d5e"/></linearGradient></defs>
+  ${orbitTracks.map(({rotation,path})=>`<path d="${path}" transform="rotate(${rotation} 250 150)" stroke="#8a7e6e" stroke-width="1"/>`).join('')}
+  <g class="orbit-cube" stroke="url(#wire-light)" stroke-width="1"><path d="m250 36 93 53v106l-93 55-93-55V89l93-53Z M157 89l93 53 93-53m-93 53v108m0-214v106m93 53-93-53-93 53"/><path opacity=".46" d="m203 63 94 53v106m-94 0V116l94-53M157 141l93 54 93-54m-93-52 93 53m-93-53-93 53m0-53 93 161m93-161-93 161m0-214-93 159m93-159 93 159"/></g>
+  ${orbitTracks.map(({rotation,path,kind})=>`<g transform="rotate(${rotation} 250 150)" fill="#e8d9c2"><circle class="orbit-static" cx="${kind==='outer'?480:54}" cy="150" r="4"/><g class="orbit-satellite">
+    <circle r="10" opacity=".15"/><circle r="4"/>
+    <animateMotion path="${path}" dur="${kind==='outer'?11:8}s" begin="indefinite" repeatCount="indefinite" data-orbit-motion/>
+  </g></g>`).join('')}
+</svg>`;
+const previewBot = `<svg class="preview-bot" width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+  <path d="M24 13V8m-3-2a3 3 0 1 0 6 0 3 3 0 0 0-6 0Z" stroke="currentColor" stroke-width="1.3"/>
+  <path d="M7 22H4v9h3m34-9h3v9h-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+  <rect x="7" y="13" width="34" height="26" rx="7" stroke="currentColor" stroke-width="1.4"/>
+  <path class="preview-bot-eyes" d="M17 25h3m8 0h3" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+  <path d="M21 32h6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+</svg>`;
+
 
 function header(i, pair) {
   const en = i === 1;
@@ -72,28 +94,67 @@ function footer(i) {
 </footer>`;
 }
 
-function shot(project,i,device) {
-  const lang = i === 1 && project.path[1] ? 'en' : 'es';
-  return art+project.id+'-'+lang+'-'+device+'.webp';
-}
-
 function hero(i) {
   const en = i === 1;
-  const planes = ['gimnasio','asesoria','streetwear-drop','atelier-trazo','tienda']
-    .map((id,j) => `<div class="hero-plane plane-${j}"><div class="window-bar"><b></b><b></b><b></b></div>${img(shot(projects.find(project=>project.id===id),i,'plane'),820,513,'',j===4?'fetchpriority="high"':'decoding="async"')}</div>`).join('');
+  const project = catalogueProjects[0];
+  const catalogueHref = projectIndex[i];
+  const planes = ['gimnasio','asesoria','streetwear-drop','atelier-trazo']
+    .map((id,j) => `<div class="hero-plane plane-${j}"><div class="window-bar"><b></b><b></b><b></b></div>${img(projectShot(projects.find(item=>item.id===id),i,'plane'),820,513,'','decoding="async" fetchpriority="low"')}</div>`).join('');
   return `<section class="hero" aria-labelledby="hero-title">
   <div class="frame hero-layout"><div class="hero-copy">
     ${small(en?'INDEPENDENT DIGITAL STUDIO':'ESTUDIO DIGITAL INDEPENDIENTE')}
     <h1 id="hero-title">${en?'Web design<br>with intention.':'Diseño web<br>con intención.'}<br><em>${en?'Technology<br class="hero-break"> with purpose.':'Tecnología<br class="hero-break"> con propósito.'}</em></h1>
     <p class="hero-intro">${en?'I design, build and optimise custom websites. I connect your site to the tools and workflows your business needs.':'Diseño, desarrollo y optimizo sitios web a medida. Conecto tu web con las herramientas y procesos que necesita tu negocio.'}</p>
     <div class="actions">${action('#configurar',en?'Configure my project':'Configurar mi proyecto')}${action('#proyectos',en?'Explore projects':'Explorar proyectos','outline','external')}</div>
-  </div><div class="hero-canvas" aria-hidden="true">
-    <svg class="hero-lines" width="760" height="520" viewBox="0 0 760 520" fill="none"><ellipse cx="382" cy="263" rx="328" ry="145" transform="rotate(23 382 263)"/><ellipse cx="390" cy="278" rx="294" ry="105" transform="rotate(-26 390 278)"/><path d="M84 104v33m-16-16h32m554 300v30m-15-15h30"/><circle cx="640" cy="88" r="3"/><circle cx="145" cy="381" r="3"/></svg>
-    <div class="canvas-grid"></div><div class="planes">${planes}</div>
-    <span class="canvas-label"><i></i> ${en?'SELECTED PROJECTS':'SELECCIÓN DE PROYECTOS'}</span>
+  </div><div class="hero-canvas" data-hero-catalogue role="region" aria-label="${en?'Project catalogue':'Catálogo de proyectos'}">
+    <svg class="hero-lines" aria-hidden="true" width="760" height="520" viewBox="0 0 760 520" fill="none"><ellipse cx="382" cy="263" rx="328" ry="145" transform="rotate(23 382 263)"/><ellipse cx="390" cy="278" rx="294" ry="105" transform="rotate(-26 390 278)"/><path d="M84 104v33m-16-16h32m554 300v30m-15-15h30"/><circle cx="640" cy="88" r="3"/><circle cx="145" cy="381" r="3"/></svg>
+    <div class="canvas-grid" aria-hidden="true"></div><div class="planes"><div aria-hidden="true">${planes}</div>
+      <a class="hero-plane plane-4 hero-preview" href="${catalogueHref}#project-${project.id}" data-open-catalogue data-hero-preview aria-label="${en?'View project':'Ver proyecto'} · ${esc(project.name)}">
+        <div class="window-bar" aria-hidden="true"><b></b><b></b><b></b></div>
+        ${img(projectShot(project,i,'plane'),820,513,'','fetchpriority="high" data-hero-image')}
+        <span class="preview-loader" data-hero-loading hidden>${previewBot}<span>${en?'Loading preview':'Cargando vista previa'}</span></span>
+        <span class="preview-loader" data-hero-unavailable hidden>${icon('screen')}<span>${en?'Open project':'Abrir proyecto'}</span></span>
+      </a>
+    </div>
+    <div class="hero-catalogue-controls">
+      <p class="hero-catalogue-title" role="status" data-hero-status><strong>${esc(project.name)}</strong><span data-hero-count hidden>01 / ${String(catalogueProjects.length).padStart(2,'0')}</span></p>
+      <div class="hero-catalogue-actions">
+        <div class="hero-pagination" data-hero-pagination hidden>
+          <button class="icon-button" type="button" data-hero-prev aria-label="${en?'Previous preview':'Vista anterior'}">${icon('left')}</button>
+          <button class="icon-button" type="button" data-hero-next aria-label="${en?'Next preview':'Vista siguiente'}">${icon('arrow')}</button>
+        </div>
+        <a class="text-link hero-catalogue-link" href="${catalogueHref}" data-open-catalogue>${en?'Browse catalogue':'Ver catálogo'} ${icon('grid')}</a>
+      </div>
+    </div>
   </div></div>
   <div class="frame service-ribbon">${services.map((s,j)=>`<a href="#service-${s.id}">${icon(s.icon)}<span>${s.short[i]}</span><span class="service-number" aria-hidden="true">0${j+1}</span></a>`).join('')}</div>
+  ${catalogueDialog(i,project)}
 </section>`;
+}
+
+function catalogueDialog(i, project) {
+  const en = i === 1;
+  return `<dialog class="catalogue-dialog" data-catalogue-dialog aria-labelledby="catalogue-title">
+    <header class="catalogue-header"><h2 id="catalogue-title">${en?'Project catalogue':'Catálogo de proyectos'}</h2>
+      <form method="dialog"><button class="icon-button" autofocus aria-label="${en?'Close catalogue':'Cerrar catálogo'}">${icon('close')}</button></form>
+    </header>
+    <div class="catalogue-body">
+      <div class="catalogue-feature">
+        ${projectMedia(project,i,`<span class="preview-loader" data-catalogue-loading hidden>${previewBot}<span>${en?'Loading preview':'Cargando vista previa'}</span></span>
+          <span class="preview-loader" data-catalogue-unavailable hidden>${icon('screen')}<span>${en?'Preview unavailable':'Vista previa no disponible'}</span></span>`)}
+        <div class="catalogue-detail">
+          <div aria-live="polite"><p class="eyebrow" data-catalogue-category>${project.category[i]}</p><h3 data-catalogue-name>${esc(project.name)}</h3></div>
+          <p data-catalogue-description>${project.description[i]}</p>
+          <a class="button primary" data-catalogue-demo href="${esc(projectDemoUrl(project,i))}">${en?'Open live demo':'Abrir demo interactiva'} ${icon('external')}</a>
+        </div>
+      </div>
+      <ul class="catalogue-list" aria-label="${en?'All projects':'Todos los proyectos'}">
+        ${catalogueProjects.map((item,index)=>`<li><button type="button" data-catalogue-pick="${index}" aria-pressed="${index===0}">
+          ${img(projectShot(item,i,'plane'),82,51,'','loading="lazy" decoding="async"')}<span>${esc(item.name)}<small>${item.category[i]}</small></span>${icon('external')}
+        </button></li>`).join('')}
+      </ul>
+    </div>
+  </dialog>`;
 }
 
 function ecosystem(i) {
@@ -110,7 +171,7 @@ function ecosystem(i) {
   <div class="ecosystem-art">${img(art+'hand.webp',840,613,'','class="hand" loading="lazy" decoding="async"')}
     <svg class="orbit-drawing" viewBox="0 0 720 440" fill="none" aria-hidden="true"><ellipse cx="353" cy="218" rx="270" ry="124" transform="rotate(-18 353 218)"/><ellipse cx="353" cy="218" rx="247" ry="103" transform="rotate(23 353 218)"/><path d="M99 306 355 220l230-107M355 220l179 139"/><circle cx="355" cy="220" r="5"/><circle cx="521" cy="143" r="3"/><circle cx="185" cy="263" r="3"/></svg>
     ${services.map(node).join('')}
-  </div></div>${ridge('ridge-ecosystem')}</section>`;
+  </div></div>${ridge('ridge-ecosystem')}<div class="torn-paper torn-ecosystem" aria-hidden="true"></div></section>`;
 }
 
 function builder(i) {
@@ -135,17 +196,13 @@ function builder(i) {
   </div></div></section>`;
 }
 
-const demoUrl = (project,i) => {
-  const path = project.path[i] || project.path[0];
-  return path.startsWith('/demo-') ? site.origin+path : path;
-};
-function projectMedia(project,i) {
+function projectMedia(project,i,overlay='') {
   const en = i === 1;
   const label = en ? 'Desktop version of ' : 'Versión de escritorio de ';
   const mobile = en ? 'Mobile version of ' : 'Versión móvil de ';
   return `<div class="project-media">
-  <div class="project-desktop"><div class="window-bar"><b></b><b></b><b></b></div>${img(shot(project,i,'desktop'),1440,900,label+project.name,'loading="lazy" decoding="async"')}</div>
-  <div class="project-phone">${img(shot(project,i,'mobile'),640,1385,mobile+project.name,'loading="lazy" decoding="async"')}</div></div>`;
+  <div class="project-desktop"><div class="window-bar"><b></b><b></b><b></b></div>${img(projectShot(project,i,'desktop'),1440,900,label+project.name,'loading="lazy" decoding="async"')}</div>
+  <div class="project-phone">${img(projectShot(project,i,'mobile'),640,1385,mobile+project.name,'loading="lazy" decoding="async"')}</div>${overlay}</div>`;
 }
 function projectCard(project,i) {
   const en = i === 1;
@@ -153,7 +210,7 @@ function projectCard(project,i) {
   ${projectMedia(project,i)}
   <div class="project-info"><p class="eyebrow">${project.category[i]}</p><h3>${esc(project.name)}</h3><p>${project.description[i]}</p>
     <details><summary>${en?'Project details':'Ficha del proyecto'}</summary><ul>${project.abilities[i].map(item=>`<li>${item}</li>`).join('')}</ul><p>${project.tech}</p></details>
-    <a class="text-link" data-demo-link href="${esc(demoUrl(project,i))}">${en?'Open demo':'Abrir demo'} ${icon('external')}</a>
+    <a class="text-link" data-demo-link href="${esc(projectDemoUrl(project,i))}">${en?'Open demo':'Abrir demo'} ${icon('external')}</a>
     <span class="project-label">${en?'Concept demo':'Demo conceptual'}${en&&!project.path[1]?' · ES':''}</span>
   </div></article>`;
 }
@@ -198,7 +255,9 @@ function agency(i, standalone = false) {
   const en = i === 1;
   const heading = standalone?'h1':'h2';
   return `<section class="section agency" id="agencias"><div class="frame agency-layout">
-  <div class="agency-art" aria-hidden="true">${wire}</div><div>${small(en?'FOR AGENCIES':'PARA AGENCIAS')}
+  <div class="agency-art" data-agency-orbit>${wire}
+    <button class="icon-button orbit-control" type="button" data-orbit-toggle aria-label="${en?'Pause orbit':'Pausar órbita'}" title="${en?'Pause orbit':'Pausar órbita'}" aria-pressed="false" hidden>${icon('pause','orbit-pause')}${icon('play','orbit-play')}</button>
+  </div><div>${small(en?'FOR AGENCIES':'PARA AGENCIAS')}
   <${heading}>${en?'A technical partner':'Un aliado técnico'}<br><em>${en?'for your agency.':'para tu agencia.'}</em></${heading}>
   <p>${en?'From implementing designs to WordPress, automation and ongoing support. Work with me directly or under your own brand.':'Implementación de diseños, WordPress, automatización y soporte continuo. Podemos colaborar de forma directa o bajo tu marca.'}</p>
   <ul class="agency-lines"><li>${icon('screen')}${en?'Frontend development':'Desarrollo frontend'}</li><li>${icon('layers')}${en?'White-label delivery':'Entrega de marca blanca'}</li><li>${icon('shield')}${en?'Technical support':'Soporte técnico'}</li></ul>
@@ -207,7 +266,7 @@ function agency(i, standalone = false) {
 }
 function about(i) {
   const en = i === 1;
-  return `<section class="section about" id="sobre"><div class="frame about-layout">${img('/img/jorman-bravo-profile.webp',480,480,'Jorman Bravo','loading="lazy" decoding="async"')}
+  return `<section class="section about" id="sobre"><div class="frame about-layout"><div class="portrait-paper">${img('/img/jorman-bravo-profile.webp',480,480,'Jorman Bravo','loading="lazy" decoding="async"')}</div>
   <div>${small(en?'THE STUDIO':'EL ESTUDIO')}<h2>${en?'I’m':'Soy'} <em>Jorman Bravo.</em></h2>
   <p>${en?'I run JB Studio as an independent design and development practice. You work directly with the person who designs, builds and tests your website.':'JB Studio es mi estudio independiente de diseño y desarrollo web. Hablas directamente con quien diseña, construye y comprueba tu sitio.'}</p>
   <a class="text-link" href="https://github.com/jormanj2b">GitHub ${icon('external')}</a><a class="text-link" href="https://www.linkedin.com/in/jorman-jose-bravo-mota-69783335a/">LinkedIn ${icon('external')}</a>
