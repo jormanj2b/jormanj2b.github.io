@@ -244,7 +244,6 @@
       font-size: .75rem;
       letter-spacing: .105em;
     }
-    .hud-section-label > span:first-child { margin-right: .25rem; }
     .hud-section-note { color: var(--text-muted); letter-spacing: .04em; }
 
     .hud-button {
@@ -332,8 +331,6 @@
       font-size: .66rem;
       letter-spacing: .055em;
     }
-    .hero-spec > span:first-child { display: none; }
-    .hero-edition { color: var(--tactical-ink); white-space: nowrap; }
     #sp-title {
       margin-block: .72rem 0;
       font-size: clamp(2.25rem, 4.15vw, 4.55rem);
@@ -504,12 +501,12 @@
       line-height: 1.55;
       margin-top: .45rem;
     }
-    #services, #planGrid {
+    #planGrid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: clamp(1rem, 2vw, 1.65rem);
     }
 
-    :is(#services > article, #planGrid > article, .hud-estimate, #sobre .bg-paper, #form, #faq details) {
+    :is(#planGrid > article, .hud-estimate, #sobre .bg-paper, #form, #faq details) {
       position: relative;
       border: 1px solid var(--hud-line);
       border-radius: var(--radius);
@@ -537,33 +534,96 @@
         linear-gradient(var(--mark), var(--mark)) bottom right / 2px var(--mark-length);
       background-repeat: no-repeat;
     }
-    #services > article { padding: clamp(1.4rem, 2.5vw, 2.15rem); }
-    #services > article > div:first-child { position: relative; }
-    .service-icon {
-      width: 2.5rem;
-      height: 2.5rem;
-      padding: .6rem;
-      margin-bottom: 1.25rem;
-      border: 1px solid color-mix(in srgb, var(--accent-primary) 22%, var(--border-subtle));
-      border-radius: .4rem;
-      background: var(--accent-wash);
-      color: var(--accent-ink);
+    /* Filas de servicios: utilidades locales para el CSS compilado existente. */
+    #services {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      border-block: 1px solid var(--border-subtle);
     }
-    #services article h3 {
+    #services > article {
+      position: relative;
+      min-width: 0;
+      padding-block: 1.75rem;
+    }
+    #services > article + article { border-top: 1px solid var(--border-subtle); }
+    #services > article::before {
+      inset: 0;
+      --mark-length: .8rem;
+      opacity: 0;
+      transition: opacity .18s ease;
+    }
+    #services > article:is(:hover, :focus-within)::before { opacity: .8; }
+    #services .service-heading, #services .service-pills { min-width: 0; }
+    #services .service-title-line { display: flex; align-items: baseline; gap: .75rem; }
+    #services .service-index { flex: none; font-family: var(--font-tech); font-size: .75rem; }
+    #services h3 {
+      min-width: 0;
       margin: 0;
-      font-size: clamp(1.12rem, 1.5vw, 1.4rem);
-      line-height: 1.3;
-      text-wrap: initial;
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1.15;
       letter-spacing: -.025em;
     }
-    #services article h3 + p { margin-top: .5rem; font-size: 1rem; }
-    #services article h3 + p + p { margin-top: .85rem; font-size: .9rem; line-height: 1.65; }
-    #services article > div:last-child {
-      margin-top: 1.5rem;
-      padding-top: 1rem;
-      font-size: .82rem;
+    #services .service-subtitle {
+      margin-top: .5rem;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.6;
+      letter-spacing: .14em;
+      text-transform: uppercase;
     }
-    #services article a { display: inline-block; padding-block: .25rem; }
+    #services .service-pills { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+    #services .service-pill {
+      max-width: 100%;
+      padding: .25rem .75rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 100vmax;
+      background: color-mix(in srgb, var(--bg-surface) 70%, transparent);
+      color: var(--text-main);
+      font-size: .75rem;
+      line-height: 1.5;
+    }
+    #services .service-price {
+      border-color: color-mix(in srgb, var(--accent-primary) 50%, transparent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+    #services .service-action { margin-top: 1rem; }
+    #services .service-action a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: 2.5rem;
+      height: 2.5rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 50%;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 1.2rem;
+      line-height: 1;
+      transition: color .18s ease, border-color .18s ease;
+    }
+    #services .service-action a:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-ink);
+    }
+    @media (min-width: 640px) {
+      #services > article { padding-block: 2.25rem; }
+      #services h3 { font-size: 2.25rem; }
+    }
+    @media (min-width: 1024px) {
+      #services > article {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        align-items: center;
+        gap: 2rem;
+      }
+      #services .service-heading, #services .service-pills { grid-column: span 5 / span 5; }
+      #services .service-pills, #services .service-action { margin-top: 0; }
+      #services .service-action { grid-column: span 2 / span 2; display: flex; justify-content: flex-end; }
+    }
     #planGrid > .border-2 {
       border-color: var(--accent-primary);
       background-image: linear-gradient(148deg, var(--accent-wash), transparent 96%);
@@ -848,7 +908,7 @@
       .hero-copy .hud-button { min-height: 2.5rem; }
       .trust-strip .hud-wrap { grid-template-columns: 1fr 1fr; }
       .trust-strip .hud-wrap > div:nth-child(odd) { border: 0; }
-      #services, #planGrid { grid-template-columns: minmax(0, 1fr); }
+      #planGrid { grid-template-columns: minmax(0, 1fr); }
       #builder-base-plans { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       #projectBuilder { grid-template-columns: minmax(0, 1fr); }
       #form :is(input:not([type="checkbox"], [name="_gotcha"]), textarea, select) { font-size: 1rem; }
@@ -1039,8 +1099,7 @@
             <use href="#jb-armored-mark" />
           </svg>
           <p class="hero-spec inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-terracotta">
-            <span class="w-2 h-2 rounded-full bg-terracotta"></span>
-            Estudio digital independiente <span class="hero-edition">· EVA-04</span>
+            Estudio digital independiente
           </p>
 
           <h1 id="sp-title" class="font-serif font-semibold text-4xl sm:text-5xl xl:text-[54px] leading-[1.08] tracking-tight text-ink">
@@ -1206,52 +1265,70 @@
 
         <!-- Encabezado Servicios -->
         <div class="max-w-2xl mb-12">
-          <p class="hud-section-label text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2"><span>01 /</span> Servicios</p>
+          <p class="hud-section-label text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2">Servicios</p>
           <h2 class="font-serif font-semibold text-3xl sm:text-5xl text-ink tracking-tight">
             Servicios digitales para tu negocio.
           </h2>
         </div>
 
-        <!-- Tarjetas de servicios -->
-        <div id="services" class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <article class="bg-paper rounded-2xl border border-line p-6 sm:p-7 flex flex-col justify-between hover:border-ink/40 transition-colors">
-            <div>
-              <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 9h18M6 7h1m2 0h1" /></svg>
-              <h3 class="font-serif font-semibold text-2xl text-ink mt-3">Desarrollo Web</h3>
-              <p class="text-terracotta font-bold text-sm mt-1">Desde $180</p>
-              <p class="text-muted text-sm leading-relaxed mt-3">Landings de alta conversión y sitios corporativos rápidos, listos para captar clientes.</p>
+        <!-- Filas de servicios -->
+        <div id="services" class="flex flex-col divide-y divide-line border-t border-b border-line">
+          <article class="service-row py-7 sm:py-9 lg:grid lg:grid-cols-12 lg:items-center lg:gap-8">
+            <div class="service-heading lg:col-span-5">
+              <div class="service-title-line flex items-baseline gap-3">
+                <span class="service-index font-mono text-xs text-muted" aria-hidden="true">01</span>
+                <h3 class="font-serif font-extrabold text-2xl sm:text-4xl text-ink tracking-tight">Desarrollo Web</h3>
+              </div>
+              <p class="service-subtitle mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">LANDINGS DE ALTA CONVERSIÓN &amp; SITIOS CORPORATIVOS</p>
             </div>
-            <div class="mt-6 pt-4 border-t border-line flex items-center justify-between text-xs font-semibold">
-              <a href="#planes" onclick="selectCatalogTab('web')" class="text-ink hover:text-terracotta transition-colors cursor-pointer">
-                Ver planes →
+            <div class="service-pills lg:col-span-5 flex flex-wrap gap-2 mt-4 lg:mt-0">
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink service-price border-terracotta/50 text-terracotta font-semibold">Desde $180</span>
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">Landings de alta conversión</span>
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">Sitios corporativos rápidos</span>
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">Captación de clientes</span>
+            </div>
+            <div class="service-action lg:col-span-2 lg:flex lg:justify-end mt-4 lg:mt-0">
+              <a href="#planes" onclick="selectCatalogTab('web')" aria-label="Ver planes de desarrollo web" class="w-10 h-10 rounded-full border border-line bg-paper hover:border-terracotta hover:text-terracotta flex items-center justify-center transition-colors shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg>
               </a>
             </div>
           </article>
-
-          <article class="bg-paper rounded-2xl border border-line p-6 sm:p-7 flex flex-col justify-between hover:border-ink/40 transition-colors">
-            <div>
-              <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 5 5m-12-9 1.5 1.5 3-3" /></svg>
-              <h3 class="font-serif font-semibold text-2xl text-ink mt-3">Auditorías Web</h3>
-              <p class="text-terracotta font-bold text-sm mt-1">Desde $30</p>
-              <p class="text-muted text-sm leading-relaxed mt-3">Diagnóstico técnico y comercial de tu sitio actual con un plan claro de mejoras.</p>
+          <article class="service-row py-7 sm:py-9 lg:grid lg:grid-cols-12 lg:items-center lg:gap-8">
+            <div class="service-heading lg:col-span-5">
+              <div class="service-title-line flex items-baseline gap-3">
+                <span class="service-index font-mono text-xs text-muted" aria-hidden="true">02</span>
+                <h3 class="font-serif font-extrabold text-2xl sm:text-4xl text-ink tracking-tight">Auditorías Web</h3>
+              </div>
+              <p class="service-subtitle mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">DIAGNÓSTICO TÉCNICO &amp; PLAN DE MEJORAS</p>
             </div>
-            <div class="mt-6 pt-4 border-t border-line flex items-center justify-between text-xs font-semibold">
-              <a href="#planes" onclick="selectCatalogTab('audit')" class="text-ink hover:text-terracotta transition-colors cursor-pointer">
-                Ver planes →
+            <div class="service-pills lg:col-span-5 flex flex-wrap gap-2 mt-4 lg:mt-0">
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink service-price border-terracotta/50 text-terracotta font-semibold">Desde $30</span>
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">Diagnóstico técnico y comercial</span>
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">Plan claro de mejoras</span>
+            </div>
+            <div class="service-action lg:col-span-2 lg:flex lg:justify-end mt-4 lg:mt-0">
+              <a href="#planes" onclick="selectCatalogTab('audit')" aria-label="Ver planes de auditorías web" class="w-10 h-10 rounded-full border border-line bg-paper hover:border-terracotta hover:text-terracotta flex items-center justify-center transition-colors shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg>
               </a>
             </div>
           </article>
-
-          <article class="bg-paper rounded-2xl border border-line p-6 sm:p-7 flex flex-col justify-between hover:border-ink/40 transition-colors">
-            <div>
-              <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 2.6 3.2-.2.8 3.1 2.9 1.4v3.2l-2.9 1.4-.8 3.1-3.2-.2L12 21l-1.9-2.6-3.2.2-.8-3.1-2.9-1.4v-3.2l2.9-1.4.8-3.1 3.2.2Z" /><circle cx="12" cy="12" r="3" /></svg>
-              <h3 class="font-serif font-semibold text-2xl text-ink mt-3">Automatización y Bots</h3>
-              <p class="text-terracotta font-bold text-sm mt-1">Desde $180</p>
-              <p class="text-muted text-sm leading-relaxed mt-3">Recepcionistas IA, respuestas automáticas en WhatsApp y flujos conectados a tu negocio.</p>
+          <article class="service-row py-7 sm:py-9 lg:grid lg:grid-cols-12 lg:items-center lg:gap-8">
+            <div class="service-heading lg:col-span-5">
+              <div class="service-title-line flex items-baseline gap-3">
+                <span class="service-index font-mono text-xs text-muted" aria-hidden="true">03</span>
+                <h3 class="font-serif font-extrabold text-2xl sm:text-4xl text-ink tracking-tight">Automatización y Bots</h3>
+              </div>
+              <p class="service-subtitle mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">RECEPCIONISTAS IA, WHATSAPP &amp; FLUJOS CONECTADOS</p>
             </div>
-            <div class="mt-6 pt-4 border-t border-line flex items-center justify-between text-xs font-semibold">
-              <a href="#planes" onclick="selectCatalogTab('automation')" class="text-ink hover:text-terracotta transition-colors cursor-pointer">
-                Ver planes →
+            <div class="service-pills lg:col-span-5 flex flex-wrap gap-2 mt-4 lg:mt-0">
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink service-price border-terracotta/50 text-terracotta font-semibold">Desde $180</span>
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">Recepcionistas IA</span>
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">Respuestas en WhatsApp</span>
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">Flujos conectados</span>
+            </div>
+            <div class="service-action lg:col-span-2 lg:flex lg:justify-end mt-4 lg:mt-0">
+              <a href="#planes" onclick="selectCatalogTab('automation')" aria-label="Ver planes de automatización y bots" class="w-10 h-10 rounded-full border border-line bg-paper hover:border-terracotta hover:text-terracotta flex items-center justify-center transition-colors shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg>
               </a>
             </div>
           </article>
@@ -1266,7 +1343,7 @@
           <div class="hud-wrap compare-layout">
             <div class="compare-intro">
             <div>
-              <p class="hud-section-label text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2"><span>02 /</span> Comparador</p>
+              <p class="hud-section-label text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2">Comparador</p>
               <h2 class="font-serif font-semibold text-3xl sm:text-4xl text-ink">Encuentra el plan adecuado.</h2>
             </div>
 
@@ -1315,7 +1392,7 @@
         <div id="configurar" role="region" aria-labelledby="jb-pb-heading" class="hud-band hud-grid mt-20 pt-16 border-t border-line">
           <div class="hud-wrap">
           <div class="max-w-2xl mb-10">
-            <p class="hud-section-label text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2"><span>03 /</span> Configurador <span class="hud-section-note">· JB Studios</span></p>
+            <p class="hud-section-label text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2">Configurador <span class="hud-section-note">· JB Studios</span></p>
             <h2 id="jb-pb-heading" class="font-serif font-semibold text-3xl sm:text-5xl text-ink">
               Haz que el plan sea tuyo.
             </h2>
@@ -1555,7 +1632,7 @@
          ========================================================= -->
     <section id="proceso" aria-labelledby="process-title" class="py-16 sm:py-24 px-4 sm:px-8 border-b border-line">
       <div class="max-w-7xl mx-auto">
-        <p class="hud-section-label text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2"><span>04 /</span> Metodología <span class="hud-section-note">· Cómo trabajo</span></p>
+        <p class="hud-section-label text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2">Metodología <span class="hud-section-note">· Cómo trabajo</span></p>
         <h2 id="process-title" class="font-serif font-semibold text-3xl sm:text-5xl text-ink mb-10">
           Cuatro pasos hasta publicar.
         </h2>
@@ -3105,6 +3182,6 @@
     renderCatalogGrid();
     renderBuilder();
   </script>
-  <script src="/jb-studios-i18n.js?v=20261208-redesign" defer></script>
+  <script src="/jb-studios-i18n.js?v=20261208-service-rows" defer></script>
 </body>
 </html>
