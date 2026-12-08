@@ -1,127 +1,919 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Web design and automation for businesses | JB Studios</title>
-  <meta name="description" content="Web design, WordPress, B2B lead research, audits and automation from Venezuela for businesses in Spain, the United States and Latin America." />
-  <meta name="theme-color" content="#FAF6EE" />
-  <link rel="alternate" hreflang="es" href="https://jormanbravo.com/" />
-  <link rel="alternate" hreflang="en" href="https://jormanbravo.com/en/" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web development, audits and automation | JB Studios</title>
+  <meta name="description" content="Web development and WordPress, website audits, and process automation with bots for orders, bookings, and internal tasks.">
+  <meta name="theme-color" content="#C8C6C0">
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+      const storageKey = 'jb_theme';
+      let preference;
+
+      try {
+        preference = localStorage.getItem(storageKey);
+      } catch {
+        // El tema del sistema sigue disponible si el almacenamiento está bloqueado.
+      }
+
+      let themeButtons = [];
+
+      function applyTheme() {
+        const theme = preference === 'day' || preference === 'night'
+          ? preference
+          : systemTheme.matches ? 'night' : 'day';
+
+        if (theme === 'night') root.dataset.theme = 'night';
+        else delete root.dataset.theme;
+
+        themeColor.content = theme === 'night' ? '#2A2F3A' : '#C8C6C0';
+        themeButtons.forEach(button => {
+          button.setAttribute('aria-pressed', String(button.dataset.jbTheme === theme));
+        });
+      }
+
+      applyTheme();
+      systemTheme.addEventListener('change', applyTheme);
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const picker = document.querySelector('.theme-picker');
+        themeButtons = Array.from(picker.querySelectorAll('[data-jb-theme]'));
+        themeButtons.forEach(button => {
+          button.addEventListener('click', () => {
+            preference = button.dataset.jbTheme;
+            try {
+              localStorage.setItem(storageKey, preference);
+            } catch {
+              // La elección se aplica igualmente durante esta visita.
+            }
+            applyTheme();
+          });
+        });
+        applyTheme();
+        picker.hidden = false;
+      });
+    })();
+  </script>
+  <link rel="alternate" hreflang="es" href="https://jormanbravo.com/">
+  <link rel="alternate" hreflang="en" href="https://jormanbravo.com/en/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
   <!-- Estilos Tailwind compilados localmente para no depender de una CDN. -->
-  <link rel="stylesheet" href="/jb-studios.css" />
-  <link rel="stylesheet" href="/jb-process-timeline.css" />
+  <link rel="stylesheet" href="/jb-studios.css">
 
-  <!-- Tipografía editorial: Fraunces (serif display) + Plus Jakarta Sans (UI) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tipografía del sistema visual -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&amp;display=swap" rel="stylesheet">
 
   <style>
+    /* Paletas Día y Noche. Las utilidades de Tailwind se adaptan más abajo. */
+    :root {
+      color-scheme: light;
+      --bg-page: #C8C6C0;
+      --bg-surface: #D8D6D0;
+      --bg-surface-alt: #BEBBAE;
+      --text-main: #181816;
+      --text-muted: #52504A;
+      --border-subtle: #B3B0A8;
+      --accent-primary: #DC2626;
+      --accent-secondary: #EA580C;
+      --accent-ink: #A41E20;
+      --hero-accent: var(--accent-ink);
+      --tactical-ink: #8E390B;
+      --accent-hover: #B91C1C;
+      --on-accent: #FFF;
+      --control-dark: #272B30;
+      --on-control-dark: #F3F4F6;
+      --hud-corner: #86847B;
+      --hud-shadow: rgb(32 30 25 / 13%);
+      --hud-grid-line: rgb(65 60 48 / 6%);
+      --status-ok: #215638;
+      --status-bg: #BDD2BF;
+      --status-border: #72957B;
+      --font-ui: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-tech: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+      --page-gutter: clamp(1rem, 4.4vw, 4rem);
+      --section-space: clamp(1.65rem, 3.25vw, 2.9rem);
+      --radius: .5rem;
+    }
+
+    html[data-theme="night"] {
+      color-scheme: dark;
+      --bg-page: #2A2F3A;
+      --bg-surface: #383E4C;
+      --bg-surface-alt: #222630;
+      --text-main: #F3F4F6;
+      --text-muted: #B8C0CC;
+      --border-subtle: #4A5264;
+      --accent-primary: #DC2626;
+      --accent-secondary: #EA580C;
+      --accent-ink: #FF9189;
+      --hero-accent: #EE5C54;
+      --tactical-ink: #FFAD79;
+      --hud-corner: #8792A7;
+      --hud-shadow: rgb(10 13 19 / 35%);
+      --hud-grid-line: rgb(183 195 219 / 7%);
+      --status-ok: #BDEBCB;
+      --status-bg: #253F35;
+      --status-border: #597D68;
+    }
+
+    :root {
+      --band: color-mix(in srgb, var(--bg-page) 57%, var(--bg-surface-alt));
+      --accent-wash: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+      --focus: var(--accent-ink);
+      --hud-line: color-mix(in srgb, var(--border-subtle) 77%, var(--text-muted));
+      --hud-panel: linear-gradient(152deg, color-mix(in srgb, var(--bg-surface) 93%, white), var(--bg-surface) 60%);
+    }
+
+    html { background: var(--bg-page); scroll-padding-top: 4.5rem; }
     body {
-      background-color: #FAF6EE;
-      color: #181816;
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      margin: 0;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-ui);
       -webkit-font-smoothing: antialiased;
     }
 
-    dialog::backdrop {
-      background: rgba(20, 21, 19, 0.65);
-      backdrop-filter: blur(4px);
+    .bg-cream { background-color: var(--bg-page); }
+    .bg-paper, .bg-obsidian-card { background-color: var(--bg-surface); }
+    .bg-cream-alt, .bg-obsidian { background-color: var(--bg-surface-alt); }
+    .bg-cream\/60 { background-color: color-mix(in srgb, var(--bg-page) 60%, var(--bg-surface)); }
+    .bg-cream\/95 { background-color: color-mix(in srgb, var(--bg-page) 95%, transparent); }
+    .bg-paper\/95 { background-color: color-mix(in srgb, var(--bg-surface) 95%, transparent); }
+    .bg-ink { background-color: var(--control-dark); }
+    .bg-terracotta, .focus\:bg-terracotta:focus { background-color: var(--accent-primary); }
+    .bg-terracotta\/8, .bg-terracotta\/10, .bg-terracotta\/12, .bg-terracotta\/15 { background-color: var(--accent-wash); }
+    .hover\:bg-cream:hover { background-color: var(--bg-page); }
+    .hover\:bg-ink:hover { background-color: var(--control-dark); }
+    .hover\:bg-terracotta:hover { background-color: var(--accent-primary); }
+    .hover\:bg-terracotta-dark:hover { background-color: var(--accent-hover); }
+    .focus\:bg-paper:focus { background-color: var(--bg-surface); }
+
+    .text-ink, .text-obsidian, .text-white { color: var(--text-main); }
+    .text-muted, .text-ink\/70, .text-ink\/80, .text-white\/70, .text-white\/75, .text-white\/80 { color: var(--text-muted); }
+    .text-terracotta, .text-red-600, .hover\:text-red-600:hover, .hover\:text-terracotta:hover { color: var(--accent-ink); }
+    .hover\:text-ink:hover, .hover\:text-white:hover { color: var(--text-main); }
+    .bg-ink.text-cream, .hover\:text-cream:hover { color: var(--on-control-dark); }
+    .bg-ink .text-white\/75 {
+      color: color-mix(in srgb, var(--on-control-dark) 85%, var(--control-dark));
+    }
+    :is(.bg-terracotta, .hover\:bg-terracotta:hover):is(.text-white, .text-obsidian),
+    .focus\:text-white:focus { color: var(--on-accent); }
+
+    .border-line, .border-white\/10, .border-white\/15, .border-white\/20 { border-color: var(--border-subtle); }
+    .border-ink, .border-obsidian, .hover\:border-ink:hover, .hover\:border-ink\/40:hover { border-color: var(--hud-corner); }
+    .divide-line > :not([hidden]) ~ :not([hidden]) { border-color: var(--border-subtle); }
+    .border-terracotta, .hover\:border-terracotta:hover, .focus\:border-terracotta:focus { border-color: var(--accent-primary); }
+    .border-terracotta\/40, .border-terracotta\/50 { border-color: color-mix(in srgb, var(--accent-primary) 54%, var(--border-subtle)); }
+    .ring-terracotta { --tw-ring-color: var(--accent-primary); }
+    .accent-terracotta { accent-color: var(--accent-primary); }
+    @media (min-width: 1024px) {
+      .lg\:border-line { border-color: var(--border-subtle); }
     }
 
-    details > summary {
-      list-style: none;
+    .font-serif, .font-sans { font-family: var(--font-ui); }
+    h1, h2, h3, h4 { text-wrap: balance; }
+    :is(h1, h2, h3, h4).font-serif { font-weight: 800; }
+    body::selection, body ::selection { background: var(--accent-primary); color: var(--on-accent); }
+    body.selection\:bg-terracotta::selection, body.selection\:bg-terracotta ::selection {
+      background: var(--accent-primary);
     }
-    details > summary::-webkit-details-marker {
-      display: none;
+    :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
     }
-    details[open] summary .faq-plus {
-      transform: rotate(45deg);
+    :is(.focus\:outline-none, .focus\:outline-none:focus):focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+    }
+    :is(input, textarea)::placeholder { color: var(--text-muted); opacity: 1; }
+    .transition-colors, .transition-all { transition-property: opacity, transform; }
+    [hidden] { display: none !important; }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] > summary :is(.faq-plus, span[aria-hidden="true"]) { transform: rotate(45deg); }
+    * { scrollbar-color: var(--hud-corner) var(--bg-page); }
+    @media (prefers-reduced-motion: reduce) {
+      html.scroll-smooth { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0s !important; }
     }
 
-    /* Scrollbar sutil */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #FAF6EE;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #D4CCC0;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #873B27;
+    .hud-wrap {
+      width: min(100% - 2 * var(--page-gutter), 86rem);
+      max-width: none;
+      margin-inline: auto;
+      padding-inline: 0;
     }
 
-    #sp-dots { gap: 0; }
-    .project-dot { width: 26px; height: 32px; display: grid; place-items: center; cursor: pointer; }
-    .project-dot::before { content: ""; width: 8px; height: 8px; background: #83796f; border-radius: 1rem; }
-    .project-dot[aria-current="true"]::before { width: 19px; background: #763f2a; }
-    #proyectos { scroll-margin-top: 6rem; }
-    .work-picker { margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #ded7cd; }
-    .work-picker h2 { font-size: clamp(1.35rem, 2.2vw, 1.85rem); line-height: 1.2; margin-bottom: .75rem; }
-    #sp-filters { display: flex; flex-wrap: wrap; gap: .375rem; }
-    #sp-filters button { min-height: 44px; padding: .45rem .75rem; border: 1px solid #928778; border-radius: .55rem; font: inherit; font-size: .875rem; cursor: pointer; }
-    #sp-filters button:hover { border-color: #623827; }
-    #sp-filters button[aria-pressed="true"] { color: white; background: #623827; border-color: #623827; }
-    #sp-filters button:focus-visible, .work-archive:focus-visible { outline: 3px solid #285a8b; outline-offset: 2px; }
-    #sp-prev:disabled, #sp-next:disabled { opacity: .45; cursor: default; }
-    .work-archive { font-size: .875rem; color: #763f2a; text-decoration: underline; text-underline-offset: 3px; }
+    .hud-grid {
+      position: relative;
+      isolation: isolate;
+      background-image:
+        linear-gradient(var(--hud-grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--hud-grid-line) 1px, transparent 1px),
+        radial-gradient(ellipse at 74% 14%, color-mix(in srgb, var(--bg-surface) 70%, transparent), transparent 65%);
+      background-size: 3rem 3rem, 3rem 3rem, auto;
+      background-position: center center;
+    }
+    .hud-grid::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      pointer-events: none;
+      background-color: var(--hud-corner);
+      opacity: .26;
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath fill='none' stroke='black' d='M0 4V0H4m40 0h4v4M0 44v4h4m40 0h4v-4'/%3E%3C/svg%3E");
+      mask-position: center;
+      mask-size: 3rem 3rem;
+      mask-repeat: repeat;
+    }
+
+    .hud-section-label, .hero-spec, #sp-counter, .hud-brand-subtitle, .plan-badge {
+      font-family: var(--font-tech);
+    }
+    .hud-section-label {
+      margin-bottom: .45rem;
+      color: var(--tactical-ink);
+      font-size: .75rem;
+      letter-spacing: .105em;
+    }
+    .hud-section-label > span:first-child { margin-right: .25rem; }
+    .hud-section-note { color: var(--text-muted); letter-spacing: .04em; }
+
+    .hud-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .45rem;
+      border-radius: 100vmax;
+    }
+    .hud-button > svg { width: .86em; height: .86em; flex: none; }
+    .hud-button.bg-terracotta, #form button[type="submit"], #planGrid .border-2 button {
+      box-shadow: inset 0 1px rgb(255 255 255 / 22%), 0 3px 10px var(--hud-shadow);
+    }
+    .hud-button-secondary {
+      background: var(--control-dark);
+      border-color: var(--hud-corner);
+      color: var(--on-control-dark);
+    }
+    .hud-button-secondary:hover { background: var(--bg-surface); color: var(--text-main); }
+
+    .hud-header { background: color-mix(in srgb, var(--bg-surface) 94%, transparent); }
+    .hud-header-row { min-height: 3.45rem; height: auto; padding-block: .45rem; gap: .9rem; }
+    .hud-brand { display: inline-flex; align-items: center; gap: .45rem; flex: none; }
+    .hud-brand-mark { width: 2.25rem; height: 2.25rem; flex: none; }
+    .hud-brand-name { font-size: .98rem; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+    .hud-brand-subtitle {
+      border-left: 1px solid var(--hud-line);
+      padding-left: .55rem;
+      color: var(--text-muted);
+      font-size: .55rem;
+      line-height: 1.25;
+      letter-spacing: .035em;
+    }
+    .desktop-nav { gap: clamp(.75rem, 2vw, 2rem); font-size: .81rem; color: var(--text-main); white-space: nowrap; }
+    .hud-header-controls { gap: .55rem; }
+    .hud-segment {
+      display: inline-flex;
+      align-items: center;
+      padding: .14rem;
+      gap: .125rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 100vmax;
+      background: var(--band);
+    }
+    .hud-segment button {
+      min-height: 1.8rem;
+      padding: .25rem .5rem;
+      border-radius: 100vmax;
+      color: var(--text-muted);
+      font-size: .7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hud-segment button:hover { color: var(--text-main); }
+    .hud-segment button:is([aria-current="page"], [aria-pressed="true"]) {
+      background: var(--control-dark);
+      color: var(--on-control-dark);
+    }
+    .hud-header .header-contact-cta { padding: .44rem .85rem; font-size: .76rem; }
+    .hud-mobile-nav > summary { padding: .42rem; border-radius: var(--radius); }
+
+    .hero-layout {
+      display: grid;
+      grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
+      align-items: center;
+      gap: clamp(2rem, 6vw, 6rem);
+      padding-block: clamp(1.7rem, 3.35vw, 3.15rem);
+    }
+    .hero-layout > * { grid-column: auto; min-width: 0; }
+    .hero-copy > :not([hidden]) ~ :not([hidden]) { margin-top: .85rem; }
+    .hero-mark {
+      display: block;
+      width: clamp(4rem, 6vw, 5.65rem);
+      height: auto;
+      filter: drop-shadow(2px 4px 2px var(--hud-shadow));
+    }
+    .hero-copy > .hero-spec {
+      margin-top: .05rem;
+      padding: .22rem .42rem;
+      border: 1px solid var(--border-subtle);
+      border-left: 2px solid var(--accent-secondary);
+      border-radius: .22rem;
+      background: var(--band);
+      color: var(--text-muted);
+      font-size: .66rem;
+      letter-spacing: .055em;
+    }
+    .hero-spec > span:first-child { display: none; }
+    .hero-edition { color: var(--tactical-ink); white-space: nowrap; }
+    #sp-title {
+      margin-block: .72rem 0;
+      font-size: clamp(2.25rem, 4.15vw, 4.55rem);
+      line-height: 1.025;
+      letter-spacing: -.052em;
+      text-wrap: initial;
+    }
+    #sp-title em { color: var(--hero-accent); font-style: normal; font-weight: inherit; }
+    .hero-copy > p:not(.hero-spec) { max-width: 33rem; }
+    .hero-copy .hud-button { padding: .62rem .95rem; }
+    .hero-copy .hud-button + .hud-button { font-size: .82rem; }
+
+    .hud-viewer {
+      position: relative;
+      padding: 0;
+      border: 1px solid var(--hud-line);
+      border-radius: .75rem;
+      background-image:
+        linear-gradient(var(--hud-grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--hud-grid-line) 1px, transparent 1px),
+        var(--hud-panel);
+      background-size: 2rem 2rem, 2rem 2rem, auto;
+      box-shadow: 0 10px 24px var(--hud-shadow);
+    }
+    .hud-viewer::before {
+      content: "";
+      position: absolute;
+      inset: -.85rem;
+      pointer-events: none;
+      --reticle: var(--hud-corner);
+      background:
+        linear-gradient(var(--reticle), var(--reticle)) left .4rem top / 1px .85rem,
+        linear-gradient(var(--reticle), var(--reticle)) left top .4rem / .85rem 1px,
+        linear-gradient(var(--reticle), var(--reticle)) right .4rem top / 1px .85rem,
+        linear-gradient(var(--reticle), var(--reticle)) right top .4rem / .85rem 1px,
+        linear-gradient(var(--reticle), var(--reticle)) left .4rem bottom / 1px .85rem,
+        linear-gradient(var(--reticle), var(--reticle)) left bottom .4rem / .85rem 1px,
+        linear-gradient(var(--reticle), var(--reticle)) right .4rem bottom / 1px .85rem,
+        linear-gradient(var(--reticle), var(--reticle)) right bottom .4rem / .85rem 1px;
+      background-repeat: no-repeat;
+      opacity: .53;
+    }
+    .work-picker { padding: .65rem .85rem; border-bottom: 1px solid var(--border-subtle); }
+    #sp-filters { display: flex; flex-wrap: wrap; gap: .35rem; }
+    #sp-filters button {
+      min-height: 1.8rem;
+      padding: .24rem .48rem;
+      border: 1px solid var(--hud-line);
+      border-radius: 100vmax;
+      background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+      color: var(--text-main);
+      font-size: .66rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #sp-filters button:hover { border-color: var(--accent-primary); }
+    #sp-filters button[aria-pressed="true"] {
+      border-color: color-mix(in srgb, var(--accent-primary) 70%, var(--bg-surface));
+      background: var(--accent-wash);
+      color: var(--accent-ink);
+    }
+    #sp-cards .project-views {
+      padding: clamp(.85rem, 3vw, 2.15rem) clamp(1rem, 4.75vw, 4rem) 0;
+    }
     .project-views {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(100px, .25fr);
-      align-items: center;
-      gap: clamp(.65rem, 2vw, 1.25rem);
+      grid-template-columns: minmax(0, 1fr) minmax(66px, .24fr);
+      align-items: end;
+      gap: .6rem;
       width: 100%;
     }
     .project-view { min-width: 0; margin: 0; }
     .project-view__frame {
       overflow: hidden;
-      background: #f2ece1;
-      border: 1px solid #e2dbd0;
-      border-radius: 14px;
-      box-shadow: 0 12px 28px rgba(24, 24, 22, .08);
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--hud-corner);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 20px var(--hud-shadow);
     }
     .project-view__frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .project-view--desktop .project-view__frame { aspect-ratio: 16 / 10; }
-    .project-view--mobile { width: 100%; max-width: 190px; justify-self: center; }
+    .project-view--mobile {
+      position: relative;
+      z-index: 1;
+      margin-inline-start: -25%;
+      width: 125%;
+      max-width: 10rem;
+    }
     .project-view--mobile .project-view__frame {
       aspect-ratio: 390 / 844;
-      padding: 5px;
-      background: #181816;
-      border: 0;
-      border-radius: 1.35rem;
-      box-shadow: 0 14px 30px rgba(24, 24, 22, .2);
+      padding: .22rem;
+      background: var(--control-dark);
+      border-radius: .85rem;
     }
-    .project-view--mobile .project-view__frame img { border-radius: 1rem; }
+    .project-view--mobile .project-view__frame img { border-radius: .63rem; }
     .project-view__label {
-      margin-top: .55rem;
-      color: #5c5a54;
-      font-size: .68rem;
-      font-weight: 700;
-      letter-spacing: .1em;
-      line-height: 1.3;
-      text-align: center;
+      margin-top: .45rem;
+      color: var(--text-muted);
+      font-family: var(--font-tech);
+      font-size: .62rem;
       text-transform: uppercase;
     }
-    .project-views--compact { grid-template-columns: minmax(0, 1fr) minmax(90px, .27fr); }
-    .project-views--compact .project-view--mobile { max-width: 150px; }
-    @media (max-width: 640px) {
-      .project-views { grid-template-columns: minmax(0, 1fr) 88px; gap: .65rem; }
-      .project-view--mobile { max-width: 110px; }
-      .project-view--mobile .project-view__frame { padding: 4px; border-radius: 1rem; }
-      .project-view--mobile .project-view__frame img { border-radius: .72rem; }
-      .project-view__label { font-size: .6rem; letter-spacing: .07em; }
-      .project-views--compact { grid-template-columns: minmax(0, 1fr) 88px; }
-      .project-views--compact .project-view--mobile { max-width: 108px; }
+    #sp-cards article > .project-views + div {
+      margin-top: 0;
+      padding: .65rem .85rem .75rem;
+      align-items: flex-end;
+      gap: .6rem;
     }
-    @media (max-width: 380px) {
-      .header-contact-cta { display: none; }
+    #sp-cards h2 { font-size: 1rem; line-height: 1.25; text-wrap: initial; }
+    #sp-cards h2 + p { font-size: .73rem; line-height: 1.43; }
+    #sp-cards h2 + p + span { margin-top: .28rem; padding: .1rem .4rem; font-size: .57rem; }
+    #sp-cards article > .project-views + div > div:last-child { flex-wrap: wrap; flex-shrink: 1; }
+    #sp-cards :is(a, .project-case-button) {
+      border-radius: .32rem;
+      padding: .38rem .52rem;
+      font-size: .66rem;
+      white-space: nowrap;
+    }
+    .viewer-pagination {
+      margin: 0;
+      padding: .4rem .85rem;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: .35rem;
+    }
+    .viewer-pagination > div:first-child { display: contents; }
+    #sp-counter { grid-area: 1 / 2; min-width: 0; }
+    #sp-prev, #sp-next { grid-area: 1 / 3; justify-self: end; width: 1.8rem; height: 1.8rem; border-radius: .32rem; }
+    #sp-prev { margin-right: 2.1rem; }
+    #sp-prev:disabled, #sp-next:disabled { opacity: .5; cursor: default; }
+    #sp-dots { grid-area: 1 / 1; gap: 0; }
+    .project-dot { width: clamp(.72rem, 1.35vw, 1.4rem); height: 1.7rem; display: grid; place-items: center; cursor: pointer; }
+    .project-dot::before { content: ""; width: 4px; height: 4px; background: var(--hud-corner); border-radius: 50%; }
+    .project-dot[aria-current="true"]::before { width: 8px; background: var(--accent-primary); border-radius: 1rem; }
+    .work-archive {
+      grid-column: 1 / -1;
+      justify-self: center;
+      color: var(--accent-ink);
+      font-size: .68rem;
+      text-decoration: underline;
+      text-underline-offset: .18rem;
+    }
+    #sp-case { max-height: calc(100dvh - 2rem); overflow: auto; }
+    dialog::backdrop { background: rgb(15 19 27 / 72%); backdrop-filter: blur(4px); }
+
+    .trust-strip { background: var(--band); }
+    .trust-strip .hud-wrap { padding-block: .5rem; gap: .4rem 0; font-size: .75rem; }
+    .trust-strip .hud-wrap > div { justify-content: center; padding-inline: .55rem; }
+    .trust-strip .hud-wrap > div + div { border-left: 1px solid var(--border-subtle); }
+    .trust-strip .hud-wrap > div > span:first-child {
+      background: transparent;
+      color: var(--tactical-ink);
+      width: auto;
+      height: auto;
+    }
+
+    .hud-services { padding: 0; }
+    .hud-services > .hud-wrap:first-child { padding-block: var(--section-space); }
+    .hud-services > .hud-wrap:first-child > div:first-child,
+    #configurar > .hud-wrap > div:first-child { margin-bottom: 1rem; }
+    :is(#servicios, .hud-lower) h2 {
+      font-size: clamp(1.45rem, 2.36vw, 2.25rem);
+      letter-spacing: -.038em;
+      line-height: 1.12;
+    }
+    :is(#servicios, .hud-lower) h2 + p {
+      font-size: .83rem;
+      line-height: 1.55;
+      margin-top: .45rem;
+    }
+    #services, #planGrid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(1rem, 2vw, 1.65rem);
+    }
+
+    :is(#services > article, #planGrid > article, .hud-estimate, #sobre .bg-paper, #form, #faq details) {
+      position: relative;
+      border: 1px solid var(--hud-line);
+      border-radius: var(--radius);
+      min-width: 0;
+      background-color: var(--bg-surface);
+      background-image: var(--hud-panel);
+      box-shadow: 0 3px 9px var(--hud-shadow);
+    }
+    :is(#services > article, #planGrid > article, .hud-estimate, #sobre .bg-paper)::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      pointer-events: none;
+      border-radius: inherit;
+      --mark: var(--hud-corner);
+      --mark-length: 1.24rem;
+      background:
+        linear-gradient(var(--mark), var(--mark)) top left / var(--mark-length) 2px,
+        linear-gradient(var(--mark), var(--mark)) top left / 2px var(--mark-length),
+        linear-gradient(var(--mark), var(--mark)) top right / var(--mark-length) 2px,
+        linear-gradient(var(--mark), var(--mark)) top right / 2px var(--mark-length),
+        linear-gradient(var(--mark), var(--mark)) bottom left / var(--mark-length) 2px,
+        linear-gradient(var(--mark), var(--mark)) bottom left / 2px var(--mark-length),
+        linear-gradient(var(--mark), var(--mark)) bottom right / var(--mark-length) 2px,
+        linear-gradient(var(--mark), var(--mark)) bottom right / 2px var(--mark-length);
+      background-repeat: no-repeat;
+    }
+    #services > article { padding: clamp(1.4rem, 2.5vw, 2.15rem); }
+    #services > article > div:first-child { position: relative; }
+    .service-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      padding: .6rem;
+      margin-bottom: 1.25rem;
+      border: 1px solid color-mix(in srgb, var(--accent-primary) 22%, var(--border-subtle));
+      border-radius: .4rem;
+      background: var(--accent-wash);
+      color: var(--accent-ink);
+    }
+    #services article h3 {
+      margin: 0;
+      font-size: clamp(1.12rem, 1.5vw, 1.4rem);
+      line-height: 1.3;
+      text-wrap: initial;
+      letter-spacing: -.025em;
+    }
+    #services article h3 + p { margin-top: .5rem; font-size: 1rem; }
+    #services article h3 + p + p { margin-top: .85rem; font-size: .9rem; line-height: 1.65; }
+    #services article > div:last-child {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      font-size: .82rem;
+    }
+    #services article a { display: inline-block; padding-block: .25rem; }
+    #planGrid > .border-2 {
+      border-color: var(--accent-primary);
+      background-image: linear-gradient(148deg, var(--accent-wash), transparent 96%);
+      box-shadow: 0 0 16px color-mix(in srgb, var(--accent-primary) 14%, transparent), 0 3px 9px var(--hud-shadow);
+    }
+    #planGrid > .border-2::before { --mark: var(--accent-primary); }
+
+    .hud-band { margin: 0; padding-block: var(--section-space); }
+    #planes { background: var(--band); border-block: 1px solid var(--border-subtle); }
+    .compare-layout { display: block; }
+    .compare-intro { margin-bottom: 1.5rem; }
+    .compare-main { min-width: 0; }
+    #planTabs { gap: .5rem; margin: 0 0 1.75rem; }
+    #planTabs button {
+      min-height: 2.6rem;
+      padding: .6rem 1rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 100vmax;
+      font-size: .85rem;
+    }
+    #planGrid > article { padding: clamp(1.2rem, 2.3vw, 2rem); }
+    #planGrid .plan-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      min-height: 1.65rem;
+      font-family: var(--font-tech);
+      font-size: .68rem;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: .045em;
+    }
+    #planGrid .plan-badge {
+      padding: .25rem .65rem;
+      border-radius: 100vmax;
+      background: var(--accent-primary);
+      color: var(--on-accent);
+    }
+    #planGrid h3 {
+      margin-top: 1rem;
+      min-height: 2.5em;
+      font-size: clamp(1.15rem, 1.65vw, 1.55rem);
+      line-height: 1.25;
+      letter-spacing: -.03em;
+      text-wrap: initial;
+    }
+    #planGrid h3 + p {
+      margin-top: .6rem;
+      font-size: clamp(2rem, 3vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -.04em;
+    }
+    #planGrid h3 + p + p { margin-top: 1rem; min-height: 4.8em; font-size: .9rem; line-height: 1.6; }
+    #planGrid li { gap: .5rem; }
+    #planGrid ul { margin-top: 1.35rem; padding-top: 1.2rem; font-size: .85rem; line-height: 1.6; }
+    #planGrid ul > li + li { margin-top: .65rem; }
+    #planGrid button { margin-top: 1.5rem; padding: .75rem; border-radius: .4rem; font-size: .85rem; }
+    #planNote { margin-top: 1.1rem; font-size: .8rem; line-height: 1.65; }
+    #planGrid article:focus-within { border-color: var(--accent-primary); }
+    @media (max-width: 767px) {
+      #planGrid h3, #planGrid h3 + p + p { min-height: 0; }
+    }
+
+    .hud-disclosure { margin-top: .8rem; border: 1px solid var(--border-subtle); border-radius: var(--radius); background: var(--bg-surface); }
+    .hud-disclosure > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      padding: .55rem .72rem;
+      color: var(--text-main);
+      font-size: .79rem;
+      font-weight: 750;
+    }
+    .hud-disclosure > summary span { color: var(--accent-ink); font-size: 1.05rem; line-height: 1; }
+    .conditions > div { margin: 0; border: 0; border-top: 1px solid var(--border-subtle); border-radius: 0; padding: 1rem; gap: .75rem; }
+    #maintenance { margin: 0 0 var(--section-space); padding: 0; }
+    #maintenance > div { margin: .7rem 0 0; padding: 0 1rem 1rem; }
+
+    #configurar { border-top: 0; padding-bottom: 1rem; }
+    #projectBuilder {
+      grid-template-columns: minmax(0, 1fr) minmax(17rem, .44fr);
+      gap: clamp(1rem, 3.75vw, 3.7rem);
+    }
+    #projectBuilder > * { grid-column: auto; min-width: 0; }
+    #projectBuilder > div {
+      position: relative;
+      padding-left: .12rem;
+    }
+    #projectBuilder > div::before {
+      content: "";
+      position: absolute;
+      top: .7rem;
+      bottom: .75rem;
+      left: .82rem;
+      border-left: 1px dashed var(--hud-corner);
+      pointer-events: none;
+    }
+    #projectBuilder > div > * {
+      position: relative;
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      background: transparent;
+    }
+    #projectBuilder > div > * + * { margin-top: 1.25rem; }
+    #projectBuilder > div h3 { margin-bottom: .36rem; font-size: .82rem; text-transform: none; letter-spacing: 0; text-wrap: initial; }
+    #projectBuilder > div h3 > span {
+      background: color-mix(in srgb, var(--accent-secondary) 17%, var(--accent-primary));
+      color: var(--on-accent);
+      border: 1px solid var(--accent-primary);
+      width: 1.45rem;
+      height: 1.45rem;
+    }
+    #builder-services, #builder-base-plans, #builder-addons { gap: .6rem; padding-left: 1.94rem; }
+    #builder-base-plans { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #projectBuilder > div button { padding: .75rem; border-radius: .4rem; }
+    #builder-base-plans button > div { gap: .08rem .25rem; }
+    #builder-base-plans button > div span { font-size: .77rem; line-height: 1.35; }
+    #builder-base-plans button p { margin-top: .2rem; font-size: .7rem; line-height: 1.43; }
+    .builder-addons-panel > summary { display: flex; align-items: flex-start; justify-content: space-between; padding-right: .6rem; }
+    .builder-addons-panel > summary::after { content: "+"; color: var(--accent-ink); font-size: 1.12rem; font-weight: 800; }
+    .builder-addons-panel[open] > summary::after { transform: rotate(45deg); }
+    .builder-addons-panel > p { margin: .25rem 0 .5rem 1.94rem; }
+    .hud-estimate { padding: .75rem .88rem; }
+    @media (min-width: 1024px) {
+      #projectBuilder > .hud-estimate { position: sticky; top: 4.45rem; }
+    }
+    .hud-estimate h3 { font-size: 1.1rem; }
+    .hud-estimate > div:first-child { padding-bottom: .45rem; }
+    .hud-estimate > div:nth-child(2) { margin-top: .45rem; font-size: .77rem; }
+    .hud-estimate > div:nth-child(2) > div + div { margin-top: .32rem; }
+    #summary-total { font-size: clamp(1.4rem, 2.4vw, 2rem); color: var(--text-main); letter-spacing: -.04em; }
+
+    .hud-lower { border-top: 1px solid var(--border-subtle); background: var(--band); }
+    .lower-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.1rem, 3.45vw, 3.15rem); padding-block: var(--section-space); }
+    .hud-lower :is(#proceso, #contacto, .hud-faq) {
+      background: transparent;
+      padding: 0;
+      border: 0;
+      color: var(--text-main);
+    }
+    .hud-lower :is(#proceso, #contacto, .hud-faq) > div { width: 100%; margin: 0; }
+    #proceso { margin-top: 0; }
+    #proceso h2 { margin-bottom: 1.6rem; }
+    .process-timeline {
+      position: relative;
+      --process-progress: 1;
+    }
+    .process-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .process-step { position: relative; min-width: 0; padding-top: 2rem; }
+    .process-dot {
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      left: 0;
+      width: .65rem;
+      height: .65rem;
+      border: 1px solid var(--hud-corner);
+      border-radius: 50%;
+      background: var(--band);
+      transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .process-step.is-reached .process-dot {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 5px var(--accent-wash);
+    }
+    .process-track {
+      position: absolute;
+      visibility: hidden;
+      background: var(--border-subtle);
+      pointer-events: none;
+    }
+    .process-timeline.is-ready .process-track { visibility: visible; }
+    .process-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--accent-primary);
+      transform: scaleX(var(--process-progress));
+      transform-origin: left center;
+    }
+    .process-head {
+      position: absolute;
+      left: calc(var(--process-progress) * 100%);
+      top: 50%;
+      width: .55rem;
+      height: .55rem;
+      border: 2px solid var(--accent-primary);
+      border-radius: 50%;
+      background: var(--on-accent);
+      box-shadow: 0 0 10px var(--accent-wash);
+      transform: translate(-50%, -50%);
+      opacity: 0;
+    }
+    .process-timeline.is-in-progress .process-head { opacity: 1; }
+    .process-timeline.is-vertical .process-fill {
+      transform: scaleY(var(--process-progress));
+      transform-origin: center top;
+    }
+    .process-timeline.is-vertical .process-head {
+      left: 50%;
+      top: calc(var(--process-progress) * 100%);
+    }
+    .process-steps h3 {
+      margin: 0;
+      color: var(--text-main);
+      font-size: clamp(.9rem, 1.2vw, 1.12rem);
+      transition: color .2s ease;
+    }
+    .process-timeline.is-ready .process-step:not(.is-reached) h3 { color: var(--text-muted); }
+    .process-steps p { margin-top: .5rem; font-size: .78rem; line-height: 1.7; }
+    .process-timeline + p { margin-top: 1.3rem; }
+    @media (max-width: 560px), (min-width: 768px) and (max-width: 1168px) {
+      .process-steps { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+      .process-step { padding-top: 0; padding-left: 2rem; }
+      .process-dot { top: .4rem; }
+      .process-steps h3 { font-size: 1.05rem; }
+      .process-steps p { margin-top: .35rem; font-size: .85rem; }
+    }
+    #sobre { margin-top: .9rem; padding: 0; border: 0; }
+    #sobre > p { margin-bottom: .28rem; color: var(--tactical-ink); font-family: var(--font-tech); font-size: .65rem; }
+    #sobre > div { padding: .75rem; flex-direction: row; gap: .66rem; }
+    #sobre h2 { font-size: 1rem; }
+    #sobre p { font-size: .75rem; }
+    #sobre img { width: 3.65rem; height: 3.65rem; border-radius: .4rem; }
+    #sobre strong { font-size: .74rem; }
+
+    #contacto > div { display: block; }
+    .contact-intro { margin-bottom: .85rem; }
+    #form { padding: .85rem; }
+    #form > div.grid { gap: .6rem; }
+    #form label > span:first-child { margin-bottom: .28rem; font-size: .69rem; letter-spacing: .025em; }
+    #form :is(input:not([type="checkbox"], [name="_gotcha"]), textarea, select) {
+      max-width: 100%;
+      padding: .5rem .55rem;
+      border-color: var(--hud-line);
+      border-radius: .32rem;
+      font-size: .79rem;
+    }
+    #form [name="privacy"] { width: .92rem; height: .92rem; flex: none; }
+    #form > :not([hidden]) ~ :not([hidden]) { margin-top: .65rem; }
+    #form button[type="submit"] { width: 100%; padding: .57rem .75rem; border-radius: .35rem; }
+    #form #result { border-color: var(--status-border); background: var(--status-bg); color: var(--status-ok); }
+    #form #result[data-error="true"] { border-color: var(--accent-primary); background: var(--accent-wash); color: var(--accent-ink); }
+    #captcha-status:empty { display: none; }
+    .contact-next { padding: 0; }
+    .contact-next ol { padding: 0 .75rem .75rem; margin-top: .25rem; }
+
+    .hud-faq { margin-top: 1rem; }
+    .hud-faq h2 { margin-bottom: .5rem; font-size: 1.13rem; }
+    #faq details { padding: 0; box-shadow: none; }
+    #faq details + details { margin-top: .4rem; }
+    #faq summary { padding: .46rem .7rem; gap: .5rem; font-size: .8rem; line-height: 1.4; }
+    #faq details > p { margin: 0; padding: .5rem .7rem .72rem; font-size: .78rem; }
+
+    .hud-footer { padding: .85rem 0; background: var(--bg-surface-alt); }
+    .footer-layout { display: flex; align-items: center; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; }
+    .footer-layout > div { margin: 0; padding: 0; border: 0; gap: .4rem .8rem; flex-wrap: wrap; }
+    #toast { max-width: min(23rem, calc(100vw - 2.5rem)); }
+
+    @media (max-width: 1120px) {
+      .hud-brand-subtitle { display: none; }
+    }
+    @media (max-width: 960px) {
+      .hero-layout { gap: 1.75rem; }
+      .desktop-nav { display: none; }
+      .hud-mobile-nav { display: block; }
+
+      #planGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #builder-base-plans { grid-template-columns: minmax(0, 1fr); }
+          }
+    @media (max-width: 767px) {
+      .hero-layout, .lower-layout { grid-template-columns: minmax(0, 1fr); }
+      .hero-layout { gap: 1.65rem; }
+      .hero-copy .hud-button { min-height: 2.5rem; }
+      .trust-strip .hud-wrap { grid-template-columns: 1fr 1fr; }
+      .trust-strip .hud-wrap > div:nth-child(odd) { border: 0; }
+      #services, #planGrid { grid-template-columns: minmax(0, 1fr); }
+      #builder-base-plans { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #projectBuilder { grid-template-columns: minmax(0, 1fr); }
+      #form :is(input:not([type="checkbox"], [name="_gotcha"]), textarea, select) { font-size: 1rem; }
+          }
+    @media (max-width: 560px) {
+      .hud-header .header-contact-cta { display: none; }
+      .hud-header-row { gap: .4rem; }
+      .hud-brand { gap: .3rem; }
+      .hud-brand-mark { width: 1.8rem; height: 1.8rem; }
+      .hud-brand-name { font-size: .78rem; }
+      .hud-header-controls { gap: .3rem; }
+      .hud-segment button { min-height: 2rem; padding-inline: .32rem; font-size: .67rem; }
+      .hud-mobile-nav > summary { padding: .37rem; }
+      .hero-copy > :not([hidden]) ~ :not([hidden]) { margin-top: .55rem; }
+      .hero-copy > div { gap: .5rem; }
+      .hud-viewer::before { inset: -.48rem; }
+      #sp-cards .project-views { padding-inline: 1rem; }
+      #sp-cards article > .project-views + div { align-items: start; }
+      #sp-cards article > .project-views + div > div:last-child { flex-direction: row; }
+      .trust-strip .hud-wrap { font-size: .67rem; }
+      .trust-strip .hud-wrap > div { justify-content: flex-start; }
+      #builder-base-plans { grid-template-columns: minmax(0, 1fr); }
+
+
+    }
+
+    @media (min-width: 561px) and (max-width: 960px) {
+
+    }
+    #maintenance th, #maintenance td { padding: 1rem; min-width: 9rem; }
+    #maintenance table { min-width: 40rem; }
+    #builder-services { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .builder-service { min-height: 3rem; line-height: 1.45; }
+    .builder-plan-name { line-height: 1.45; }
+    .builder-plan-price { display: block; margin-top: .65rem; }
+    .builder-addon-price { max-width: 5rem; flex: none; }
+    #builder-addons button:disabled { cursor: default; opacity: .68; }
+    .builder-monthly-content { margin-left: 1.94rem; padding: 1rem; border-radius: var(--radius); }
+    .builder-monthly-content > * + *, #builder-ai-options > * + * { margin-top: .55rem; }
+    .builder-monthly-content select { padding: .65rem; border-radius: .4rem; font-size: .85rem; }
+    #builder-maintenance { margin-bottom: .1rem; }
+    .summary-cost-block { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--border-subtle); }
+    .summary-cost-label { font-family: var(--font-tech); font-size: .7rem; font-weight: 700; letter-spacing: .035em; color: var(--text-muted); }
+    .summary-cost-total { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; margin-block: .3rem .55rem; }
+    .summary-detail-row { display: grid; grid-template-columns: .9fr 1.1fr; gap: .5rem; font-size: .72rem; line-height: 1.5; margin-top: .35rem; }
+    .summary-detail-row > :last-child { text-align: right; }
+    #summary-monthly { text-align: right; line-height: 1.2; }
+    #summary-monthly-note { margin-top: .65rem; font-size: .7rem; }
+    #summary-timeline { display: block; margin-top: .4rem; }
+    .builder-actions { display: grid; gap: .5rem; margin-top: 1rem; }
+    .builder-actions > a, #builder-copy {
+      display: block;
+      width: 100%;
+      padding: .7rem .55rem;
+      border-radius: .45rem;
+      text-align: center;
+      font-size: .75rem;
+    }
+    #builder-reset { justify-self: center; padding: .25rem; }
+    #builder-action-status { text-align: center; }
+    #builder-action-status:empty { display: none; }
+    #contact-attach-quote { padding: .5rem .65rem; border-radius: .4rem; font-size: .75rem; }
+    @media (max-width: 560px) {
+      #builder-services { grid-template-columns: minmax(0, 1fr); }
+      .builder-monthly-content select { font-size: 1rem; }
     }
   </style>
 </head>
@@ -136,27 +928,49 @@
   </a>
 
   <!-- =========================================================
-       HEADER STICKY EDITORIAL
+       CABECERA Y CONTROLES
        ========================================================= -->
-  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-line">
-    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-4">
+  <header class="hud-header sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-line">
+    <div class="hud-wrap hud-header-row max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-4">
       <!-- Marca -->
-      <a href="#main" aria-label="JB Studios" class="font-sans font-bold text-xl tracking-tight text-ink flex items-center gap-1">
-        <span class="bg-ink text-cream px-2 py-0.5 rounded-md text-base tracking-tighter">JB</span>
-        <span class="tracking-wide">STUDIO<span class="text-terracotta">.</span></span>
+      <a href="#main" aria-label="JB Studios" class="hud-brand text-ink">
+        <svg class="hud-brand-mark" viewBox="0 0 84 84" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="jb-metal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#F3F4F6" />
+              <stop offset=".43" stop-color="#A6AFB6" />
+              <stop offset=".62" stop-color="#F3F4F6" />
+              <stop offset="1" stop-color="#697282" />
+            </linearGradient>
+            <linearGradient id="jb-armor" x1="0" y1="0" x2=".85" y2="1">
+              <stop offset="0" stop-color="#78818A" />
+              <stop offset="1" stop-color="#2A2F3A" />
+            </linearGradient>
+            <symbol id="jb-armored-mark" viewBox="0 0 84 84">
+              <path fill="#222630" d="M9 24 55 5l13 7 9 19-5 9 9 9-4 15-35 15-23-7L5 45Z" />
+              <path fill="url(#jb-armor)" stroke="#939DA8" d="m9 24 28-8 9 25-6 22-16 7L9 60l9-9 10 4 4-8-9-19-10 4Z" />
+              <path fill="url(#jb-metal)" stroke="#D9DEE3" stroke-linejoin="round" fill-rule="evenodd" d="m35 16 22-9 11 7 7 15-6 10 10 10-4 13-29 13 6-15Zm14 4 5 13 9-4 2-5-4-7Zm10 24 4 11-2 6 9-4 2-5-6-11Z" />
+              <path fill="#AEB6C0" d="m11 27 10-3 4 8-10 3ZM13 60l11 7 13-5 2-5-14 5-8-5Z" />
+              <path fill="var(--accent-primary)" d="m40 71 10-4-3 8-9 3Z" />
+            </symbol>
+          </defs>
+          <use href="#jb-armored-mark" />
+        </svg>
+        <span class="hud-brand-name">JB STUDIO<span class="text-terracotta">.</span></span>
+        <span class="hud-brand-subtitle">ESTUDIO DIGITAL ·<br>DISEÑO &amp; DESARROLLO</span>
       </a>
 
       <!-- Navegación Desktop -->
-      <nav aria-label="Principal" class="hidden md:flex items-center gap-8 text-sm font-medium text-ink/80">
+      <nav aria-label="Principal" class="desktop-nav hidden md:flex items-center gap-8 text-sm font-medium text-ink/80">
         <a href="#servicios" class="hover:text-terracotta transition-colors">Servicios</a>
-        <a href="#agencias" class="hover:text-terracotta transition-colors">Agencias</a>
+
         <a href="#proyectos" class="hover:text-terracotta transition-colors">Proyectos</a>
         <a href="#sobre" class="hover:text-terracotta transition-colors">Sobre mí</a>
       </nav>
 
       <!-- Controles derecha: Idioma, CTA Hablemos y Menú móvil -->
-      <div class="flex items-center gap-3 sm:gap-4">
-        <div aria-label="Idioma" class="inline-flex items-center rounded-lg border border-line bg-paper p-0.5 text-xs font-semibold">
+      <div class="hud-header-controls flex items-center gap-3 sm:gap-4">
+        <div role="group" aria-label="Idioma" class="hud-segment inline-flex items-center rounded-lg border border-line bg-paper p-0.5 text-xs font-semibold">
           <button
             type="button"
             onclick="switchLangToast('es')"
@@ -174,15 +988,20 @@
           </button>
         </div>
 
+        <div role="group" aria-label="Tema de color" class="hud-segment theme-picker" hidden>
+          <button type="button" data-jb-theme="day" aria-pressed="true">Día</button>
+          <button type="button" data-jb-theme="night" aria-pressed="false">Noche</button>
+        </div>
+
         <a
           href="#contacto"
-          class="header-contact-cta px-4 sm:px-5 py-2.5 rounded-lg bg-terracotta hover:bg-terracotta-dark text-white text-xs sm:text-sm font-semibold transition-colors shadow-xs"
+          class="hud-button header-contact-cta px-4 sm:px-5 py-2.5 rounded-lg bg-terracotta hover:bg-terracotta-dark text-white text-xs sm:text-sm font-semibold transition-colors shadow-xs"
         >
-          Hablemos
+          Hablemos <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" /></svg>
         </a>
 
         <!-- Menú móvil desplegable -->
-        <details class="md:hidden relative">
+        <details class="hud-mobile-nav md:hidden relative">
           <summary aria-label="Menú principal" class="p-2.5 rounded-lg border border-line bg-paper text-ink cursor-pointer">
             <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
               <path d="M4 8h16M4 16h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
@@ -193,7 +1012,7 @@
             class="absolute right-0 mt-2 w-56 rounded-xl bg-paper border border-line shadow-xl p-2 flex flex-col text-sm font-medium text-ink z-50"
           >
             <a href="#servicios" class="px-3.5 py-2.5 rounded-lg hover:bg-cream">Servicios</a>
-            <a href="#agencias" class="px-3.5 py-2.5 rounded-lg hover:bg-cream">Agencias</a>
+
             <a href="#proyectos" class="px-3.5 py-2.5 rounded-lg hover:bg-cream">Proyectos</a>
             <a href="#sobre" class="px-3.5 py-2.5 rounded-lg hover:bg-cream">Sobre mí</a>
             <a href="#contacto" class="px-3.5 py-2.5 rounded-lg hover:bg-cream">Hablemos</a>
@@ -211,14 +1030,17 @@
     <!-- =========================================================
          HERO ESPACIAL DIVIDIDO + VISOR INTERACTIVO DE PORTAFOLIO
          ========================================================= -->
-    <div id="jb-spatial" class="border-b border-line">
-      <div class="max-w-7xl mx-auto px-4 sm:px-8 pt-10 pb-8 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+    <div id="jb-spatial" class="hud-grid border-b border-line">
+      <div class="hud-wrap hero-layout max-w-7xl mx-auto px-4 sm:px-8 pt-10 pb-8 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
 
         <!-- Izquierda: Propuesta de valor editorial -->
-        <section aria-labelledby="sp-title" class="lg:col-span-5 space-y-6">
-          <p class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-terracotta">
+        <section aria-labelledby="sp-title" class="hero-copy lg:col-span-5 space-y-6">
+          <svg class="hero-mark" viewBox="0 0 84 84" aria-hidden="true" focusable="false">
+            <use href="#jb-armored-mark" />
+          </svg>
+          <p class="hero-spec inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-terracotta">
             <span class="w-2 h-2 rounded-full bg-terracotta"></span>
-            Estudio digital independiente
+            Estudio digital independiente <span class="hero-edition">· EVA-04</span>
           </p>
 
           <h1 id="sp-title" class="font-serif font-semibold text-4xl sm:text-5xl xl:text-[54px] leading-[1.08] tracking-tight text-ink">
@@ -226,19 +1048,19 @@
           </h1>
 
           <p class="text-muted text-base sm:text-lg leading-relaxed">
-            Diseño y desarrollo para vender, gestionar pedidos y automatizar el trabajo diario.
+            Desarrollo sitios web, reviso su rendimiento y accesibilidad, y automatizo pedidos, reservas y tareas con bots.
           </p>
 
           <div class="pt-1 flex flex-wrap items-center gap-4">
             <a
               href="#configurar"
-              class="px-6 py-3.5 rounded-xl bg-ink hover:bg-terracotta text-cream font-semibold text-sm transition-colors shadow-sm"
+              class="hud-button px-6 py-3.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-sm transition-colors shadow-sm"
             >
-              Configurar proyecto
+              Configurar proyecto <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" /></svg>
             </a>
             <a
               href="#planes"
-              class="px-5 py-3.5 rounded-xl border border-line bg-paper hover:border-ink text-ink font-semibold text-sm transition-colors"
+              class="hud-button hud-button-secondary px-5 py-3.5 rounded-xl border border-line bg-paper hover:border-ink text-ink font-semibold text-sm transition-colors"
             >
               Comparar planes
             </a>
@@ -255,17 +1077,17 @@
           id="proyectos"
           aria-label="Portafolio interactivo"
           tabindex="0"
-          class="lg:col-span-7 bg-paper rounded-2xl border border-line p-4 sm:p-6 shadow-sm"
+          class="hud-viewer lg:col-span-7 bg-paper rounded-2xl border border-line p-4 sm:p-6 shadow-sm"
         >
           <div class="work-picker">
-            <h2 id="work-picker-label" class="font-serif">What should your website do?</h2>
+            <h2 id="work-picker-label" class="sr-only font-serif">¿Qué quieres que haga tu web?</h2>
             <div id="sp-filters" role="group" aria-labelledby="work-picker-label"></div>
           </div>
           <!-- Tarjeta activa del visor -->
           <div id="sp-cards" class="relative"></div>
 
           <!-- Controles de paginación + enlace a todos -->
-          <div class="mt-5 pt-4 border-t border-line flex flex-wrap items-center justify-between gap-4">
+          <div class="viewer-pagination mt-5 pt-4 border-t border-line flex flex-wrap items-center justify-between gap-4">
             <div class="inline-flex items-center gap-3">
               <button
                 id="sp-prev"
@@ -297,7 +1119,7 @@
             <!-- Miniaturas rápidas -->
             <div id="sp-dots" class="hidden sm:flex items-center gap-1.5"></div>
 
-            <a class="work-archive" href="/en/projects/">View all 9 projects</a>
+            <a class="work-archive" href="/proyectos/">Ver los 9 proyectos</a>
           </div>
         </section>
       </div>
@@ -325,7 +1147,7 @@
 
         <div class="p-6 sm:p-8">
           <div id="sp-case-category" class="text-xs font-semibold uppercase tracking-[0.16em] text-terracotta"></div>
-          <h2 id="sp-case-title" class="font-serif font-semibold text-3xl text-ink mt-1"></h2>
+          <h2 id="sp-case-title" class="font-serif font-semibold text-3xl text-ink mt-1">Caso de estudio</h2>
           <p id="sp-case-description" class="text-muted text-sm sm:text-base leading-relaxed mt-3"></p>
 
           <div id="sp-case-highlights" class="mt-4 flex flex-wrap gap-2"></div>
@@ -334,7 +1156,7 @@
             <a
               id="sp-case-demo"
               class="px-5 py-3 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
-              href="/demo-barberia/en/"
+              href="/demo-barberia/"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -355,8 +1177,8 @@
     <!-- =========================================================
          FRANJA DE CONFIANZA
          ========================================================= -->
-    <div class="bg-paper border-b border-line">
-      <div class="max-w-7xl mx-auto px-4 sm:px-8 py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm font-medium text-ink">
+    <div class="trust-strip bg-paper border-b border-line">
+      <div class="hud-wrap max-w-7xl mx-auto px-4 sm:px-8 py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm font-medium text-ink">
         <div class="flex items-center gap-2.5">
           <span class="w-5 h-5 rounded-full bg-terracotta/12 text-terracotta flex items-center justify-center font-bold text-xs">✓</span>
           <span>Alcance y precio claros</span>
@@ -379,189 +1201,90 @@
     <!-- =========================================================
          SECCIÓN DE SERVICIOS + COMPARADOR DE PLANES + CONFIGURADOR
          ========================================================= -->
-    <section id="servicios" class="py-16 sm:py-24 px-4 sm:px-8">
-      <div class="max-w-7xl mx-auto">
+    <section id="servicios" class="hud-services py-16 sm:py-24 px-4 sm:px-8">
+      <div class="hud-wrap">
 
         <!-- Encabezado Servicios -->
         <div class="max-w-2xl mb-12">
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2">Servicios</p>
+          <p class="hud-section-label text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2"><span>01 /</span> Servicios</p>
           <h2 class="font-serif font-semibold text-3xl sm:text-5xl text-ink tracking-tight">
             Servicios digitales para tu negocio.
           </h2>
-          <p class="text-muted text-base sm:text-lg mt-3 leading-relaxed">
-            Servicios definidos, precios de partida y entregas adaptadas a tus necesidades. Sin venderte herramientas que no necesitas.
-          </p>
         </div>
 
-        <!-- 6 Tarjetas de Servicios -->
-        <div id="services" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <!-- 1. Web -->
+        <!-- Tarjetas de servicios -->
+        <div id="services" class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <article class="bg-paper rounded-2xl border border-line p-6 sm:p-7 flex flex-col justify-between hover:border-ink/40 transition-colors">
             <div>
-              <span class="inline-block px-2.5 py-1 rounded-md bg-cream text-muted text-[11px] font-semibold uppercase tracking-wider">Web</span>
-              <h3 class="font-serif font-semibold text-2xl text-ink mt-3">Desarrollo web y WordPress</h3>
-              <p class="text-terracotta font-bold text-sm mt-1">Desde $180 express</p>
-              <p class="text-muted text-sm leading-relaxed mt-3">
-                Landings express desde $180; planes web completos desde $290.
-              </p>
-            </div>
-            <div class="mt-6 pt-4 border-t border-line flex items-center justify-between text-xs font-semibold">
-              <button type="button" onclick="selectCatalogTab('web')" class="text-ink hover:text-terracotta transition-colors cursor-pointer">
-                Ver planes →
-              </button>
-              <a href="#configurar" onclick="preselectBuilderCategory('web')" class="text-muted hover:text-ink transition-colors">
-                Personalizar →
-              </a>
-            </div>
-          </article>
-
-          <!-- 2. Investigación -->
-          <article class="bg-paper rounded-2xl border border-line p-6 sm:p-7 flex flex-col justify-between hover:border-ink/40 transition-colors">
-            <div>
-              <span class="inline-block px-2.5 py-1 rounded-md bg-cream text-muted text-[11px] font-semibold uppercase tracking-wider">Investigación</span>
-              <h3 class="font-serif font-semibold text-2xl text-ink mt-3">Prospección comercial</h3>
-              <p class="text-terracotta font-bold text-sm mt-1">Desde $75</p>
-              <p class="text-muted text-sm leading-relaxed mt-3">
-                50 prospectos investigados, fuentes y borradores.
-              </p>
-            </div>
-            <div class="mt-6 pt-4 border-t border-line flex items-center justify-between text-xs font-semibold">
-              <button type="button" onclick="selectCatalogTab('lead')" class="text-ink hover:text-terracotta transition-colors cursor-pointer">
-                Ver planes →
-              </button>
-              <a href="#contacto" onclick="prefillContact('Prospección comercial')" class="text-muted hover:text-ink transition-colors">
-                Consultar →
-              </a>
-            </div>
-          </article>
-
-          <!-- 3. Auditoría -->
-          <article class="bg-paper rounded-2xl border border-line p-6 sm:p-7 flex flex-col justify-between hover:border-ink/40 transition-colors">
-            <div>
-              <span class="inline-block px-2.5 py-1 rounded-md bg-cream text-muted text-[11px] font-semibold uppercase tracking-wider">Auditoría</span>
-              <h3 class="font-serif font-semibold text-2xl text-ink mt-3">Auditorías digitales</h3>
-              <p class="text-terracotta font-bold text-sm mt-1">Desde $30</p>
-              <p class="text-muted text-sm leading-relaxed mt-3">
-                Revisión básica de un sitio web, con informe.
-              </p>
-            </div>
-            <div class="mt-6 pt-4 border-t border-line flex items-center justify-between text-xs font-semibold">
-              <button type="button" onclick="selectCatalogTab('audit')" class="text-ink hover:text-terracotta transition-colors cursor-pointer">
-                Ver planes →
-              </button>
-              <a href="#contacto" onclick="prefillContact('Auditorías digitales')" class="text-muted hover:text-ink transition-colors">
-                Consultar →
-              </a>
-            </div>
-          </article>
-
-          <!-- 4. Sistemas -->
-          <article class="bg-paper rounded-2xl border border-line p-6 sm:p-7 flex flex-col justify-between hover:border-ink/40 transition-colors">
-            <div>
-              <span class="inline-block px-2.5 py-1 rounded-md bg-cream text-muted text-[11px] font-semibold uppercase tracking-wider">Sistemas</span>
-              <h3 class="font-serif font-semibold text-2xl text-ink mt-3">Automatizaciones empresariales</h3>
+              <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 9h18M6 7h1m2 0h1" /></svg>
+              <h3 class="font-serif font-semibold text-2xl text-ink mt-3">Desarrollo Web</h3>
               <p class="text-terracotta font-bold text-sm mt-1">Desde $180</p>
-              <p class="text-muted text-sm leading-relaxed mt-3">
-                Formularios, registros, avisos y flujos administrativos.
-              </p>
+              <p class="text-muted text-sm leading-relaxed mt-3">Landings de alta conversión y sitios corporativos rápidos, listos para captar clientes.</p>
             </div>
             <div class="mt-6 pt-4 border-t border-line flex items-center justify-between text-xs font-semibold">
-              <button type="button" onclick="selectCatalogTab('automation')" class="text-ink hover:text-terracotta transition-colors cursor-pointer">
+              <a href="#planes" onclick="selectCatalogTab('web')" class="text-ink hover:text-terracotta transition-colors cursor-pointer">
                 Ver planes →
-              </button>
-              <a href="#configurar" onclick="preselectBuilderCategory('automation')" class="text-muted hover:text-ink transition-colors">
-                Personalizar →
               </a>
             </div>
           </article>
 
-          <!-- 5. Contenido -->
           <article class="bg-paper rounded-2xl border border-line p-6 sm:p-7 flex flex-col justify-between hover:border-ink/40 transition-colors">
             <div>
-              <span class="inline-block px-2.5 py-1 rounded-md bg-cream text-muted text-[11px] font-semibold uppercase tracking-wider">Contenido</span>
-              <h3 class="font-serif font-semibold text-2xl text-ink mt-3">Contenido digital</h3>
-              <p class="text-terracotta font-bold text-sm mt-1">Desde $75/mes</p>
-              <p class="text-muted text-sm leading-relaxed mt-3">
-                6 publicaciones, 6 historias y textos comerciales.
-              </p>
+              <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 5 5m-12-9 1.5 1.5 3-3" /></svg>
+              <h3 class="font-serif font-semibold text-2xl text-ink mt-3">Auditorías Web</h3>
+              <p class="text-terracotta font-bold text-sm mt-1">Desde $30</p>
+              <p class="text-muted text-sm leading-relaxed mt-3">Diagnóstico técnico y comercial de tu sitio actual con un plan claro de mejoras.</p>
             </div>
             <div class="mt-6 pt-4 border-t border-line flex items-center justify-between text-xs font-semibold">
-              <button type="button" onclick="selectCatalogTab('content')" class="text-ink hover:text-terracotta transition-colors cursor-pointer">
+              <a href="#planes" onclick="selectCatalogTab('audit')" class="text-ink hover:text-terracotta transition-colors cursor-pointer">
                 Ver planes →
-              </button>
-              <a href="#contacto" onclick="prefillContact('Contenido digital')" class="text-muted hover:text-ink transition-colors">
-                Consultar →
               </a>
             </div>
           </article>
 
-          <!-- 6. Agencias (destacada) -->
-          <article class="bg-obsidian text-cream rounded-2xl border border-obsidian p-6 sm:p-7 flex flex-col justify-between">
+          <article class="bg-paper rounded-2xl border border-line p-6 sm:p-7 flex flex-col justify-between hover:border-ink/40 transition-colors">
             <div>
-              <span class="inline-block px-2.5 py-1 rounded-md bg-terracotta/15 text-terracotta text-[11px] font-semibold uppercase tracking-wider">Agencias</span>
-              <h3 class="font-serif font-semibold text-2xl text-white mt-3">Soluciones de marca blanca</h3>
-              <p class="text-terracotta font-bold text-sm mt-1">Desde $235</p>
-              <p class="text-white/75 text-sm leading-relaxed mt-3">
-                Paquete de prospección y auditorías para ampliar tu capacidad.
-              </p>
+              <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 2.6 3.2-.2.8 3.1 2.9 1.4v3.2l-2.9 1.4-.8 3.1-3.2-.2L12 21l-1.9-2.6-3.2.2-.8-3.1-2.9-1.4v-3.2l2.9-1.4.8-3.1 3.2.2Z" /><circle cx="12" cy="12" r="3" /></svg>
+              <h3 class="font-serif font-semibold text-2xl text-ink mt-3">Automatización y Bots</h3>
+              <p class="text-terracotta font-bold text-sm mt-1">Desde $180</p>
+              <p class="text-muted text-sm leading-relaxed mt-3">Recepcionistas IA, respuestas automáticas en WhatsApp y flujos conectados a tu negocio.</p>
             </div>
-            <div class="mt-6 pt-4 border-t border-white/15 flex items-center justify-between text-xs font-semibold">
-              <a href="#agencias" class="text-terracotta hover:underline">
-                Ver packs agencias →
+            <div class="mt-6 pt-4 border-t border-line flex items-center justify-between text-xs font-semibold">
+              <a href="#planes" onclick="selectCatalogTab('automation')" class="text-ink hover:text-terracotta transition-colors cursor-pointer">
+                Ver planes →
               </a>
-              <button type="button" onclick="selectAgencyBundle()" class="text-white/80 hover:text-white cursor-pointer">
-                Solicitar bundle →
-              </button>
             </div>
           </article>
         </div>
+
+      </div>
 
         <!-- =========================================================
              CATÁLOGO INTERACTIVO DE 3 NIVELES (#planes)
              ========================================================= -->
-        <div id="planes" class="mt-20 pt-16 border-t border-line">
-          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+        <div id="planes" class="hud-band mt-20 pt-16 border-t border-line">
+          <div class="hud-wrap compare-layout">
+            <div class="compare-intro">
             <div>
-              <p class="text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2">Comparador</p>
+              <p class="hud-section-label text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2"><span>02 /</span> Comparador</p>
               <h2 class="font-serif font-semibold text-3xl sm:text-4xl text-ink">Encuentra el plan adecuado.</h2>
-              <p class="text-muted text-sm sm:text-base mt-1">Elige una línea de servicio y compara tres niveles.</p>
             </div>
 
-            <!-- Selector de objetivo -->
-            <div class="bg-paper p-4 rounded-xl border border-line flex flex-col sm:flex-row sm:items-center gap-3">
-              <div>
-                <span class="block text-xs font-bold text-ink">¿Qué necesita tu negocio?</span>
-                <label for="goal" class="block text-[11px] text-muted">Tu objetivo</label>
-              </div>
-              <select
-                id="goal"
-                aria-controls="planGrid"
-                aria-describedby="goal-status"
-                class="px-3.5 py-2.5 rounded-lg border border-line bg-cream text-xs sm:text-sm font-medium text-ink focus:outline-none focus:border-terracotta"
-              >
-                <option value="web:0">Lanzar una oferta rápida (Landing express)</option>
-                <option value="web:1" selected>Tener presencia profesional completa</option>
-                <option value="web:2">Vender, recibir reservas o gestionar catálogo</option>
-                <option value="automation:1">Automatizar formularios y avisos internos</option>
-                <option value="lead:1">Conseguir nuevos clientes B2B investigados</option>
-                <option value="audit:1">Detectar fallos técnicos y mejorar conversión</option>
-                <option value="content:1">Mantener presencia constante en redes</option>
-              </select>
-            </div>
           </div>
 
-          <p id="goal-status" role="status" aria-live="polite" class="text-xs font-medium text-terracotta mb-4"></p>
-
+          <div class="compare-main">
           <!-- Pestañas de línea de servicio -->
           <div id="planTabs" role="group" aria-label="Servicios" class="flex flex-wrap gap-2 mb-8"></div>
 
           <!-- Grid de 3 niveles -->
-          <div id="planGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+          <div id="planGrid" aria-live="polite" aria-atomic="true" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
 
           <p id="planNote" class="text-xs text-muted mt-4"></p>
 
           <!-- Hechos incluidos y condiciones de pago -->
-          <div class="mt-8 bg-paper rounded-2xl border border-line p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <details class="hud-disclosure conditions">
+            <summary>Condiciones claras <span aria-hidden="true">+</span></summary>
+            <div class="mt-8 bg-paper rounded-2xl border border-line p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             <div class="lg:col-span-5 space-y-2">
               <span class="inline-block px-2.5 py-1 rounded bg-terracotta/10 text-terracotta text-[11px] font-bold uppercase tracking-wider">
                 Condiciones claras
@@ -580,33 +1303,37 @@
                 <li class="flex items-center gap-2 sm:col-span-2"><span class="text-terracotta font-bold">•</span> Código fuente o acceso administrativo acordado</li>
               </ul>
             </div>
+            </div>
+          </details>
+          </div>
           </div>
         </div>
 
         <!-- =========================================================
              CONFIGURADOR INTERACTIVO DE PROYECTO (#configurar)
              ========================================================= -->
-        <div id="configurar" role="region" aria-labelledby="jb-pb-heading" class="mt-20 pt-16 border-t border-line">
+        <div id="configurar" role="region" aria-labelledby="jb-pb-heading" class="hud-band hud-grid mt-20 pt-16 border-t border-line">
+          <div class="hud-wrap">
           <div class="max-w-2xl mb-10">
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2">JB Studios · Configurador</p>
+            <p class="hud-section-label text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2"><span>03 /</span> Configurador <span class="hud-section-note">· JB Studios</span></p>
             <h2 id="jb-pb-heading" class="font-serif font-semibold text-3xl sm:text-5xl text-ink">
               Haz que el plan sea tuyo.
             </h2>
             <p class="text-muted text-base mt-2">
-              Elige tu negocio y adapta el alcance. Parte de lo que tu plan ya incluye y añade únicamente lo que aporte valor.
+              Elige un servicio, su plan base y los extras que necesitas.
             </p>
           </div>
 
           <div id="projectBuilder" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <!-- Columna izquierda: Configuración paso a paso -->
             <div class="lg:col-span-8 space-y-6">
-              <!-- Paso 1: Tipo de negocio -->
+              <!-- Paso 1: Línea de servicio -->
               <div class="bg-paper rounded-2xl border border-line p-6">
                 <h3 class="text-sm font-bold uppercase tracking-wider text-ink mb-4 flex items-center gap-2">
                   <span class="w-6 h-6 rounded-full bg-ink text-cream text-xs flex items-center justify-center">1</span>
-                  Tipo de negocio
+                  Elige la línea de servicio
                 </h3>
-                <div id="builder-business-types" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+                <div id="builder-services" role="group" aria-label="Línea de servicio" class="grid gap-2.5"></div>
               </div>
 
               <!-- Paso 2: Plan base -->
@@ -615,22 +1342,53 @@
                   <span class="w-6 h-6 rounded-full bg-ink text-cream text-xs flex items-center justify-center">2</span>
                   Base del proyecto
                 </h3>
-                <div id="builder-base-plans" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                <div id="builder-base-plans" role="group" aria-label="Base del proyecto" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
               </div>
 
               <!-- Paso 3: Módulos y extras opcionales -->
-              <div class="bg-paper rounded-2xl border border-line p-6">
+              <details class="builder-addons-panel" open>
+                <summary>
                 <h3 class="text-sm font-bold uppercase tracking-wider text-ink mb-1 flex items-center gap-2">
                   <span class="w-6 h-6 rounded-full bg-ink text-cream text-xs flex items-center justify-center">3</span>
                   Añade solo lo que aporte valor
                 </h3>
+                </summary>
                 <p class="text-xs text-muted mb-4 ml-8">Opcional. Puedes dejarlo sin extras y partir de la base.</p>
-                <div id="builder-addons" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                <div id="builder-addons" role="group" aria-label="Extras opcionales" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+              </details>
+              <div id="builder-monthly-panel">
+                <h3 class="text-sm font-bold text-ink mb-4 flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full text-xs flex items-center justify-center">4</span>
+                  Costos mensuales estimados
+                </h3>
+                <div class="builder-monthly-content bg-paper border border-line">
+                  <p class="text-sm font-semibold text-ink">Opcional · Aparte del desarrollo</p>
+                  <div id="builder-ai-options" hidden>
+                    <label for="builder-monthly-usage" class="block text-xs text-muted">Volumen mensual de conversaciones IA</label>
+                    <select id="builder-monthly-usage" aria-describedby="builder-monthly-note"
+                      class="w-full border border-line bg-cream text-ink">
+                      <option value="">Sin añadir estimación</option>
+                      <option value="low">Uso bajo (~100 consultas/mes): ~$2/mes</option>
+                      <option value="medium">Uso medio (~500 consultas/mes): ~$10/mes</option>
+                      <option value="high">Uso alto (~2.000 consultas/mes): ~$25/mes</option>
+                    </select>
+                    <p id="builder-monthly-note" class="text-xs text-muted">
+                      Estimación de consumo de API. Pagas directamente al proveedor según el uso real.
+                    </p>
+                  </div>
+                  <label for="builder-maintenance" class="block text-xs text-muted">Mantenimiento mensual opcional</label>
+                  <select id="builder-maintenance" class="w-full border border-line bg-cream text-ink">
+                    <option value="none">Sin mantenimiento ($0/mes)</option>
+                    <option value="care">Cuidado — 1h/mes ajustes ($25/mes)</option>
+                    <option value="active">Activo — 2h/mes mejoras ($45/mes)</option>
+                    <option value="growth">Crecimiento — 4h/mes prioritario ($80/mes)</option>
+                  </select>
+                </div>
               </div>
             </div>
 
             <!-- Columna derecha: Resumen de estimación en vivo -->
-            <aside class="lg:col-span-4 lg:sticky lg:top-24 bg-paper rounded-2xl border-2 border-ink p-6 sm:p-7 shadow-lg">
+            <aside aria-label="Resumen del presupuesto" class="hud-estimate lg:col-span-4 lg:sticky lg:top-24 bg-paper rounded-2xl border-2 border-ink p-6 sm:p-7 shadow-lg">
               <div class="flex items-center justify-between border-b border-line pb-4">
                 <h3 class="font-serif font-semibold text-2xl text-ink">Tu alcance</h3>
                 <span class="px-2.5 py-0.5 rounded bg-cream text-[11px] font-semibold text-muted">Estimado USD</span>
@@ -638,7 +1396,7 @@
 
               <div class="mt-4 space-y-3 text-sm">
                 <div class="flex justify-between gap-2">
-                  <span class="text-muted">Negocio:</span>
+                  <span class="text-muted">Servicio:</span>
                   <span id="summary-biz" class="font-semibold text-ink text-right">—</span>
                 </div>
                 <div class="flex justify-between gap-2">
@@ -651,37 +1409,55 @@
                 </div>
               </div>
 
-              <div class="mt-6 pt-4 border-t border-line flex items-baseline justify-between">
-                <div>
-                  <span class="block text-xs font-semibold uppercase tracking-wider text-muted">Total inicial</span>
-                  <span id="summary-timeline" class="text-[11px] text-muted">Plazo aprox: 5–7 días hábiles</span>
+              <div class="summary-cost-block">
+                <p class="summary-cost-label">INVERSIÓN INICIAL</p>
+                <div class="summary-cost-total">
+                  <span class="text-xs text-muted">Pago único</span>
+                  <span id="summary-total" class="font-bold text-4xl text-ink" aria-live="polite" aria-atomic="true">$290</span>
                 </div>
-                <span id="summary-total" class="font-serif font-bold text-4xl text-terracotta">$290</span>
+                <p id="summary-payment" class="text-xs text-ink">50% al iniciar ($145) y 50% al entregar ($145)</p>
+                <p id="summary-timeline" class="text-[11px] text-muted">Plazo orientativo: 8–10 días hábiles</p>
               </div>
 
-              <button
-                type="button"
-                onclick="attachQuoteToForm()"
-                class="w-full mt-6 py-3.5 px-5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-sm transition-colors cursor-pointer shadow-sm"
-              >
-                Adjuntar presupuesto al formulario →
-              </button>
+              <div class="summary-cost-block">
+                <p class="summary-cost-label">ESTIMADO MENSUAL</p>
+                <div class="summary-cost-total">
+                  <span class="text-xs text-muted">Recurrente / Externo</span>
+                  <span id="summary-monthly" class="font-bold text-lg text-ink" aria-live="polite" aria-atomic="true">$0/mes</span>
+                </div>
+                <div id="summary-recurring-details">
+                  <div class="summary-detail-row"><span class="text-muted">Mantenimiento</span><span id="summary-maintenance"></span></div>
+                  <div id="summary-ai-row" class="summary-detail-row" hidden><span class="text-muted">Consumo de IA</span><span id="summary-ai"></span></div>
+                  <div class="summary-detail-row"><span class="text-muted">Dominio / hosting</span><span>Según proveedor</span></div>
+                  <p id="summary-monthly-note" class="text-xs text-muted">El consumo de IA y dominio/hosting son costos operativos directos, sin comisiones ocultas.</p>
+                </div>
+              </div>
 
-              <p class="text-[11px] text-muted leading-relaxed mt-3 text-center">
-                50% al iniciar y 50% al publicar. Se confirma por escrito sin compromiso.
-              </p>
+              <div class="builder-actions">
+                <a id="builder-whatsapp" href="https://wa.me/584242015800" target="_blank" rel="noopener noreferrer"
+                  class="bg-terracotta hover:bg-terracotta-dark text-white font-semibold">
+                  Enviar propuesta por WhatsApp →
+                </a>
+                <button id="builder-copy" type="button" onclick="copyBuilderQuote()"
+                  class="border border-line bg-cream text-ink font-semibold">Copiar resumen</button>
+                <p id="builder-action-status" role="status" aria-live="polite" class="text-xs text-muted"></p>
+                <button id="builder-reset" type="button" onclick="resetBuilder()"
+                  class="text-xs text-muted underline underline-offset-4">Reiniciar selección</button>
+              </div>
             </aside>
+          </div>
           </div>
         </div>
 
         <!-- =========================================================
              GARANTÍA, SOPORTE, MANTENIMIENTO Y ESTÁNDARES
              ========================================================= -->
-        <div id="maintenance" class="mt-20 pt-16 border-t border-line space-y-12">
+        <div class="hud-wrap">
+        <details id="maintenance" class="hud-disclosure mt-20 pt-16 border-t border-line space-y-12">
+          <summary>Garantía, mantenimiento y soporte <span aria-hidden="true">+</span></summary>
           <div>
-            <h3 class="font-serif font-semibold text-2xl sm:text-3xl text-ink">Garantía, mantenimiento y soporte</h3>
             <p class="text-muted text-sm sm:text-base mt-2 max-w-3xl leading-relaxed">
-              Todos los proyectos incluyen la corrección de errores atribuibles a la entrega original, sin limitar tus derechos legales. Los plazos empiezan en la entrega o publicación acordada, y esas correcciones no consumen horas de mantenimiento.
+              Los fallos técnicos de la entrega se corrigen sin consumir tus horas de mantenimiento. Los plazos empiezan al entregar o publicar el proyecto, sin limitar tus derechos legales.
             </p>
 
             <!-- Tabla responsiva de cobertura -->
@@ -697,28 +1473,22 @@
                 </thead>
                 <tbody class="divide-y divide-line">
                   <tr>
-                    <th scope="row" class="px-6 py-4 font-semibold text-ink">Landing express</th>
-                    <td class="px-6 py-4 text-muted">15 días</td>
-                    <td class="px-6 py-4 text-muted">7 días</td>
+                    <th scope="row" class="px-6 py-4 font-semibold text-ink">Landing Express</th>
+                    <td class="px-6 py-4 text-muted">15 días de corrección de fallos técnicos</td>
+                    <td class="px-6 py-4 text-muted">15 días después de la entrega</td>
                     <td class="px-6 py-4 text-muted">No incluido (opcional)</td>
                   </tr>
                   <tr>
-                    <th scope="row" class="px-6 py-4 font-semibold text-ink">Básico</th>
-                    <td class="px-6 py-4 text-muted">Corrección de errores de entrega</td>
-                    <td class="px-6 py-4 text-muted">30 días</td>
-                    <td class="px-6 py-4 text-ink font-medium">Primer mes Cuidado (1 h)</td>
+                    <th scope="row" class="px-6 py-4 font-semibold text-ink">Sitio Corporativo</th>
+                    <td class="px-6 py-4 text-muted">Corrección de fallos técnicos</td>
+                    <td class="px-6 py-4 text-muted">30 días de ajustes menores</td>
+                    <td class="px-6 py-4 text-muted">1 hora de ajustes incluida el primer mes</td>
                   </tr>
                   <tr>
-                    <th scope="row" class="px-6 py-4 font-semibold text-ink">Profesional</th>
-                    <td class="px-6 py-4 text-muted">30 días</td>
-                    <td class="px-6 py-4 text-muted">30 días</td>
-                    <td class="px-6 py-4 text-ink font-medium">Primer mes Activo (2 h)</td>
-                  </tr>
-                  <tr>
-                    <th scope="row" class="px-6 py-4 font-semibold text-ink">Premium</th>
-                    <td class="px-6 py-4 text-muted">60 días</td>
-                    <td class="px-6 py-4 text-muted">60 días</td>
-                    <td class="px-6 py-4 text-ink font-medium">Primer mes Crecimiento (4 h)</td>
+                    <th scope="row" class="px-6 py-4 font-semibold text-ink">Web Profesional</th>
+                    <td class="px-6 py-4 text-muted">30 días de corrección de fallos técnicos</td>
+                    <td class="px-6 py-4 text-muted">30 días de soporte prioritario</td>
+                    <td class="px-6 py-4 text-muted">2 horas de ajustes incluidas el primer mes</td>
                   </tr>
                 </tbody>
               </table>
@@ -734,21 +1504,21 @@
                   <span class="font-bold text-ink">Cuidado</span>
                   <span class="font-serif font-bold text-xl text-terracotta">$25<small class="text-xs font-sans text-muted">/mes</small></span>
                 </div>
-                <p class="text-xs text-muted mt-2">1 hora mensual para ajustes de texto, imágenes, revisión de formularios y copias.</p>
+                <p class="text-xs text-muted mt-2">1 hora al mes para actualizar textos e imágenes, revisar formularios y hacer copias de seguridad.</p>
               </div>
               <div class="bg-paper rounded-xl border border-line p-5">
                 <div class="flex items-baseline justify-between">
                   <span class="font-bold text-ink">Activo</span>
                   <span class="font-serif font-bold text-xl text-terracotta">$45<small class="text-xs font-sans text-muted">/mes</small></span>
                 </div>
-                <p class="text-xs text-muted mt-2">2 horas mensuales para cambios recurrentes, nuevas secciones ligeras y monitoreo.</p>
+                <p class="text-xs text-muted mt-2">2 horas al mes para cambios frecuentes, pequeñas secciones nuevas y revisión del sitio.</p>
               </div>
               <div class="bg-paper rounded-xl border border-line p-5">
                 <div class="flex items-baseline justify-between">
                   <span class="font-bold text-ink">Crecimiento</span>
                   <span class="font-serif font-bold text-xl text-terracotta">$80<small class="text-xs font-sans text-muted">/mes</small></span>
                 </div>
-                <p class="text-xs text-muted mt-2">4 horas mensuales con prioridad de respuesta para mejoras continuas y optimización.</p>
+                <p class="text-xs text-muted mt-2">4 horas al mes para mejorar tu web, con atención prioritaria.</p>
               </div>
             </div>
             <p class="text-xs text-muted mt-3 leading-relaxed">
@@ -769,113 +1539,23 @@
               Proyectos personalizados: 50% al iniciar y 50% al publicar. Paquetes pequeños y mensuales: pago anticipado. Costes externos y cambios fuera del alcance se cotizan aparte.
             </p>
           </div>
-        </div>
+        </details>
       </div>
     </section>
 
     <!-- =========================================================
-         BLOQUE OSCURO PARA AGENCIAS (#agencias)
+         METODOLOGÍA Y CONTACTO
          ========================================================= -->
-    <section id="agencias" class="bg-obsidian text-cream py-16 sm:py-24 px-4 sm:px-8">
-      <div class="max-w-7xl mx-auto">
-        <div class="max-w-2xl mb-12">
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2">Para agencias</p>
-          <h2 class="font-serif font-semibold text-3xl sm:text-5xl text-white">
-            Servicios de marca blanca para agencias.
-          </h2>
-          <p class="text-white/75 text-base sm:text-lg mt-3 leading-relaxed">
-            Investigación e informes técnicos listos para revisar y entregar bajo tu marca. Sin contacto con tus clientes salvo que lo autorices.
-          </p>
-        </div>
-
-        <!-- 3 Packs individuales -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <article class="bg-obsidian-card rounded-2xl border border-white/10 p-6 sm:p-7 flex flex-col justify-between">
-            <div>
-              <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 class="font-serif font-semibold text-2xl text-white">Lead Research Pack</h3>
-                <span class="font-serif font-bold text-2xl text-terracotta">$160</span>
-              </div>
-              <p class="text-white/70 text-sm leading-relaxed mt-3">
-                Un lote de 100 prospectos B2B verificados según el sector y mercado acordados, con datos de contacto públicos y fuentes.
-              </p>
-            </div>
-            <button
-              type="button"
-              onclick="selectAgencyPack('Lead Research Pack ($160)')"
-              class="mt-6 w-full py-3 px-4 rounded-xl border border-white/20 hover:border-terracotta hover:text-terracotta text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
-            >
-              Seleccionar pack →
-            </button>
-          </article>
-
-          <article class="bg-obsidian-card rounded-2xl border border-white/10 p-6 sm:p-7 flex flex-col justify-between">
-            <div>
-              <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 class="font-serif font-semibold text-2xl text-white">Website Audit Pack</h3>
-                <span class="font-serif font-bold text-2xl text-terracotta">$100</span>
-              </div>
-              <p class="text-white/70 text-sm leading-relaxed mt-3">
-                Revisión básica de una URL pública por sitio, para cinco sitios; sin pruebas invasivas. Listo para presentar a prospectos.
-              </p>
-            </div>
-            <button
-              type="button"
-              onclick="selectAgencyPack('Website Audit Pack ($100)')"
-              class="mt-6 w-full py-3 px-4 rounded-xl border border-white/20 hover:border-terracotta hover:text-terracotta text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
-            >
-              Seleccionar pack →
-            </button>
-          </article>
-
-          <article class="bg-obsidian-card rounded-2xl border border-white/10 p-6 sm:p-7 flex flex-col justify-between">
-            <div>
-              <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 class="font-serif font-semibold text-2xl text-white">Implementación Web White-Label</h3>
-                <span class="font-serif font-bold text-2xl text-terracotta">Desde $250</span>
-              </div>
-              <p class="text-white/70 text-sm leading-relaxed mt-3">
-                Maquetación limpia o desarrollo WordPress a partir de tus diseños en Figma, con entrega lista para tu cliente final.
-              </p>
-            </div>
-            <button
-              type="button"
-              onclick="selectAgencyPack('Implementación Web White-Label')"
-              class="mt-6 w-full py-3 px-4 rounded-xl border border-white/20 hover:border-terracotta hover:text-terracotta text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
-            >
-              Consultar disponibilidad →
-            </button>
-          </article>
-        </div>
-
-        <!-- Bundle destacado con acento Lima -->
-        <div class="mt-8 rounded-2xl bg-obsidian-card border-2 border-terracotta/50 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <span class="inline-block px-2.5 py-0.5 rounded bg-terracotta/15 text-terracotta text-[11px] font-bold uppercase tracking-wider mb-2">
-              Ahorro combinado
-            </span>
-            <h3 class="font-serif font-semibold text-2xl sm:text-3xl text-white">Agency Growth Bundle · $235</h3>
-            <p class="text-white/75 text-sm sm:text-base mt-1">
-              100 prospectos investigados + 5 auditorías básicas.
-            </p>
-          </div>
-          <button
-            type="button"
-            onclick="selectAgencyBundle()"
-            class="px-6 py-4 rounded-xl bg-terracotta hover:bg-terracotta-dark text-obsidian font-bold text-sm transition-colors shrink-0 cursor-pointer"
-          >
-            Solicitar paquete →
-          </button>
-        </div>
-      </div>
-    </section>
+    <div class="hud-lower">
+      <div class="hud-wrap lower-layout">
+      <div class="lower-studio">
 
     <!-- =========================================================
          PROCESO EN 4 PASOS + SOBRE MÍ
          ========================================================= -->
     <section id="proceso" aria-labelledby="process-title" class="py-16 sm:py-24 px-4 sm:px-8 border-b border-line">
       <div class="max-w-7xl mx-auto">
-        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2">Cómo trabajo</p>
+        <p class="hud-section-label text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2"><span>04 /</span> Metodología <span class="hud-section-note">· Cómo trabajo</span></p>
         <h2 id="process-title" class="font-serif font-semibold text-3xl sm:text-5xl text-ink mb-10">
           Cuatro pasos hasta publicar.
         </h2>
@@ -914,7 +1594,7 @@
         </p>
 
         <!-- Bloque Sobre mí -->
-        <div id="sobre" class="mt-16 pt-16 border-t border-line">
+        <div id="sobre" class="about-studio mt-16 pt-16 border-t border-line">
           <p class="text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-4">Sobre mí</p>
           <div class="bg-paper rounded-2xl border border-line p-6 sm:p-10 flex flex-col sm:flex-row items-start sm:items-center gap-6 sm:gap-8 max-w-4xl">
             <img src="/img/jorman-bravo-profile.webp" alt="Jorman Bravo, desarrollador web independiente" width="1254" height="1254" loading="lazy" decoding="async" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover shrink-0">
@@ -941,6 +1621,8 @@
       </div>
     </section>
 
+      </div>
+      <div class="lower-contact">
     <!-- =========================================================
          FORMULARIO DE CONTACTO CON PRESUPUESTO ADJUNTO DINÁMICO
          ========================================================= -->
@@ -948,7 +1630,7 @@
       <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
 
         <!-- Izquierda: Explicación y Qué sucede después -->
-        <div class="lg:col-span-5 space-y-6">
+        <div class="contact-intro lg:col-span-5 space-y-6">
           <div>
             <p class="text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2">Contacto</p>
             <h2 class="font-serif font-semibold text-3xl sm:text-5xl text-ink">Cuéntame qué necesitas.</h2>
@@ -960,28 +1642,11 @@
             </p>
           </div>
 
-          <div class="bg-paper rounded-2xl border border-line p-6 space-y-4">
-            <h3 class="font-serif font-semibold text-xl text-ink">¿Qué sucede después?</h3>
-            <ol class="space-y-3.5 text-sm text-muted">
-              <li class="flex gap-3">
-                <span class="w-6 h-6 rounded-full bg-cream border border-line text-ink font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
-                <span><strong class="text-ink">Cuéntame sobre tu negocio.</strong> Reviso tus necesidades y el servicio seleccionado.</span>
-              </li>
-              <li class="flex gap-3">
-                <span class="w-6 h-6 rounded-full bg-cream border border-line text-ink font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
-                <span><strong class="text-ink">Recibe una propuesta por escrito.</strong> Acordamos alcance, precio y entregables antes de comenzar.</span>
-              </li>
-              <li class="flex gap-3">
-                <span class="w-6 h-6 rounded-full bg-cream border border-line text-ink font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
-                <span><strong class="text-ink">Tú decides si continuamos.</strong> Sin compromiso y sin necesidad de agendar una llamada.</span>
-              </li>
-            </ol>
-          </div>
         </div>
 
-        <!-- Derecha: Formulario completo -->
+        <!-- Formulario completo -->
         <form id="form" action="https://formspree.io/f/mkjredvr" method="post" accept-charset="UTF-8" class="lg:col-span-7 bg-paper rounded-2xl border border-line p-6 sm:p-8 shadow-sm space-y-5">
-          <label class="absolute -left-[9999px]" aria-hidden="true">Leave this field empty<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label>
+          <div class="absolute -left-[9999px]" aria-hidden="true"><label>Leave this field empty<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <label class="block">
               <span class="block text-xs font-bold uppercase tracking-wider text-ink mb-2">Nombre</span>
@@ -992,8 +1657,7 @@
                 minlength="2"
                 maxlength="80"
                 placeholder="Tu nombre"
-                class="w-full px-4 py-3 rounded-xl border border-line bg-cream/60 text-sm text-ink focus:outline-none focus:bg-paper focus:border-terracotta"
-              />
+                class="w-full px-4 py-3 rounded-xl border border-line bg-cream/60 text-sm text-ink focus:outline-none focus:bg-paper focus:border-terracotta">
               <small id="contact-error-name" hidden class="block text-xs text-red-600 mt-1"></small>
             </label>
 
@@ -1006,8 +1670,7 @@
                 minlength="2"
                 maxlength="100"
                 placeholder="Nombre de tu empresa"
-                class="w-full px-4 py-3 rounded-xl border border-line bg-cream/60 text-sm text-ink focus:outline-none focus:bg-paper focus:border-terracotta"
-              />
+                class="w-full px-4 py-3 rounded-xl border border-line bg-cream/60 text-sm text-ink focus:outline-none focus:bg-paper focus:border-terracotta">
               <small id="contact-error-business" hidden class="block text-xs text-red-600 mt-1"></small>
             </label>
 
@@ -1020,8 +1683,7 @@
                 required
                 maxlength="120"
                 placeholder="nombre@empresa.com"
-                class="w-full px-4 py-3 rounded-xl border border-line bg-cream/60 text-sm text-ink focus:outline-none focus:bg-paper focus:border-terracotta"
-              />
+                class="w-full px-4 py-3 rounded-xl border border-line bg-cream/60 text-sm text-ink focus:outline-none focus:bg-paper focus:border-terracotta">
               <small id="contact-error-email" hidden class="block text-xs text-red-600 mt-1"></small>
             </label>
 
@@ -1033,12 +1695,11 @@
                 required
                 class="w-full px-4 py-3 rounded-xl border border-line bg-cream/60 text-sm text-ink focus:outline-none focus:bg-paper focus:border-terracotta"
               >
-                <option value="Desarrollo web y WordPress">Desarrollo web y WordPress</option>
-                <option value="Automatizaciones empresariales">Automatizaciones empresariales</option>
-                <option value="Prospección comercial">Prospección comercial</option>
-                <option value="Auditorías digitales">Auditorías digitales</option>
-                <option value="Contenido digital">Contenido digital</option>
-                <option value="Soluciones de marca blanca">Soluciones de marca blanca (Agencias)</option>
+                <option value="" disabled hidden>Selecciona un servicio</option>
+                <option value="Desarrollo web y WordPress" selected>Desarrollo web</option>
+                <option value="Auditorías digitales">Auditorías web</option>
+                <option value="Automatizaciones empresariales">Automatización y bots</option>
+
               </select>
             </label>
 
@@ -1050,11 +1711,11 @@
                 class="w-full px-4 py-3 rounded-xl border border-line bg-cream/60 text-sm text-ink focus:outline-none focus:bg-paper focus:border-terracotta"
               >
                 <option value="">A definir según propuesta</option>
-                <option value="Landing express ($180)">Landing express ($180)</option>
-                <option value="Plan web Básico ($290)">Plan web Básico ($290)</option>
-                <option value="Plan web Profesional ($490)">Plan web Profesional ($490)</option>
-                <option value="Plan web Premium ($790)">Plan web Premium ($790)</option>
-                <option value="Agency Growth Bundle ($235)">Agency Growth Bundle ($235)</option>
+                <option value="Landing Express ($180)">Landing Express ($180)</option>
+                <option value="Sitio Corporativo ($290)">Sitio Corporativo ($290)</option>
+                <option value="Web Profesional ($490)">Web Profesional ($490)</option>
+
+
               </select>
             </label>
 
@@ -1072,6 +1733,9 @@
               <small id="contact-error-notes" hidden class="block text-xs text-red-600 mt-1"></small>
             </label>
           </div>
+
+          <button type="button" id="contact-attach-quote" onclick="attachQuoteToForm()"
+            class="border border-line bg-cream text-ink">Adjuntar al formulario</button>
 
           <!-- Área dinámica de Presupuesto Adjunto -->
           <div id="jb-quote-area" hidden class="rounded-xl bg-cream border border-terracotta/40 p-4 space-y-2">
@@ -1101,7 +1765,7 @@
               Tus datos se utilizan para atender tu solicitud. Formspree entrega el mensaje y la verificación ayuda a prevenir el spam.
             </p>
             <label class="flex items-start gap-2.5 text-xs text-ink cursor-pointer">
-              <input type="checkbox" name="privacy" value="yes" required class="mt-0.5 accent-terracotta" />
+              <input type="checkbox" name="privacy" value="yes" required class="mt-0.5 accent-terracotta">
               <span>He leído la información de privacidad y entiendo que mis datos se tratarán para atender mi solicitud.</span>
             </label>
             <small id="contact-error-privacy" hidden class="block text-xs text-red-600"></small>
@@ -1134,13 +1798,30 @@
             class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm leading-relaxed"
           ></div>
         </form>
+          <details class="hud-disclosure contact-next bg-paper rounded-2xl border border-line p-6 space-y-4">
+            <summary>¿Qué sucede después? <span aria-hidden="true">+</span></summary>
+            <ol class="space-y-3.5 text-sm text-muted">
+              <li class="flex gap-3">
+                <span class="w-6 h-6 rounded-full bg-cream border border-line text-ink font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                <span><strong class="text-ink">Cuéntame sobre tu negocio.</strong> Reviso tus necesidades y el servicio seleccionado.</span>
+              </li>
+              <li class="flex gap-3">
+                <span class="w-6 h-6 rounded-full bg-cream border border-line text-ink font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                <span><strong class="text-ink">Recibe una propuesta por escrito.</strong> Acordamos alcance, precio y entregables antes de comenzar.</span>
+              </li>
+              <li class="flex gap-3">
+                <span class="w-6 h-6 rounded-full bg-cream border border-line text-ink font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                <span><strong class="text-ink">Tú decides si continuamos.</strong> Sin compromiso y sin necesidad de agendar una llamada.</span>
+              </li>
+            </ol>
+          </details>
       </div>
     </section>
 
     <!-- =========================================================
          PREGUNTAS FRECUENTES (FAQ)
          ========================================================= -->
-    <section class="py-16 sm:py-24 px-4 sm:px-8">
+    <section class="hud-faq py-16 sm:py-24 px-4 sm:px-8">
       <div class="max-w-3xl mx-auto">
         <h2 class="font-serif font-semibold text-3xl sm:text-4xl text-ink mb-8">Preguntas frecuentes.</h2>
         <div id="faq" class="space-y-3">
@@ -1166,11 +1847,11 @@
 
           <details class="bg-paper rounded-xl border border-line p-5">
             <summary class="flex items-center justify-between gap-4 font-semibold text-ink cursor-pointer">
-              <span>¿Garantizas clientes o posiciones en Google?</span>
+              <span>¿Una auditoría garantiza mejores posiciones en Google?</span>
               <span class="faq-plus text-terracotta text-xl transition-transform">+</span>
             </summary>
             <p class="text-sm text-muted leading-relaxed mt-3 pt-3 border-t border-line">
-              No. Entrego investigación y recomendaciones; las ventas y el posicionamiento dependen de factores externos.
+              La auditoría identifica problemas y prioriza mejoras. Las posiciones también dependen de factores externos, incluidos los cambios en los buscadores.
             </p>
           </details>
 
@@ -1196,13 +1877,17 @@
         </div>
       </div>
     </section>
+      </div>
+      </div>
+    </div>
 
   </main>
 
   <!-- =========================================================
        FOOTER
        ========================================================= -->
-  <footer class="bg-cream-alt border-t border-line py-10 px-4 sm:px-8 text-xs text-muted">
+  <footer class="hud-footer bg-cream-alt border-t border-line py-10 px-4 sm:px-8 text-xs text-muted">
+    <div class="hud-wrap footer-layout">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
       <span class="font-semibold text-ink">© 2026 JB Studios · Jorman Bravo</span>
       <span>Estudio digital independiente · Venezuela · Trabajo remoto</span>
@@ -1216,6 +1901,7 @@
       <a href="#servicios" class="hover:text-ink">Detalles del desarrollo web</a>
       <a href="https://www.freelancer.es/u/Jormanbm" target="_blank" rel="noopener" class="hover:text-ink">Freelancer</a>
       <a href="https://www.workana.com/freelancer/8dcdf0132579d745c3b581b075f9bce9" target="_blank" rel="noopener" class="hover:text-ink">Workana</a>
+    </div>
     </div>
   </footer>
 
@@ -1295,7 +1981,7 @@
         category: 'Servicios Profesionales',
         filterKey: 'servicios',
         summary: 'Asesoría fiscal y laboral: tarifas transparentes y formulario guiado que señala qué documentación falta.',
-        highlights: ['Tarifas claras', 'Validación guiada', 'Alta conversión B2B'],
+        highlights: ['Tarifas claras', 'Validación guiada', 'Formulario de consulta'],
         builderBiz: 'Servicios profesionales'
       },
       {
@@ -1382,15 +2068,15 @@
     }
 
     const FILTER_CATEGORIES = [
-      { key: 'all', label: 'View all' },
-      { key: 'reservas', label: 'Manage bookings' },
-      { key: 'hosteleria', label: 'Show my menu' },
-      { key: 'comercio', label: 'Show products' },
-      { key: 'servicios', label: 'Present services' }
+      { key: 'all', label: 'Ver todo' },
+      { key: 'reservas', label: 'Gestionar citas' },
+      { key: 'hosteleria', label: 'Mostrar mi carta' },
+      { key: 'comercio', label: 'Mostrar productos' },
+      { key: 'servicios', label: 'Presentar servicios' }
     ];
 
     let activeFilter = 'all';
-    let currentProjectIndex = 0;
+    let currentProjectIndex = PROJECTS.findIndex(project => project.id === 'hearth-and-crumb');
 
     function getFilteredProjects() {
       return activeFilter === 'all'
@@ -1513,10 +2199,7 @@
 
       document.getElementById('sp-case-quote').onclick = () => {
         caseDialog.close();
-        if (project.builderBiz) {
-          selectedBusinessType = project.builderBiz;
-          renderBuilder();
-        }
+        setBuilderService('web');
       };
 
       caseDialog.showModal();
@@ -1531,165 +2214,174 @@
     // 2. COMPARADOR DE 3 NIVELES (#planes)
     // ---------------------------------------------------------
     const CATALOG = {
-      web: {
-        label: 'Desarrollo web',
-        note: 'Todos los planes web incluyen código limpio, diseño responsivo y entrega lista para publicar.',
-        plans: [
+      "web": {
+        "label": "Desarrollo web",
+        "serviceValue": "Desarrollo web y WordPress",
+        "note": "Todos los planes incluyen diseño adaptado a móvil, certificado de seguridad (HTTPS) y entrega lista para publicar.",
+        "plans": [
           {
-            name: 'Landing express',
-            price: '$180',
-            badge: '5 días hábiles',
-            desc: 'Una página enfocada en presentar una oferta clara y captar contactos.',
-            features: ['Diseño a medida en 1 página', 'Formulario con validación estricta', 'SEO técnico base + HTTPS', 'Garantía de 15 días'],
-            planValue: 'Landing express ($180)'
+            "name": "Landing Express",
+            "price": "$180",
+            "badge": "ENTREGA EN 5 DÍAS",
+            "featured": false,
+            "desc": "Una página de ventas enfocada en presentar tu oferta y convertir visitas en clientes.",
+            "features": [
+              "Diseño a medida en 1 sola página",
+              "Botón directo a WhatsApp y formulario",
+              "Optimización de velocidad y móvil",
+              "15 días de soporte post-entrega"
+            ],
+            "planValue": "Landing Express ($180)",
+            "id": "landing",
+            "timeline": "Plazo orientativo: 5 días hábiles"
           },
           {
-            name: 'Plan web Básico',
-            price: '$290',
-            badge: 'Más elegido',
-            featured: true,
-            desc: 'Sitio completo de hasta 4 secciones o páginas para negocios consolidados.',
-            features: ['Hasta 4 páginas estructuradas', 'Optimización móvil y velocidad', 'Primer mes Cuidado (1 h) incluido', 'Garantía de corrección de entrega'],
-            planValue: 'Plan web Básico ($290)'
+            "name": "Sitio Corporativo",
+            "price": "$290",
+            "badge": "MÁS ELEGIDO",
+            "featured": true,
+            "desc": "Web completa de hasta 4 páginas independientes para negocios que buscan presencia sólida.",
+            "features": [
+              "Hasta 4 páginas (Inicio, Servicios, Nosotros, Contacto)",
+              "Diseño responsivo adaptado a móvil",
+              "Integración con redes sociales y WhatsApp",
+              "30 días de ajustes menores incluidos"
+            ],
+            "planValue": "Sitio Corporativo ($290)",
+            "id": "basico",
+            "timeline": "Plazo orientativo: 8–10 días hábiles"
           },
           {
-            name: 'Plan web Profesional',
-            price: '$490',
-            badge: 'Catálogo / Reservas',
-            desc: 'Sitio ampliado con flujos interactivos, catálogo o reservas simuladas/conectadas.',
-            features: ['Hasta 7 páginas o módulos', 'Panel o flujo interactivo a medida', 'Primer mes Activo (2 h) incluido', 'Garantía completa de 30 días'],
-            planValue: 'Plan web Profesional ($490)'
+            "name": "Web Profesional",
+            "price": "$490",
+            "badge": "CATÁLOGO O RESERVAS",
+            "featured": false,
+            "desc": "Sitio ampliado con una funcionalidad clave para vender productos o agendar citas.",
+            "features": [
+              "Hasta 7 páginas o secciones internas",
+              "Catálogo autoadministrable O sistema de reservas",
+              "Flujo de pedido o cita conectado a WhatsApp/Calendario",
+              "30 días de soporte prioritario incluido"
+            ],
+            "planValue": "Web Profesional ($490)",
+            "id": "profesional",
+            "timeline": "Plazo orientativo: 10–14 días hábiles"
           }
         ]
       },
-      automation: {
-        label: 'Automatización',
-        note: 'Conectamos formularios, hojas de cálculo, correo y avisos internos sin cuotas ocultas.',
-        plans: [
+      "audit": {
+        "label": "Auditorías",
+        "serviceValue": "Auditorías digitales",
+        "note": "Revisión manual y técnica redactada en lenguaje claro, sin tecnicismos innecesarios.",
+        "plans": [
           {
-            name: 'Flujo Esencial',
-            price: '$180',
-            badge: 'Rápido',
-            desc: 'Captura de leads desde tu web con validación y notificación inmediata.',
-            features: ['1 flujo automatizado', 'Registro ordenado en Google Sheets / CRM', 'Aviso instantáneo por correo', 'Guía de operación'],
-            planValue: 'Automatización Esencial ($180)'
+            "name": "Revisión Express",
+            "price": "$30",
+            "badge": "1 PÁGINA",
+            "featured": false,
+            "desc": "Diagnóstico rápido de diseño, velocidad móvil y claridad comercial.",
+            "features": [
+              "Análisis de 1 URL clave",
+              "Top 5 mejoras prioritarias para vender más",
+              "Revisión de enlaces y formularios",
+              "Entrega en 48 horas"
+            ],
+            "planValue": "Revisión Express ($30)",
+            "id": "express",
+            "timeline": "Entrega en 48 horas"
           },
           {
-            name: 'Flujo Operativo',
-            price: '$320',
-            badge: 'Recomendado',
-            featured: true,
-            desc: 'Automatización de pedidos, citas o presupuestos con respuestas automáticas.',
-            features: ['Hasta 3 flujos conectados', 'Generación de resumen o PDF', 'Validación y control de duplicados', 'Soporte 30 días'],
-            planValue: 'Automatización Operativa ($320)'
+            "name": "Auditoría Completa",
+            "price": "$75",
+            "badge": "MÁS ELEGIDO",
+            "featured": true,
+            "desc": "Evaluación integral de estructura, rendimiento técnico y experiencia de usuario.",
+            "features": [
+              "Análisis de hasta 5 páginas del sitio",
+              "Auditoría de velocidad, móvil y SEO base",
+              "Plan de acción ordenado por impacto",
+              "Informe PDF claro listo para ejecutar"
+            ],
+            "planValue": "Auditoría Completa ($75)",
+            "id": "completa",
+            "timeline": "Plazo a confirmar según el alcance"
           },
           {
-            name: 'Sistema a Medida',
-            price: '$540',
-            badge: 'Integral',
-            desc: 'Panel interno ligero + automatizaciones administrativas conectadas.',
-            features: ['Panel de gestión personalizado', 'Integración multi-canal', 'Documentación técnica completa', 'Soporte prioritario 60 días'],
-            planValue: 'Sistema a Medida ($540)'
+            "name": "Auditoría + Corrección",
+            "price": "$160",
+            "badge": "LLAVE EN MANO",
+            "featured": false,
+            "desc": "Detectamos los cuellos de botella de tu web y aplicamos las mejoras directamente.",
+            "features": [
+              "Informe técnico completo incluido",
+              "Implementación directa de mejoras clave",
+              "Optimización de velocidad y formularios",
+              "15 días de verificación post-cambios"
+            ],
+            "planValue": "Auditoría + Corrección ($160)",
+            "id": "correccion",
+            "timeline": "Plazo a confirmar según el alcance"
           }
         ]
       },
-      lead: {
-        label: 'Prospección B2B',
-        note: 'Entrega en hoja estructurada lista para importar, con fuentes públicas verificables.',
-        plans: [
+      "automation": {
+        "label": "Automatización y bots",
+        "serviceValue": "Automatizaciones empresariales",
+        "note": "Conectamos tus herramientas actuales sin cuotas ocultas de mantenimiento por nuestra parte.",
+        "plans": [
           {
-            name: 'Lote Inicial',
-            price: '$75',
-            badge: '50 leads',
-            desc: '50 prospectos investigados manualmente según tu cliente ideal.',
-            features: ['50 empresas/contactos filtrados', 'Web, correo público y redes', '2 borradores de primer contacto', 'Entrega en 3–4 días'],
-            planValue: 'Prospección 50 leads ($75)'
+            "name": "Bot Recepcionista / Leads",
+            "price": "$180",
+            "badge": "ATENCIÓN RÁPIDA",
+            "featured": false,
+            "desc": "Captura y responde consultas de clientes automáticamente 24/7.",
+            "features": [
+              "Bot de respuestas frecuentes o captura web",
+              "Envío ordenado de contactos a Google Sheets o correo",
+              "Notificación instantánea al recibir un cliente",
+              "Guía básica de uso incluida"
+            ],
+            "planValue": "Bot Recepcionista / Leads ($180)",
+            "id": "recepcionista",
+            "timeline": "Plazo a confirmar según el alcance"
           },
           {
-            name: 'Lote Crecimiento',
-            price: '$140',
-            badge: '100 leads',
-            featured: true,
-            desc: '100 prospectos segmentados con notas de oportunidad por cada cuenta.',
-            features: ['100 prospectos investigados', 'Observación rápida de su web actual', '3 secuencias de correo comercial', 'Formato CSV / Google Sheets'],
-            planValue: 'Prospección 100 leads ($140)'
+            "name": "Flujo de Citas o Pedidos",
+            "price": "$320",
+            "badge": "MÁS ELEGIDO",
+            "featured": true,
+            "desc": "Automatiza agendamientos, cotizaciones o pedidos sin intervención manual.",
+            "features": [
+              "Hasta 3 flujos conectados (ej. WhatsApp + Calendario + Sheets)",
+              "Respuestas y confirmaciones automáticas",
+              "Generación de resumen de pedido o cita",
+              "30 días de soporte y ajustes"
+            ],
+            "planValue": "Flujo de Citas o Pedidos ($320)",
+            "id": "flujo",
+            "timeline": "Plazo a confirmar según el alcance"
           },
           {
-            name: 'Lote Escala',
-            price: '$260',
-            badge: '200 leads',
-            desc: 'Investigación profunda para campañas outbound sostenidas.',
-            features: ['200 prospectos verificados', 'Segmentación por sub-nicho', 'Mensajes personalizados por segmento', 'Revisión de calidad garantizada'],
-            planValue: 'Prospección 200 leads ($260)'
-          }
-        ]
-      },
-      audit: {
-        label: 'Auditorías',
-        note: 'Revisión manual y técnica no invasiva, redactada en lenguaje claro y accionable.',
-        plans: [
-          {
-            name: 'Revisión Express',
-            price: '$30',
-            badge: '1 URL',
-            desc: 'Diagnóstico rápido de claridad comercial, móvil y velocidad básica.',
-            features: ['Análisis de 1 página clave', 'Lista de 5 mejoras prioritarias', 'Checklist de confianza y conversión', 'Entrega en 48 h'],
-            planValue: 'Auditoría Express ($30)'
-          },
-          {
-            name: 'Auditoría Completa',
-            price: '$75',
-            badge: 'Sitio completo',
-            featured: true,
-            desc: 'Evaluación integral de estructura, SEO técnico base, accesibilidad y copy.',
-            features: ['Hasta 5 páginas analizadas', 'Revisión de formularios y rendimiento', 'Plan de acción ordenado por impacto', 'Informe PDF listo para ejecutar'],
-            planValue: 'Auditoría Completa ($75)'
-          },
-          {
-            name: 'Auditoría + Implementación',
-            price: '$160',
-            badge: 'Llave en mano',
-            desc: 'Detectamos los cuellos de botella y aplicamos las correcciones principales.',
-            features: ['Informe técnico completo', 'Corrección directa de hallazgos clave', 'Verificación post-cambios', 'Soporte 15 días'],
-            planValue: 'Auditoría + Implementación ($160)'
-          }
-        ]
-      },
-      content: {
-        label: 'Contenido digital',
-        note: 'Sin permanencia. Ideal para mantener presencia profesional sin improvisar cada semana.',
-        plans: [
-          {
-            name: 'Presencia Base',
-            price: '$75/mes',
-            badge: 'Mensual',
-            desc: '6 publicaciones, 6 historias y textos comerciales listos para publicar.',
-            features: ['6 piezas gráficas + copy', '6 historias adaptadas', 'Calendario editorial mensual', '1 ronda de ajustes'],
-            planValue: 'Contenido Base ($75/mes)'
-          },
-          {
-            name: 'Presencia Activa',
-            price: '$135/mes',
-            badge: 'Más elegido',
-            featured: true,
-            desc: '12 publicaciones y 12 historias enfocadas en autoridad y conversión.',
-            features: ['12 publicaciones + carruseles', '12 historias con llamados a acción', 'Textos orientados a venta', '2 rondas de ajustes'],
-            planValue: 'Contenido Activo ($135/mes)'
-          },
-          {
-            name: 'Contenido + Web',
-            price: '$195/mes',
-            badge: 'Integral',
-            desc: 'Gestión de piezas sociales más artículos o actualizaciones mensuales en tu web.',
-            features: ['12 publicaciones + 12 historias', '2 artículos SEO o casos de estudio', 'Actualización mensual en tu web', 'Prioridad de entrega'],
-            planValue: 'Contenido + Web ($195/mes)'
+            "name": "Sistema a Medida",
+            "price": "$540",
+            "badge": "OPERACIÓN COMPLETA",
+            "featured": false,
+            "desc": "Integración avanzada entre tu web, CRM, bases de datos y canales de atención.",
+            "features": [
+              "Flujos multi-canal personalizados",
+              "Conexión con APIs y herramientas internas",
+              "Panel ligero o base de datos estructurada",
+              "60 días de soporte prioritario"
+            ],
+            "planValue": "Sistema a Medida ($540)",
+            "id": "sistema",
+            "timeline": "Plazo a confirmar según el alcance"
           }
         ]
       }
     };
 
     let activeCatalogKey = 'web';
-    let highlightedPlanIndex = null;
 
     function renderCatalogTabs() {
       const tabsEl = document.getElementById('planTabs');
@@ -1699,6 +2391,8 @@
           <button
             type="button"
             onclick="selectCatalogTab('${key}')"
+            aria-controls="planGrid"
+            aria-pressed="${active}"
             class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
               active
                 ? 'bg-ink text-cream shadow-xs'
@@ -1716,8 +2410,8 @@
       const gridEl = document.getElementById('planGrid');
       document.getElementById('planNote').textContent = data.note;
 
-      gridEl.innerHTML = data.plans.map((plan, idx) => {
-        const isHighlighted = highlightedPlanIndex === idx || (highlightedPlanIndex === null && plan.featured);
+      gridEl.innerHTML = data.plans.map(plan => {
+        const isHighlighted = plan.featured;
         return `
           <article class="rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-all ${
             isHighlighted
@@ -1725,12 +2419,7 @@
               : 'bg-paper border border-line'
           }">
             <div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold uppercase tracking-wider ${isHighlighted ? 'text-terracotta' : 'text-muted'}">
-                  ${plan.badge}
-                </span>
-                ${isHighlighted ? '<span class="px-2 py-0.5 rounded bg-terracotta/10 text-terracotta text-[10px] font-bold uppercase">Recomendado</span>' : ''}
-              </div>
+              <span class="plan-eyebrow ${isHighlighted ? 'plan-badge' : 'text-muted'}">${plan.badge}</span>
               <h3 class="font-serif font-semibold text-2xl text-ink mt-2">${plan.name}</h3>
               <p class="font-serif font-bold text-3xl text-ink mt-2">${plan.price}</p>
               <p class="text-xs sm:text-sm text-muted leading-relaxed mt-2">${plan.desc}</p>
@@ -1756,208 +2445,423 @@
       }).join('');
     }
 
-    function selectCatalogTab(key, highlightIdx = null) {
+    function selectCatalogTab(key) {
       activeCatalogKey = key;
-      highlightedPlanIndex = highlightIdx;
       renderCatalogTabs();
       renderCatalogGrid();
     }
 
-    // Selector de objetivo "¿Qué necesita tu negocio?"
-    document.getElementById('goal').addEventListener('change', (e) => {
-      const [catKey, idxStr] = e.target.value.split(':');
-      const idx = Number(idxStr);
-      selectCatalogTab(catKey, idx);
-      const chosenPlan = CATALOG[catKey].plans[idx];
-      document.getElementById('goal-status').textContent = `Sugerencia destacada: ${chosenPlan.name} (${chosenPlan.price}).`;
-    });
-
     function choosePlanFromCatalog(planLabel) {
-      const planSelect = document.getElementById('planSelect');
-      let found = false;
-      for (const opt of planSelect.options) {
-        if (opt.value === planLabel) {
-          planSelect.value = planLabel;
-          found = true;
-          break;
-        }
-      }
-      if (!found) {
-        const newOpt = new Option(planLabel, planLabel, true, true);
-        planSelect.add(newOpt);
-      }
+      const plan = CATALOG[activeCatalogKey].plans.find(item => item.planValue === planLabel);
+      if (!plan) return;
+      setBuilderService(activeCatalogKey, plan.id);
+      prefillContact(CATALOG[activeCatalogKey].serviceValue, planLabel);
       document.getElementById('contacto').scrollIntoView({ behavior: 'smooth' });
-      showToast(`Plan "${planLabel}" seleccionado en el formulario.`);
+      const selectedLabel = portfolioText(planLabel);
+      showToast(contactText(`Plan "${selectedLabel}" seleccionado en el formulario.`, `Plan "${selectedLabel}" selected in the form.`));
     }
 
     // ---------------------------------------------------------
     // 3. CONFIGURADOR INTERACTIVO DE PROYECTO (#configurar)
     // ---------------------------------------------------------
-    const BUSINESS_TYPES = [
-      'Negocio local con citas',
-      'Hostelería / Café / Panadería',
-      'Comercio / Tienda online',
-      'Servicios profesionales',
-      'Agencia / Consultora',
-      'Otro proyecto'
+    const ADDONS = {
+      "web": [
+        {
+          "id": "bilingue",
+          "name": "Versión bilingüe (ES / EN)",
+          "price": 75,
+          "desc": "Tu web disponible en español e inglés."
+        },
+        {
+          "id": "reservas",
+          "name": "Flujo de reservas / citas",
+          "price": 90,
+          "desc": "Permite elegir servicio, fecha y hora."
+        },
+        {
+          "id": "catalogo",
+          "name": "Catálogo autoadministrable",
+          "price": 80,
+          "desc": "Edita tus productos, precios y categorías."
+        },
+        {
+          "id": "automatizacion",
+          "name": "Automatización de leads a Sheets/CRM",
+          "price": 85,
+          "desc": "Guarda las consultas y recibe avisos automáticos."
+        },
+        {
+          "id": "copy",
+          "name": "Redacción comercial (Copy)",
+          "price": 65,
+          "desc": "Textos claros para presentar tu oferta."
+        },
+        {
+          "id": "auditoria",
+          "name": "Auditoría SEO y velocidad extra",
+          "price": 45,
+          "desc": "Revisa la velocidad y la visibilidad en buscadores."
+        }
+      ],
+      "audit": [
+        {
+          "id": "competidores",
+          "name": "Análisis de 3 competidores directos",
+          "price": 35,
+          "desc": "Compara tu web con tres negocios de tu sector."
+        },
+        {
+          "id": "implementacion",
+          "name": "Implementación directa de mejoras",
+          "price": 85,
+          "desc": "Aplica las mejoras detectadas en la auditoría.",
+          "includedIn": "correccion"
+        }
+      ],
+      "automation": [
+        {
+          "id": "whatsapp",
+          "name": "Integración con WhatsApp Business",
+          "price": 90,
+          "desc": "Conecta las consultas y respuestas de tu negocio."
+        },
+        {
+          "id": "calendar",
+          "name": "Agendamiento en Google Calendar",
+          "price": 60,
+          "desc": "Crea citas y confirmaciones en tu calendario."
+        },
+        {
+          "id": "crm",
+          "name": "Conexión con CRM o Google Sheets",
+          "price": 50,
+          "desc": "Organiza los datos de clientes y solicitudes."
+        },
+        {
+          "id": "documentos",
+          "name": "Base de conocimiento documental (PDFs/Catálogo)",
+          "price": 70,
+          "desc": "Usa tus documentos para responder consultas."
+        }
+      ]
+    };
+
+    const MONTHLY_USAGE = [
+      {
+        "id": "low",
+        "price": 2,
+        "label": "Uso bajo (~100 consultas/mes): ~$2/mes"
+      },
+      {
+        "id": "medium",
+        "price": 10,
+        "label": "Uso medio (~500 consultas/mes): ~$10/mes"
+      },
+      {
+        "id": "high",
+        "price": 25,
+        "label": "Uso alto (~2.000 consultas/mes): ~$25/mes"
+      }
     ];
 
-    const BASE_PLANS = [
-      { id: 'landing', name: 'Landing express', price: 180, days: '5 días hábiles', desc: '1 página enfocada en conversión rápida.' },
-      { id: 'basico', name: 'Plan web Básico', price: 290, days: '8–10 días hábiles', desc: 'Sitio completo de hasta 4 páginas.' },
-      { id: 'profesional', name: 'Plan web Profesional', price: 490, days: '10–14 días hábiles', desc: 'Hasta 7 páginas + flujo interactivo.' },
-      { id: 'premium', name: 'Plan web Premium', price: 790, days: '14–18 días hábiles', desc: 'Sistema completo, panel y automatización.' }
+    const MAINTENANCE_PLANS = [
+      {
+        "id": "none",
+        "price": 0,
+        "label": "Sin mantenimiento ($0/mes)"
+      },
+      {
+        "id": "care",
+        "price": 25,
+        "label": "Cuidado — 1h/mes ajustes ($25/mes)"
+      },
+      {
+        "id": "active",
+        "price": 45,
+        "label": "Activo — 2h/mes mejoras ($45/mes)"
+      },
+      {
+        "id": "growth",
+        "price": 80,
+        "label": "Crecimiento — 4h/mes prioritario ($80/mes)"
+      }
     ];
 
-    const ADDONS = [
-      { id: 'bilingue', name: 'Versión bilingüe (ES / EN)', price: 75, desc: 'Estructura completa en español e inglés.' },
-      { id: 'reservas', name: 'Flujo de reservas / citas', price: 90, desc: 'Selector de servicio, horario y confirmación.' },
-      { id: 'automatizacion', name: 'Automatización de leads', price: 85, desc: 'Envío ordenado a Sheets/CRM + avisos.' },
-      { id: 'copy', name: 'Redacción comercial (Copy)', price: 65, desc: 'Textos claros enfocados en venta.' },
-      { id: 'catalogo', name: 'Catálogo interactivo con filtros', price: 80, desc: 'Fichas, categorías y pedido por WhatsApp.' },
-      { id: 'auditoria', name: 'Auditoría SEO y velocidad extra', price: 45, desc: 'Informe técnico detallado previo al lanzamiento.' }
-    ];
+    const WHATSAPP_NUMBER = '584242015800';
 
-    let selectedBusinessType = BUSINESS_TYPES[0];
+    const BASE_PLANS = Object.fromEntries(
+      Object.entries(CATALOG).map(([key, service]) => [key, service.plans])
+    );
+
+    let selectedServiceKey = 'web';
     let selectedBasePlanId = 'basico';
     let selectedAddonIds = new Set();
+    let selectedMonthlyUsage = '';
+    let selectedMaintenanceId = 'none';
+    let copyFeedbackTimer;
 
-    function renderBuilder() {
-      // 1. Tipos de negocio
-      document.getElementById('builder-business-types').innerHTML = BUSINESS_TYPES.map(biz => {
-        const active = biz === selectedBusinessType;
-        return `
-          <button
-            type="button"
-            onclick="setBuilderBiz('${biz}')"
-            class="p-3 rounded-xl border text-left text-xs font-semibold transition-all cursor-pointer ${
-              active
-                ? 'border-terracotta bg-terracotta/8 text-terracotta'
-                : 'border-line bg-cream/60 text-ink hover:border-ink'
-            }"
-          >
-            ${biz}
-          </button>
-        `;
-      }).join('');
-
-      // 2. Planes base
-      document.getElementById('builder-base-plans').innerHTML = BASE_PLANS.map(plan => {
-        const active = plan.id === selectedBasePlanId;
-        return `
-          <button
-            type="button"
-            onclick="setBuilderBase('${plan.id}')"
-            class="p-4 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-              active
-                ? 'border-terracotta bg-terracotta/8 ring-1 ring-terracotta'
-                : 'border-line bg-cream/60 hover:border-ink'
-            }"
-          >
-            <div class="flex flex-wrap items-baseline justify-between gap-2">
-              <span class="font-bold text-sm text-ink">${plan.name}</span>
-              <span class="font-serif font-bold text-xl text-terracotta">$${plan.price}</span>
-            </div>
-            <p class="text-xs text-muted mt-1.5">${plan.desc}</p>
-          </button>
-        `;
-      }).join('');
-
-      // 3. Extras opcionales
-      document.getElementById('builder-addons').innerHTML = ADDONS.map(addon => {
-        const checked = selectedAddonIds.has(addon.id);
-        return `
-          <button
-            type="button"
-            onclick="toggleBuilderAddon('${addon.id}')"
-            class="p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-start justify-between gap-3 ${
-              checked
-                ? 'border-ink bg-ink text-cream'
-                : 'border-line bg-cream/60 text-ink hover:border-ink'
-            }"
-          >
-            <div>
-              <span class="block text-xs font-bold">${addon.name}</span>
-              <span class="block text-[11px] mt-0.5 ${checked ? 'text-white/75' : 'text-muted'}">${addon.desc}</span>
-            </div>
-            <span class="text-xs font-bold shrink-0 ${checked ? 'text-terracotta' : 'text-terracotta'}">
-              +$${addon.price}
-            </span>
-          </button>
-        `;
-      }).join('');
-
-      updateBuilderSummary();
+    function portfolioText(value) {
+      return window.jbTranslateText?.(value) ?? value;
     }
 
-    function setBuilderBiz(biz) {
-      selectedBusinessType = biz;
+    function getBuilderEstimate() {
+      const service = CATALOG[selectedServiceKey];
+      const base = BASE_PLANS[selectedServiceKey].find(plan => plan.id === selectedBasePlanId);
+      const addons = ADDONS[selectedServiceKey].filter(addon =>
+        selectedAddonIds.has(addon.id) && addon.includedIn !== selectedBasePlanId
+      );
+      const initialTotal = Number(base.price.slice(1)) + addons.reduce((total, addon) => total + addon.price, 0);
+      const monthlyUsage = selectedServiceKey === 'automation'
+        ? MONTHLY_USAGE.find(usage => usage.id === selectedMonthlyUsage)
+        : undefined;
+      const maintenance = selectedServiceKey === 'audit'
+        ? MAINTENANCE_PLANS[0]
+        : MAINTENANCE_PLANS.find(plan => plan.id === selectedMaintenanceId);
+      const monthlyTotal = maintenance.price + (monthlyUsage?.price || 0);
+      return { service, base, addons, initialTotal, monthlyUsage, maintenance, monthlyTotal };
+    }
+
+    function renderBuilder() {
+      const focusedId = document.activeElement.id;
+      const buttons = Object.entries(CATALOG).map(([key, service]) => {
+        const active = key === selectedServiceKey;
+        return `
+          <button type="button" id="builder-service-${key}" data-service="${key}"
+            onclick="setBuilderService('${key}')" aria-pressed="${active}"
+            aria-controls="builder-base-plans builder-addons builder-monthly-panel"
+            class="builder-service border text-left text-xs font-semibold ${active
+              ? 'border-terracotta bg-terracotta/8 text-terracotta'
+              : 'border-line bg-cream/60 text-ink hover:border-ink'}">
+            ${service.label}
+          </button>
+        `;
+      });
+      document.getElementById('builder-services').innerHTML = buttons.join('');
+
+      document.getElementById('builder-base-plans').innerHTML = BASE_PLANS[selectedServiceKey].map(plan => {
+        const active = plan.id === selectedBasePlanId;
+        return `
+          <button type="button" id="builder-plan-${plan.id}" data-plan="${plan.id}"
+            onclick="setBuilderBase('${plan.id}')" aria-pressed="${active}"
+            class="border text-left flex flex-col justify-between ${active
+              ? 'border-terracotta bg-terracotta/8 ring-1 ring-terracotta'
+              : 'border-line bg-cream/60 text-ink hover:border-ink'}">
+            <span class="builder-plan-name font-bold text-sm text-ink">${plan.name}</span>
+            <span class="builder-plan-price font-bold text-xl text-terracotta">${plan.price}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('builder-addons').innerHTML = ADDONS[selectedServiceKey].map(addon => {
+        const included = addon.includedIn === selectedBasePlanId;
+        const checked = selectedAddonIds.has(addon.id) && !included;
+        return `
+          <button type="button" id="builder-addon-${addon.id}" data-addon="${addon.id}"
+            onclick="toggleBuilderAddon('${addon.id}')" aria-pressed="${checked}"
+            ${included ? 'disabled' : ''}
+            class="border text-left flex items-start justify-between gap-3 ${checked
+              ? 'border-ink bg-ink text-cream'
+              : 'border-line bg-cream/60 text-ink hover:border-ink'}">
+            <span>
+              <span class="block text-xs font-bold">${addon.name}</span>
+              <span class="block text-[11px] mt-0.5 ${checked ? 'text-white/75' : 'text-muted'}">${included ? 'Incluido en este plan' : addon.desc}</span>
+            </span>
+            <span class="builder-addon-price text-xs font-bold text-terracotta">${included ? '✓' : '+$' + addon.price}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('builder-monthly-panel').hidden = selectedServiceKey === 'audit';
+      document.getElementById('builder-ai-options').hidden = selectedServiceKey !== 'automation';
+      document.getElementById('builder-maintenance').value = selectedMaintenanceId;
+      document.getElementById('builder-monthly-usage').value = selectedMonthlyUsage;
+      updateBuilderSummary();
+
+      if (!document.getElementById('jb-quote-area').hidden) writeBuilderQuote();
+      document.getElementById(focusedId)?.focus({ preventScroll: true });
+    }
+
+    function setBuilderService(key, planId) {
+      if (!BASE_PLANS[key] || (selectedServiceKey === key && !planId)) return;
+      const plan = BASE_PLANS[key].find(item => item.id === planId)
+        || BASE_PLANS[key].find(item => item.featured);
+      selectedServiceKey = key;
+      selectedBasePlanId = plan.id;
+      selectedAddonIds.clear();
+      selectedMonthlyUsage = '';
+      selectedMaintenanceId = 'none';
       renderBuilder();
     }
 
     function setBuilderBase(id) {
+      if (!BASE_PLANS[selectedServiceKey].some(plan => plan.id === id)) return;
       selectedBasePlanId = id;
+      ADDONS[selectedServiceKey].forEach(addon => {
+        if (addon.includedIn === id) selectedAddonIds.delete(addon.id);
+      });
       renderBuilder();
     }
 
     function toggleBuilderAddon(id) {
-      if (selectedAddonIds.has(id)) {
-        selectedAddonIds.delete(id);
-      } else {
-        selectedAddonIds.add(id);
-      }
+      const addon = ADDONS[selectedServiceKey].find(item => item.id === id);
+      if (!addon || addon.includedIn === selectedBasePlanId) return;
+      if (selectedAddonIds.has(id)) selectedAddonIds.delete(id);
+      else selectedAddonIds.add(id);
       renderBuilder();
     }
 
-    function preselectBuilderCategory(cat) {
-      if (cat === 'automation') {
-        selectedAddonIds.add('automatizacion');
-        renderBuilder();
+    document.getElementById('builder-monthly-usage').addEventListener('change', event => {
+      selectedMonthlyUsage = event.target.value;
+      renderBuilder();
+    });
+
+    document.getElementById('builder-maintenance').addEventListener('change', event => {
+      selectedMaintenanceId = event.target.value;
+      renderBuilder();
+    });
+
+    function money(amount) {
+      return '$' + (Number.isInteger(amount) ? amount : amount.toFixed(2));
+    }
+
+    function getPaymentTerms(estimate) {
+      if (selectedServiceKey === 'audit' && ['express', 'completa'].includes(estimate.base.id)) {
+        return portfolioText('Pago único al iniciar');
       }
+      const installment = money(estimate.initialTotal / 2);
+      return contactText(
+        '50% al iniciar (' + installment + ') y 50% al entregar (' + installment + ')',
+        '50% at the start (' + installment + ') and 50% on delivery (' + installment + ')'
+      );
+    }
+
+    function getMonthlyTotalLabel(estimate) {
+      if (selectedServiceKey === 'audit') return portfolioText('No aplica');
+      return (estimate.monthlyUsage ? '~' : '') + money(estimate.monthlyTotal) + portfolioText('/mes');
     }
 
     function updateBuilderSummary() {
-      const base = BASE_PLANS.find(p => p.id === selectedBasePlanId);
-      const chosenAddons = ADDONS.filter(a => selectedAddonIds.has(a.id));
-      const total = base.price + chosenAddons.reduce((acc, a) => acc + a.price, 0);
+      const estimate = getBuilderEstimate();
+      document.getElementById('summary-biz').textContent = portfolioText(estimate.service.label);
+      document.getElementById('summary-base').textContent = portfolioText(estimate.base.planValue);
+      document.getElementById('summary-timeline').textContent = portfolioText(estimate.base.timeline);
+      document.getElementById('summary-total').textContent = money(estimate.initialTotal);
+      document.getElementById('summary-payment').textContent = getPaymentTerms(estimate);
 
-      document.getElementById('summary-biz').textContent = selectedBusinessType;
-      document.getElementById('summary-base').textContent = `${base.name} ($${base.price})`;
-      document.getElementById('summary-timeline').textContent = `Plazo orientativo: ${base.days}`;
-      document.getElementById('summary-total').textContent = `$${total}`;
+      const addonsList = document.getElementById('summary-addons-list');
+      addonsList.innerHTML = estimate.addons.length
+        ? estimate.addons.map(addon => `<li class="flex justify-between gap-2"><span>${portfolioText(addon.name)}</span><span class="font-semibold">+$${addon.price}</span></li>`).join('')
+        : '<li class="text-muted italic">Sin extras adicionales</li>';
 
-      const addonsListEl = document.getElementById('summary-addons-list');
-      if (chosenAddons.length === 0) {
-        addonsListEl.innerHTML = '<li class="text-muted italic">Sin extras adicionales</li>';
+      document.getElementById('summary-recurring-details').hidden = selectedServiceKey === 'audit';
+      document.getElementById('summary-monthly').textContent = getMonthlyTotalLabel(estimate);
+      document.getElementById('summary-maintenance').textContent = portfolioText(estimate.maintenance.label);
+      document.getElementById('summary-ai-row').hidden = selectedServiceKey !== 'automation';
+      document.getElementById('summary-ai').textContent = estimate.monthlyUsage
+        ? '~' + money(estimate.monthlyUsage.price) + portfolioText('/mes')
+        : portfolioText('Sin estimación seleccionada');
+      document.getElementById('builder-whatsapp').href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(getBuilderQuote(estimate));
+      clearTimeout(copyFeedbackTimer);
+      document.getElementById('builder-copy').textContent = portfolioText('Copiar resumen');
+      document.getElementById('builder-action-status').textContent = '';
+    }
+
+    document.addEventListener('DOMContentLoaded', updateBuilderSummary);
+
+    function getBuilderQuote(estimate = getBuilderEstimate()) {
+      const { service, base, addons, initialTotal, monthlyUsage, maintenance } = estimate;
+      const lines = [
+        portfolioText('Propuesta de proyecto · JB Studio'),
+        '',
+        portfolioText('Servicio:') + ' ' + portfolioText(service.label),
+        portfolioText('Plan base:') + ' ' + portfolioText(base.name) + ' (' + base.price + ' USD)',
+        addons.length
+          ? portfolioText('Extras:') + '\n' + addons.map(addon => '• ' + portfolioText(addon.name) + ' (+' + money(addon.price) + ')').join('\n')
+          : portfolioText('Extras: Ninguno'),
+        '',
+        portfolioText('INVERSIÓN INICIAL (Pago único):') + ' ' + money(initialTotal) + ' USD',
+        portfolioText('Forma de pago:') + ' ' + getPaymentTerms(estimate),
+        '',
+        portfolioText('ESTIMADO MENSUAL (Recurrente / Externo):')
+      ];
+      if (selectedServiceKey === 'audit') {
+        lines.push(portfolioText('No aplica'));
       } else {
-        addonsListEl.innerHTML = chosenAddons
-          .map(a => `<li class="flex justify-between"><span>+ ${a.name}</span><span class="font-semibold">$${a.price}</span></li>`)
-          .join('');
+        lines.push(portfolioText('Mantenimiento:') + ' ' + portfolioText(maintenance.label));
+        if (selectedServiceKey === 'automation') {
+          lines.push(
+            portfolioText('Consumo de IA estimado:') + ' ' + portfolioText(monthlyUsage?.label || 'Sin estimación seleccionada'),
+            portfolioText('Pago directo al proveedor. Aparte del desarrollo y sujeto al uso real.')
+          );
+        }
+        lines.push(
+          portfolioText('Dominio / hosting: según proveedor.'),
+          portfolioText('Total mensual seleccionado:') + ' ' + getMonthlyTotalLabel(estimate),
+          portfolioText('El consumo de IA y dominio/hosting son costos operativos directos, sin comisiones ocultas.')
+        );
+      }
+      return lines.join('\n');
+    }
+
+    function writeBuilderQuote() {
+      const { service, base } = getBuilderEstimate();
+      prefillContact(service.serviceValue, base.planValue);
+      document.getElementById('jb-quote-summary').value = getBuilderQuote();
+      document.getElementById('jb-quote-area').hidden = false;
+    }
+
+    async function copyBuilderQuote() {
+      const text = getBuilderQuote();
+      const button = document.getElementById('builder-copy');
+      button.disabled = true;
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch {
+        const field = document.createElement('textarea');
+        field.value = text;
+        field.setAttribute('aria-hidden', 'true');
+        field.style.cssText = 'position:fixed;left:-9999px;top:0';
+        document.body.appendChild(field);
+        field.select();
+        try {
+          copied = document.execCommand('copy');
+        } catch {
+          copied = false;
+        } finally {
+          field.remove();
+        }
+      }
+      button.disabled = false;
+      button.focus({ preventScroll: true });
+      const status = document.getElementById('builder-action-status');
+      status.textContent = portfolioText(copied ? '¡Copiado!' : 'No se pudo copiar. Inténtalo de nuevo.');
+      if (copied) {
+        button.textContent = portfolioText('¡Copiado!');
+        clearTimeout(copyFeedbackTimer);
+        copyFeedbackTimer = setTimeout(() => {
+          button.textContent = portfolioText('Copiar resumen');
+          status.textContent = '';
+        }, 3000);
       }
     }
 
+    function resetBuilder() {
+      selectedServiceKey = 'web';
+      selectedBasePlanId = 'basico';
+      selectedAddonIds.clear();
+      selectedMonthlyUsage = '';
+      selectedMaintenanceId = 'none';
+      prefillContact(CATALOG.web.serviceValue);
+      renderBuilder();
+      document.getElementById('builder-action-status').textContent = portfolioText('Selección reiniciada.');
+    }
+
     function attachQuoteToForm() {
-      const base = BASE_PLANS.find(p => p.id === selectedBasePlanId);
-      const chosenAddons = ADDONS.filter(a => selectedAddonIds.has(a.id));
-      const total = base.price + chosenAddons.reduce((acc, a) => acc + a.price, 0);
-
-      const lines = [
-        `Negocio: ${selectedBusinessType}`,
-        `Plan base: ${base.name} ($${base.price} USD)`,
-        chosenAddons.length > 0
-          ? `Extras: ${chosenAddons.map(a => `${a.name} (+$${a.price})`).join(', ')}`
-          : 'Extras: Ninguno',
-        `Presupuesto inicial estimado: $${total} USD`
-      ];
-
-      const quoteArea = document.getElementById('jb-quote-area');
-      const quoteSummary = document.getElementById('jb-quote-summary');
-      quoteSummary.value = lines.join('\n');
-      quoteArea.hidden = false;
-
-      document.getElementById('select').value = 'Desarrollo web y WordPress';
+      writeBuilderQuote();
       document.getElementById('contacto').scrollIntoView({ behavior: 'smooth' });
-      showToast('Presupuesto adjuntado al formulario de contacto.');
+      showToast(portfolioText('Presupuesto adjuntado al formulario de contacto.'));
     }
 
     document.getElementById('jb-quote-clear').addEventListener('click', () => {
@@ -1966,24 +2870,29 @@
     });
 
     // ---------------------------------------------------------
-    // 4. ACCIONES DE AGENCIAS Y CONTACTO
+    // 4. CONTACTO
     // ---------------------------------------------------------
-    function prefillContact(serviceName) {
+    function prefillContact(serviceName, planValue = '') {
+      const service = Object.values(CATALOG).find(item => item.serviceValue === serviceName);
+      if (!service) return;
       document.getElementById('select').value = serviceName;
+      const planSelect = document.getElementById('planSelect');
+      planSelect.replaceChildren(
+        new Option(portfolioText('A definir según propuesta'), ''),
+        ...service.plans.map(plan => new Option(portfolioText(plan.planValue), plan.planValue))
+      );
+      planSelect.value = planValue;
+      document.getElementById('jb-quote-area').hidden = true;
+      document.getElementById('jb-quote-summary').value = '';
     }
 
-    function selectAgencyPack(packTitle) {
-      document.getElementById('select').value = 'Soluciones de marca blanca';
-      const quoteArea = document.getElementById('jb-quote-area');
-      document.getElementById('jb-quote-summary').value = `Solicitud Marca Blanca para Agencia:\nPaquete: ${packTitle}`;
-      quoteArea.hidden = false;
-      document.getElementById('contacto').scrollIntoView({ behavior: 'smooth' });
-      showToast(`"${packTitle}" añadido a tu consulta.`);
-    }
-
-    function selectAgencyBundle() {
-      selectAgencyPack('Agency Growth Bundle · $235 (100 prospectos + 5 auditorías)');
-    }
+    document.getElementById('select').addEventListener('change', event => {
+      prefillContact(event.target.value);
+    });
+    document.getElementById('planSelect').addEventListener('change', () => {
+      document.getElementById('jb-quote-area').hidden = true;
+      document.getElementById('jb-quote-summary').value = '';
+    });
 
     // Envío real del formulario: validación HTML5, reCAPTCHA y confirmación de Formspree.
     const contactForm = document.getElementById('form');
@@ -2091,6 +3000,7 @@
         if (!response.ok || confirmation.ok !== true) throw new Error('Formspree did not confirm delivery');
         const firstName = payload.name.split(/\s+/)[0];
         contactForm.reset();
+        prefillContact(CATALOG.web.serviceValue);
         document.getElementById('jb-quote-area').hidden = true;
         document.getElementById('jb-quote-summary').value = '';
         setFormMessage(contactText('Gracias, ' + firstName + '. La solicitud se envió correctamente. Te responderé por correo.', 'Thanks, ' + firstName + '. Your request was sent successfully. I will reply by email.'), false);
@@ -2118,14 +3028,83 @@
       if (location.pathname !== target) location.assign(target + location.hash);
     }
 
+    // Línea decorativa de metodología, vinculada al scroll de lectura.
+    function initProcessTimeline() {
+      const timeline = document.querySelector('#proceso .process-timeline');
+      if (!timeline) return;
+      const track = timeline.querySelector('.process-track');
+      const steps = [...timeline.querySelectorAll('.process-step')];
+      const dots = steps.map(step => step.querySelector('.process-dot'));
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let geometry;
+      let frame = 0;
+      let previousProgress = -1;
+
+      const clamp = value => Math.max(0, Math.min(1, value));
+      function update() {
+        frame = 0;
+        if (!geometry) return;
+        const { vertical, startY, length, stops } = geometry;
+        const lineTop = timeline.getBoundingClientRect().top + startY;
+        const viewportHeight = document.documentElement.clientHeight;
+        // Horizontal: cross the viewport's reading zone. Vertical: follow each point.
+        const distance = vertical ? length : viewportHeight * .43;
+        const readingLine = viewportHeight * (vertical ? .68 : .78);
+        const progress = reducedMotion.matches ? 1 : clamp((readingLine - lineTop) / Math.max(1, distance));
+        if (Math.abs(progress - previousProgress) < .0001) return;
+        previousProgress = progress;
+        timeline.style.setProperty('--process-progress', String(progress));
+        timeline.classList.toggle('is-in-progress', progress > 0 && progress < 1);
+        steps.forEach((step, index) => {
+          step.classList.toggle('is-reached', progress > 0 && progress + .0001 >= stops[index]);
+        });
+      }
+
+      function scheduleUpdate() {
+        if (!frame) frame = requestAnimationFrame(update);
+      }
+
+      function measure() {
+        const bounds = timeline.getBoundingClientRect();
+        const centers = dots.map(dot => {
+          const box = dot.getBoundingClientRect();
+          return { x: box.left + box.width / 2 - bounds.left, y: box.top + box.height / 2 - bounds.top };
+        });
+        const first = centers[0];
+        const last = centers[centers.length - 1];
+        const vertical = Math.abs(last.x - first.x) < 1;
+        const length = vertical ? last.y - first.y : last.x - first.x;
+        geometry = {
+          vertical, startY: first.y, length,
+          stops: centers.map(point => (vertical ? point.y - first.y : point.x - first.x) / Math.max(1, length)),
+        };
+        track.style.left = `${first.x - (vertical ? .5 : 0)}px`;
+        track.style.top = `${first.y - (vertical ? 0 : .5)}px`;
+        track.style.width = vertical ? '1px' : `${length}px`;
+        track.style.height = vertical ? `${length}px` : '1px';
+        timeline.classList.toggle('is-vertical', vertical);
+        timeline.classList.add('is-ready');
+        previousProgress = -1;
+        scheduleUpdate();
+      }
+
+      window.addEventListener('scroll', scheduleUpdate, { passive: true });
+      window.addEventListener('resize', measure);
+      window.addEventListener('pageshow', measure);
+      reducedMotion.addEventListener('change', measure);
+      if ('ResizeObserver' in window) new ResizeObserver(measure).observe(timeline);
+      if (document.fonts) document.fonts.ready.then(measure);
+      measure();
+    }
+
     // Inicialización general
+    initProcessTimeline();
     renderSpatialFilters();
     renderSpatialCard();
     renderCatalogTabs();
     renderCatalogGrid();
     renderBuilder();
   </script>
-  <script src="/jb-studios-i18n.js" defer></script>
-  <script src="/jb-process-timeline.js" defer></script>
+  <script src="/jb-studios-i18n.js?v=20261208-redesign" defer></script>
 </body>
 </html>
