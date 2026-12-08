@@ -12,6 +12,7 @@
 
   <!-- Estilos Tailwind compilados localmente para no depender de una CDN. -->
   <link rel="stylesheet" href="/jb-studios.css" />
+  <link rel="stylesheet" href="/jb-process-timeline.css" />
 
   <!-- Tipografía editorial: Fraunces (serif display) + Plus Jakarta Sans (UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -879,27 +880,33 @@
           Cuatro pasos hasta publicar.
         </h2>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div class="bg-paper rounded-2xl border border-line p-6">
-            <strong class="font-serif font-bold text-3xl text-terracotta block mb-3">01</strong>
+        <div class="process-timeline">
+          <div class="process-track" aria-hidden="true">
+            <span class="process-fill"></span>
+            <span class="process-head"></span>
+          </div>
+          <ol class="process-steps" role="list">
+          <li class="process-step">
+            <span class="process-dot" aria-hidden="true"></span>
             <h3 class="font-bold text-lg text-ink">Envías</h3>
             <p class="text-sm text-muted leading-relaxed mt-2">Envías tu idea por texto o con el formulario.</p>
-          </div>
-          <div class="bg-paper rounded-2xl border border-line p-6">
-            <strong class="font-serif font-bold text-3xl text-terracotta block mb-3">02</strong>
+          </li>
+          <li class="process-step">
+            <span class="process-dot" aria-hidden="true"></span>
             <h3 class="font-bold text-lg text-ink">Propuesta</h3>
             <p class="text-sm text-muted leading-relaxed mt-2">En menos de 24 horas recibes una propuesta por escrito, en 3 niveles.</p>
-          </div>
-          <div class="bg-paper rounded-2xl border border-line p-6">
-            <strong class="font-serif font-bold text-3xl text-terracotta block mb-3">03</strong>
+          </li>
+          <li class="process-step">
+            <span class="process-dot" aria-hidden="true"></span>
             <h3 class="font-bold text-lg text-ink">Pago</h3>
             <p class="text-sm text-muted leading-relaxed mt-2">50% al iniciar y 50% al publicar.</p>
-          </div>
-          <div class="bg-paper rounded-2xl border border-line p-6">
-            <strong class="font-serif font-bold text-3xl text-terracotta block mb-3">04</strong>
+          </li>
+          <li class="process-step">
+            <span class="process-dot" aria-hidden="true"></span>
             <h3 class="font-bold text-lg text-ink">Entrega</h3>
             <p class="text-sm text-muted leading-relaxed mt-2">Recibes la web publicada, con el código a tu nombre y una guía corta de uso.</p>
-          </div>
+          </li>
+          </ol>
         </div>
 
         <p class="text-xs sm:text-sm text-muted mt-6">
@@ -2119,5 +2126,6 @@
     renderBuilder();
   </script>
   <script src="/jb-studios-i18n.js" defer></script>
+  <script src="/jb-process-timeline.js" defer></script>
 </body>
 </html>
