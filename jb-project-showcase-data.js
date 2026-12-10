@@ -150,37 +150,32 @@ const portfolioProjects = [
   {
     index: "05",
     id: "cafe-almendro",
-    title: { es: "Café Almendro", en: "Almond Tree Café" },
-    category: { es: "Hostelería & QR", en: "Hospitality & QR" },
+    title: { es: "Almond Tree Café", en: "Almond Tree Café" },
+    category: { es: "Hostelería y QR", en: "Hospitality & QR" },
     filterKey: "hosteleria",
-    description: { es: "Carta digital QR por mesa (?mesa=7) y panel administrativo para actualizar precios, platos y horario.", en: "A QR menu for each table, plus a dashboard to update dishes, prices, and opening hours." },
+    description: { es: "Carta bilingüe por código QR, pedidos por mesa y un panel para coordinar cocina y disponibilidad.", en: "A bilingual QR menu with table ordering and a dashboard for kitchen tickets and item availability." },
     highlights: [
       { es: "Carta QR por mesa", en: "Table QR menu" },
-      { es: "Panel de precios", en: "Price management panel" },
-      { es: "Sin apps externas", en: "No external apps" }
+      { es: "Pedidos y preparación", en: "Orders and kitchen prep" },
+      { es: "Gestión de disponibilidad", en: "Item availability" }
     ],
-    demoUrl: { es: "https://jormanbravo.com/demo-cafe/?mesa=7", en: "https://jormanbravo.com/demo-cafe/en/?mesa=7" },
+    demoUrl: { es: "/demo-cafe/?mesa=7&lang=es", en: "/demo-cafe/?mesa=7&lang=en" },
     caseStudyUrl: "#case-cafe-almendro",
-    panelUrl: "https://jormanbravo.com/demo-cafe/panel/",
-    panelUrlEn: "https://jormanbravo.com/demo-cafe/en/panel/",
-    storeImage: "/img/project-showcase/cafe-almendro-800.webp",
-    storeImageRetina: "/img/project-showcase/cafe-almendro-1600.webp",
+    panelUrl: "/demo-cafe/panel/",
+    panelUrlEn: "/demo-cafe/panel/",
+    panelLabel: { es: "Ver panel admin", en: "View Admin Panel" },
+    screenCaptures: {
+      es: { laptop: "/img/project-showcase/almond-tree-desktop-es.png", phone: "/img/project-showcase/almond-tree-mobile-es.png" },
+      en: { laptop: "/img/project-showcase/almond-tree-desktop-en.png", phone: "/img/project-showcase/almond-tree-mobile-en.png" }
+    },
     deviceTheme: {
-      phoneChassis: "#28483D",
-      phoneTrim: "#E9C57E",
-      ambientGlow: "#E9C57E"
+      phoneChassis: "#243629",
+      phoneTrim: "#C86D51",
+      ambientGlow: "#DCE2D5",
+      laptopChassis: "#D8CFC0"
     },
     preview: {
-      eyebrow: { es: "Alameda de Hércules · Sevilla", en: "Alameda de Hércules · Seville" },
-      headline: { es: "Buenos días. Buen café.", en: "Good mornings. Great coffee." },
-      lead: { es: "Masa madre, café de especialidad y desayunos.", en: "Sourdough, specialty coffee and breakfast." },
-      section: { es: "La carta", en: "The menu" },
-      action: { es: "Ver la carta", en: "View the menu" },
-      heroBg: "#F7F2E7",
-      inkColor: "#26372E",
-      accentColor: "#A64932",
-      accentInk: "#FFFCF5",
-      photoPosition: "45% 55%"
+      headline: { es: "Un respiro bajo el almendro.", en: "A quiet pause under the almond tree." }
     }
   },
   {

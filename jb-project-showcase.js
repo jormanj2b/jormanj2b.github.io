@@ -94,7 +94,7 @@ const jbProjectShowcase = (() => {
   function updateStage(stage, project) {
     const { preview, deviceTheme, screenCaptures } = project;
     stage.lang = locale;
-    stage.classList.toggle('jb-showcase-stage--bronze', Boolean(deviceTheme.laptopChassis));
+    stage.classList.toggle('jb-showcase-stage--bronze', Boolean(deviceTheme.laptopBronze));
     const title = pick(project.title);
     const headline = pick(preview.headline);
     stage.setAttribute('aria-label', t(`Vista de ${title} en portátil y móvil. ${headline}`, `${title} on laptop and phone. ${headline}`));
@@ -141,6 +141,17 @@ const jbProjectShowcase = (() => {
   }
 
   function warmAdjacent(list, index) {
+    if (active.id === 'cafe-almendro') {
+      const alternate = active.screenCaptures[locale === 'en' ? 'es' : 'en'];
+      for (const source of Object.values(alternate)) {
+        if (warmedImages.has(source)) continue;
+        const image = new Image();
+        image.decoding = 'async';
+        image.fetchPriority = 'low';
+        image.src = source;
+        warmedImages.set(source, image);
+      }
+    }
     const positions = new Set([(index - 1 + list.length) % list.length, (index + 1) % list.length]);
     positions.delete(index);
     for (const position of positions) {
@@ -254,6 +265,11 @@ const jbProjectShowcase = (() => {
     }
 
     function render() {
+      if (active.id === 'cafe-almendro' && locale !== pageLanguage()) {
+        locale = pageLanguage();
+        renderedFilter = undefined;
+        for (const button of filtersEl.children) button.textContent = pick(filters.get(button.dataset.filter));
+      }
       const list = getProjects();
       const index = list.indexOf(active);
       const ordinal = filter === 'all' ? active.index : String(index + 1).padStart(2, '0');
@@ -264,7 +280,7 @@ const jbProjectShowcase = (() => {
       filtersEl.lang = locale;
       dotsEl.lang = locale;
       caseLink.textContent = pick(copy.case);
-      previewLanguages.hidden = !active.screenCaptures;
+      previewLanguages.hidden = !active.screenCaptures || active.id === 'cafe-almendro';
       previewLanguages.setAttribute('aria-label', t('Idioma de la vista previa', 'Preview language'));
       for (const button of previewLanguages.children) {
         button.setAttribute('aria-pressed', String(button.dataset.previewLang === locale));
@@ -398,9 +414,7 @@ const jbProjectShowcase = (() => {
   window.addEventListener('storage', (event) => {
     if (event.key === languageKey) setLanguage(event.newValue, false);
   });
-  new MutationObserver(() => setLanguage(pageLanguage())).observe(document.documentElement, {
-    attributes: true, attributeFilter: ['lang'],
-  });
+  document.addEventListener('jb:language', ({ detail }) => setLanguage(detail, false));
 
   return { init, languageUrl, setLanguage };
 })();

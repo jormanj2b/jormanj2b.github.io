@@ -64,7 +64,8 @@
   var t = I18N[LANG];
   var POLICY = ds.policy || base + 'cookies.html';
   var OWNER = ds.owner || document.title.split(/[·|]/).pop().trim();
-  var CATS = t.cats.map(function (cat) {
+  function localizedCategories() {
+    var categories = t.cats.map(function (cat) {
     var copy = { id: cat.id, name: cat.name, desc: cat.desc, locked: !!cat.locked };
     if (cat.id === 'analitica' && ds.analitica) copy.desc = ds.analitica;
     if (cat.id === 'marketing') {
@@ -74,7 +75,7 @@
     return copy;
   });
   if (isStudio) {
-    CATS.forEach(function (cat) {
+    categories.forEach(function (cat) {
       if (cat.id === 'analitica') cat.desc = LANG === 'en' ?
         'Google Analytics 4 and GoatCounter measure visits; Microsoft Clarity records masked interactions and heatmaps. All require analytics consent. Google and Clarity may use optional session cookies.' :
         'Google Analytics 4 y GoatCounter miden visitas; Microsoft Clarity registra interacciones enmascaradas y mapas de calor. Todos requieren permiso de analítica y pueden utilizar cookies opcionales de sesión.';
@@ -83,6 +84,9 @@
         'Permite etiquetas opcionales de marketing mediante Google Tag Manager. Actualmente no hay etiquetas publicitarias activas.';
     });
   }
+    return categories;
+  }
+  var CATS = localizedCategories();
   var listeners = [], banner = null, dlg = null, lastFocus = null;
   if (ds.accent) document.documentElement.style.setProperty('--ck-accent', ds.accent);
 
@@ -314,6 +318,18 @@
     set: function (choice) { var c = read() || {}; return write({ analitica: 'analitica' in choice ? choice.analitica : c.analitica, marketing: 'marketing' in choice ? choice.marketing : c.marketing }); },
     onChange: function (fn) { listeners.push(fn); var c = read(); if (c) fn(c); }
   };
+
+  if (ds.liveLang !== undefined) document.addEventListener('jb:language', function (event) {
+    LANG = event.detail;
+    t = I18N[LANG];
+    POLICY = LANG === 'en' ? '/en/cookies.html' : '/cookies.html';
+    CATS = localizedCategories();
+    var wasOpen = dlg && dlg.open;
+    if (banner) { banner.remove(); banner = null; }
+    if (dlg) { dlg.remove(); dlg = null; }
+    if (wasOpen) openConfig();
+    else if (!read()) showBanner();
+  });
 
   function start() {
     footerLink();

@@ -22,10 +22,12 @@ jormanbravo.com/<repo>/.
 
 Usage (from the repository root):
   python3 scripts/compose-demo-previews.py
+  python3 scripts/compose-demo-previews.py --almond-tree-url http://localhost:3000
 """
 
 from __future__ import annotations
 
+import argparse
 import os
 import json
 import subprocess
@@ -63,8 +65,8 @@ DEMOS = [
     ("streetwear-drop", "en", "/streetwear-drop/en/", None),
     ("barberia", "es", "/demo-barberia/?lang=es", "demo-barberia"),
     ("barberia", "en", "/demo-barberia/?lang=en", "demo-barberia"),
-    ("cafe", "es", "/demo-cafe/?mesa=7", "demo-cafe"),
-    ("cafe", "en", "/demo-cafe/en/?mesa=7", "demo-cafe"),
+    ("cafe", "es", "/demo-cafe/?mesa=7&lang=es", "demo-cafe"),
+    ("cafe", "en", "/demo-cafe/?mesa=7&lang=en", "demo-cafe"),
     ("tienda", "es", "/demo-tienda/", "demo-tienda"),
     ("tienda", "en", "/demo-tienda/en/", "demo-tienda"),
     ("asesoria", "es", "/demo-asesoria/", "demo-asesoria"),
@@ -279,16 +281,73 @@ def export_project_views(desktop: Image.Image, mobile: Image.Image, slug: str, l
         print(f"  wrote {path.relative_to(ROOT)} ({path.stat().st_size} bytes)", flush=True)
 
 
+def launch_chromium(playwright):
+    executable = os.environ.get("PLAYWRIGHT_CHROMIUM")
+    if not executable and Path("/usr/bin/chromium").is_file():
+        executable = "/usr/bin/chromium"
+    return playwright.chromium.launch(executable_path=executable, args=["--no-sandbox"])
+
+
+def capture_almond_tree(base: str) -> None:
+    destination = ROOT / "img" / "project-showcase"
+    destination.mkdir(parents=True, exist_ok=True)
+    labels = {
+        "es": ("Un respiro bajo el almendro.", "MESA 7 · ORDENANDO", "La carta de hoy", "Croissant de Almendras", "WA · MESA 7", "Rechazar todas"),
+        "en": ("A quiet pause under the almond tree.", "TABLE 7 · ORDERING", "Today’s Menu", "Almond Croissant", "WA · TABLE 7", "Reject all"),
+    }
+    viewports = {"desktop": (1440, 900, 2), "mobile": (390, 844, 3)}
+    with sync_playwright() as playwright:
+        browser = launch_chromium(playwright)
+        for lang, (headline, table, menu, first_item, whatsapp, reject) in labels.items():
+            for device, (width, height, scale) in viewports.items():
+                mobile = device == "mobile"
+                context = browser.new_context(
+                    viewport={"width": width, "height": height},
+                    device_scale_factor=scale,
+                    is_mobile=mobile,
+                    has_touch=mobile,
+                    locale="en-US" if lang == "en" else "es-US",
+                    reduced_motion="reduce",
+                )
+                page = context.new_page()
+                response = page.goto(f"{base.rstrip('/')}/demo-cafe/?mesa=7&lang={lang}", wait_until="networkidle")
+                if response is None or not response.ok:
+                    raise SystemExit(f"Could not load Almond Tree Café in {lang}")
+                banner = page.get_by_role("button", name=reject, exact=True)
+                if banner.is_visible():
+                    banner.click()
+                page.evaluate("""async () => {
+                    await document.fonts.ready;
+                    await Promise.all([
+                        document.fonts.load('500 48px "Cormorant Garamond"'),
+                        document.fonts.load('600 14px "Plus Jakarta Sans"'),
+                        document.querySelector('.hero-image').decode(),
+                        document.querySelector('.menu-card img').decode(),
+                    ]);
+                }""")
+                page.wait_for_load_state("networkidle")
+                checks = [("h1", headline), ("#table-status", table), ("#menu-title", menu)]
+                if mobile:
+                    checks += [(".menu-card h3", first_item), ("#wa-float", whatsapp)]
+                for selector, expected in checks:
+                    label = page.locator(selector).first
+                    bounds = label.bounding_box()
+                    if label.text_content().strip() != expected or not bounds or bounds["y"] + bounds["height"] > height:
+                        raise SystemExit(f"{expected!r} does not fit in the {device} capture")
+                screenshot = destination / f"almond-tree-{device}-{lang}.png"
+                page.screenshot(path=screenshot, type="png", full_page=False, scale="device", animations="disabled")
+                with Image.open(screenshot) as captured:
+                    if captured.size != (width * scale, height * scale):
+                        raise SystemExit(f"Unexpected dimensions for {screenshot.name}: {captured.size}")
+                print(f"{screenshot.relative_to(ROOT)} · {width * scale} × {height * scale}", flush=True)
+                context.close()
+        browser.close()
+
+
 def capture_all() -> None:
     base = f"http://127.0.0.1:{PORT}"
     with sync_playwright() as playwright:
-        browser_args = {"args": ["--no-sandbox"]}
-        chromium_path = os.environ.get("PLAYWRIGHT_CHROMIUM")
-        if not chromium_path and Path("/usr/bin/chromium").is_file():
-            chromium_path = "/usr/bin/chromium"
-        if chromium_path:
-            browser_args["executable_path"] = chromium_path
-        browser = playwright.chromium.launch(**browser_args)
+        browser = launch_chromium(playwright)
         for slug, lang, path, _repo in DEMOS:
             print(f"capturing {slug} {lang} {path}", flush=True)
             shots = {}
@@ -320,6 +379,12 @@ def capture_all() -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--almond-tree-url", metavar="ORIGIN", help="Capture the café's four native Retina PNGs from this site")
+    args = parser.parse_args()
+    if args.almond_tree_url:
+        capture_almond_tree(args.almond_tree_url)
+        return
     ensure_demos()
     server = serve(stage_site())
     try:

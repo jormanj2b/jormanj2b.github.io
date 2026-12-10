@@ -21,7 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&amp;display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="/jb-hud.css">
-  <link rel="stylesheet" href="/jb-project-showcase.css?v=4">
+  <link rel="stylesheet" href="/jb-project-showcase.css?v=5">
 
   <style>
     .hud-header-row, .hero-layout { width: min(100% - 2 * var(--page-gutter), 74rem); }
@@ -687,7 +687,7 @@
         <div role="group" aria-label="Idioma" class="hud-segment inline-flex items-center rounded-lg border border-line bg-paper p-0.5 text-xs font-semibold">
           <button
             type="button"
-            onclick="switchLangToast('es')"
+            data-jb-lang="es" onclick="switchLangToast('es')"
             aria-current="page"
             class="px-2.5 py-1 rounded-md bg-ink text-cream cursor-pointer"
           >
@@ -695,7 +695,7 @@
           </button>
           <button
             type="button"
-            onclick="switchLangToast('en')"
+            data-jb-lang="en" onclick="switchLangToast('en')"
             class="px-2.5 py-1 rounded-md text-muted hover:text-ink transition-colors cursor-pointer"
           >
             EN
@@ -1649,7 +1649,7 @@
        ========================================================= -->
   <script>
     // ---------------------------------------------------------
-    const PORTFOLIO_LANG = document.documentElement.lang === 'en' ? 'en' : 'es';
+    let PORTFOLIO_LANG = document.documentElement.lang === 'en' ? 'en' : 'es';
 
     // ---------------------------------------------------------
     // 2. COMPARADOR DE 3 NIVELES (#planes)
@@ -2340,13 +2340,12 @@
     const captchaBox = document.getElementById('captcha-widget');
     const captchaButton = document.getElementById('captcha-load');
     const captchaStatus = document.getElementById('captcha-status');
-    const isEnglish = PORTFOLIO_LANG === 'en';
     let captchaId = null;
     let captchaLoading = false;
     let captchaScript = null;
     let formSending = false;
 
-    function contactText(es, en) { return isEnglish ? en : es; }
+    function contactText(es, en) { return PORTFOLIO_LANG === 'en' ? en : es; }
     function setCaptchaStatus(text) { captchaStatus.textContent = text; }
     function setFormMessage(text, error) {
       const result = document.getElementById('result');
@@ -2464,10 +2463,26 @@
     }
 
     function switchLangToast(lang) {
-      jbProjectShowcase.setLanguage(lang);
-      const target = lang === 'en' ? '/en/' : '/';
-      if (location.pathname !== target) location.assign(jbProjectShowcase.languageUrl(target));
+      window.jbSetLanguage(lang);
     }
+
+    document.addEventListener('jb:language', ({ detail }) => {
+      PORTFOLIO_LANG = detail;
+      renderCatalogTabs();
+      renderCatalogGrid();
+      renderBuilder();
+      const select = document.getElementById('select');
+      const plans = document.getElementById('planSelect');
+      const quoteArea = document.getElementById('jb-quote-area');
+      const hadQuote = !quoteArea.hidden;
+      if (select.value) prefillContact(select.value, plans.value);
+      if (hadQuote) writeBuilderQuote();
+      document.getElementById('result').hidden = true;
+      document.getElementById('toast').classList.add('hidden');
+      contactSubmit.textContent = formSending
+        ? contactText('Enviando…', 'Sending…')
+        : contactText('Enviar solicitud →', 'Send message →');
+    });
 
     // Línea decorativa de metodología, vinculada al scroll de lectura.
     function initProcessTimeline() {
@@ -2547,9 +2562,9 @@
       renderBuilder();
     });
   </script>
-  <script src="/jb-project-showcase-data.js?v=4" defer></script>
-  <script src="/jb-project-showcase.js?v=4" defer></script>
-  <script src="/jb-studios-i18n.js?v=20261210-showcase" defer></script>
-  <script src="/cookies.js?v=8" defer data-owner="JB Studios · Jorman Bravo" data-key="raiz" data-lang="es" data-policy="/cookies.html" data-accent="#873b27"></script>
+  <script src="/jb-project-showcase-data.js?v=5" defer></script>
+  <script src="/jb-project-showcase.js?v=5" defer></script>
+  <script src="/jb-studios-i18n.js?v=20261210-language" defer></script>
+  <script src="/cookies.js?v=9" defer data-owner="JB Studios · Jorman Bravo" data-key="raiz" data-live-lang data-lang="es" data-policy="/cookies.html" data-accent="#873b27"></script>
 </body>
 </html>
