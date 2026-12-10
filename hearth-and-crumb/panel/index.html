@@ -1,1 +1,67 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"><title>Business Manager · Hearth &amp; Crumb | JB Studios Demo</title><link rel="icon" href="../assets/hearth-mark.svg"><link rel="stylesheet" href="../brand.css"><link rel="stylesheet" href="panel.css?v=019"><script src="data.js" defer></script><script src="panel.js?v=018" defer></script></head><body><a class="skip" id="skip" href="#workspace">Saltar al contenido</a><header><a class="brand" id="shopLink" href="../"><img src="../assets/hearth-mark.svg" width="44" height="44" alt=""><span><b>Hearth &amp; Crumb</b><small>BUSINESS MANAGER / JB STUDIOS</small></span></a><div class="actions"><a id="store" href="../">Ver tienda ↗</a><a id="language" href="?lang=en">EN</a></div></header><div class="notice" id="notice" role="note"></div><div class="layout"><aside><nav id="tabs" aria-label="Módulos"></nav><button id="reset" type="button"></button></aside><main id="workspace" tabindex="-1"><p class="kicker">H&C / BUSINESS MANAGER</p><h1 id="title"></h1><p id="status" role="status"></p><div id="content"></div></main></div><dialog id="editor"><div class="dialog-head"><h2 id="editTitle"></h2><button id="close" type="button" aria-label="Cerrar">×</button></div><form id="form"><div id="fields"></div><p id="error" role="status"></p><button class="primary" id="save" type="submit"></button></form></dialog><footer>JB Studios · Hearth &amp; Crumb · V0.17 · Demo</footer></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <title>Panel de gestión · Hearth &amp; Crumb | JB Studios</title>
+  <link rel="icon" href="../assets/hearth-editorial-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../brand.css?v=editorial-3">
+  <link rel="stylesheet" href="panel.css?v=editorial-3">
+  <script src="data.js?v=editorial-1" defer></script>
+  <script src="panel.js?v=editorial-3" defer></script>
+</head>
+<body>
+  <a class="skip" id="skip" href="#workspace">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" id="shopLink" href="../">
+        <img src="../assets/hearth-editorial-mark.svg" width="42" height="42" alt="">
+        <span>Hearth &amp; Crumb</span>
+      </a>
+      <div class="actions">
+        <a id="language" class="language" href="?lang=en" lang="en" hreflang="en">EN</a>
+        <a id="store" class="return-link" href="../">Ver tienda</a>
+      </div>
+    </div>
+  </header>
+  <div class="stage">
+    <div class="shell layout">
+      <aside>
+        <details class="workspace-nav" open>
+          <summary class="kicker" id="panel-label">Panel de gestión</summary>
+          <nav id="tabs" aria-labelledby="panel-label"></nav>
+          <button id="reset" type="button">Reiniciar demo</button>
+        </details>
+      </aside>
+      <main id="workspace" tabindex="-1">
+        <p class="notice" id="notice" role="note"></p>
+        <div class="workspace-header">
+          <div>
+            <h1 id="title" tabindex="-1"></h1>
+            <p id="description" class="muted"></p>
+          </div>
+          <div id="view-controls"></div>
+        </div>
+        <p id="status" role="status"></p>
+        <div id="content"></div>
+      </main>
+    </div>
+  </div>
+  <dialog id="editor" aria-labelledby="editTitle">
+    <div class="dialog-head">
+      <h2 id="editTitle"></h2>
+      <button id="close" type="button" aria-label="Cerrar">×</button>
+    </div>
+    <form id="form">
+      <div id="fields"></div>
+      <p id="error" role="status"></p>
+      <button class="primary" id="save" type="submit">Guardar cambios</button>
+    </form>
+  </dialog>
+  <footer><div class="shell">Hearth &amp; Crumb · JB Studios</div></footer>
+</body>
+</html>

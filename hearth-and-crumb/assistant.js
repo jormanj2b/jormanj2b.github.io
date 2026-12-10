@@ -84,10 +84,12 @@
     topics.append(button);
   }
 
-  one('#assistant-open').addEventListener('click', () => {
-    dialog.showModal();
-    dialog.querySelector('[data-close]').focus();
-  });
+  for (const trigger of document.querySelectorAll('[data-assistant-open]')) {
+    trigger.addEventListener('click', () => {
+      dialog.showModal();
+      dialog.querySelector('[data-close]').focus();
+    });
+  }
   one('#assistant-form').addEventListener('submit', (event) => {
     event.preventDefault();
     ask(field.value);

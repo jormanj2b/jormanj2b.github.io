@@ -1,17 +1,39 @@
-@font-face { font-family: "Instrument Serif"; src: url("assets/instrument-serif.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "Instrument Serif"; src: url("assets/instrument-serif-italic.woff2") format("woff2"); font-style: italic; font-display: swap; }
-@font-face { font-family: "DM Sans"; src: url("assets/dm-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("assets/cormorant-garamond.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("assets/cormorant-garamond-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("assets/plus-jakarta-sans.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+}
 
 :root {
-  --blue: #2146c3;
-  --blue-dark: #18379f;
-  --ink: #19264a;
-  --muted: #505a72;
-  --paper: #fffdf7;
-  --butter: #fff0ba;
-  --mist: #edf2ff;
-  --line: #d9dfed;
-  --photo-matte: #f7f4ef;
-  --heading: "Instrument Serif", Georgia, serif;
-  --body: "DM Sans", system-ui, sans-serif;
+  --bg-page: #FAF9F6;
+  --bg-photo-frame: #F2EFEA;
+  --bg-section-alt: #EFECE6;
+  --bg-card: #FFFFFF;
+  --brand-forest: #1B3022;
+  --accent-slate: #334155;
+  --border-wheat: #C5B396;
+  --accent-cream-warm: #F5E6B8;
+  --text-primary: #1F1E1C;
+  --text-secondary: #64635E;
+  --text-inverse: #FAF9F6;
+  --status-online: #25D366;
+  --font-heading: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+  --motion: 0.25s ease;
 }

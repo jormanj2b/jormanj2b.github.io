@@ -17,12 +17,18 @@ const bag = one('#cart');
 const cartItems = one('#cart-items');
 const pickup = one('#pickup');
 const pickupDate = one('#pickup-date');
+const checkout = one('#cart-checkout');
 const cartResult = one('#cart-result');
 const details = one('#product-dialog');
 const productInfo = one('#product-info');
 const announcer = one('#announce');
 const cart = new Map();
 const cartKey = 'hc-pickup-bag-v2';
+const bakeryClock = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', hourCycle: 'h23',
+});
+const pickupCalendar = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC' });
 const selected = ['3-0', '0-0', '1-0', '10-0', '4-0', '22-0'];
 const featuredCount = 6;
 const categories = Object.keys(copy.categories);
@@ -177,36 +183,66 @@ productInfo.addEventListener('click', (event) => {
   persistCart();
   details.close();
   announcer.textContent = `${copy.card.added}: ${item.name}`;
-  cartResult.textContent = '';
+  cartResult.hidden = true;
   openCart();
 });
 
-function earliestDate() {
-  const hours = Math.max(0, ...[...cart.keys()].map((id) => byId.get(id).lead || 0));
-  const earliest = new Date(Date.now() + hours * 3600000);
-  return [earliest.getFullYear(), String(earliest.getMonth() + 1).padStart(2, '0'), String(earliest.getDate()).padStart(2, '0')].join('-');
+function earliestPickup(hours) {
+  const ready = new Date(Date.now() + hours * 3600000);
+  const local = Object.fromEntries(bakeryClock.formatToParts(ready).map(({ type, value }) => [type, value]));
+  const day = new Date(`${local.year}-${local.month}-${local.day}T12:00:00Z`);
+  const closing = day.getUTCDay() === 0 ? 14 : 19;
+  if (Number(local.hour) >= closing) day.setUTCDate(day.getUTCDate() + 1);
+  if (day.getUTCDay() === 1) day.setUTCDate(day.getUTCDate() + 1);
+  return day;
+}
+
+function checkPickupDate() {
+  const day = new Date(`${pickupDate.value}T12:00:00Z`);
+  pickupDate.setCustomValidity(day.getUTCDay() === 1 ? copy.bag.closed : '');
 }
 
 function renderCart() {
-  pickup.hidden = cart.size === 0;
-  cartItems.innerHTML = cart.size ? [...cart.entries()].map(([id, quantity]) => {
-    const item = byId.get(id);
-    return `<article class="cart-item">
-      ${image(item)}
-      <div><h3>${item.name}</h3><p>${presentationFor(item)} · ${money.format(item.price)}</p>
+  const lines = [...cart.entries()].map(([id, quantity]) => ({ item: byId.get(id), quantity }));
+  checkout.hidden = pickup.hidden = lines.length === 0;
+  cartItems.hidden = lines.length === 0 && !cartResult.hidden;
+  if (!lines.length) {
+    cartItems.innerHTML = `<div class="cart-empty"><p>${copy.bag.empty}</p>
+      <a class="button button-outline" href="#catalogo" data-cart-browse>${copy.bag.browse}</a></div>`;
+    return;
+  }
+  cartItems.innerHTML = lines.map(({ item, quantity }) => `<article class="cart-item">
+      <div class="cart-photo">${image(item, true)}</div>
+      <div class="cart-item-copy"><h3>${item.name}</h3>
+        <p>${presentationFor(item)} · ${money.format(item.price)} ${copy.bag.each}</p>
         <div class="quantity">
-          <button type="button" data-step="-1" data-id="${id}" aria-label="${copy.bag.decrease} ${item.name}"${quantity <= item.min ? ' disabled' : ''}>−</button>
-          <span>${quantity}</span>
-          <button type="button" data-step="1" data-id="${id}" aria-label="${copy.bag.increase} ${item.name}"${quantity >= item.stock ? ' disabled' : ''}>+</button>
-          <button class="remove" type="button" data-remove="${id}" aria-label="${copy.bag.remove} ${item.name}">${copy.bag.remove}</button>
+          <button type="button" data-step="-1" data-id="${item.id}" aria-label="${copy.bag.decrease} ${item.name}"${quantity <= item.min ? ' disabled' : ''}>−</button>
+          <span><span class="sr">${copy.bag.quantity} </span>${quantity}</span>
+          <button type="button" data-step="1" data-id="${item.id}" aria-label="${copy.bag.increase} ${item.name}"${quantity >= item.stock ? ' disabled' : ''}>+</button>
         </div>
+        <p class="cart-minimum">${copy.bag.minimum}: ${item.min}</p>
       </div>
-    </article>`;
-  }).join('') : `<p class="empty">${copy.bag.empty}</p>`;
-  one('#subtotal').textContent = money.format([...cart.entries()].reduce((total, [id, quantity]) => total + byId.get(id).price * quantity, 0));
-  const min = earliestDate();
+      <div class="cart-item-side">
+        <strong>${money.format(item.price * quantity)}</strong>
+        <button class="remove" type="button" data-remove="${item.id}" aria-label="${copy.bag.remove} ${item.name}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7.5h15M9 7.5V5h6v2.5m2.5 0-.8 12h-9.4l-.8-12M10 10.5v6m4-6v6"/></svg>
+          <span class="sr">${copy.bag.remove}</span>
+        </button>
+      </div>
+    </article>`).join('');
+
+  const longest = lines.reduce((current, { item }) => item.lead > current.lead ? item : current, lines[0].item);
+  const prepHours = longest.lead || 0;
+  const earliest = earliestPickup(prepHours);
+  const min = earliest.toISOString().slice(0, 10);
+  const total = lines.reduce((sum, { item, quantity }) => sum + item.price * quantity, 0);
+  one('#subtotal').textContent = money.format(total);
+  one('#prep-time').textContent = prepHours ? copy.bag.prepHours.replace('{hours}', prepHours) : copy.card.sameDay;
+  one('#prep-detail').textContent = copy.bag.prepLead.replace('{product}', longest.name);
+  one('#pickup-help').textContent = `${copy.bag.earliest}: ${pickupCalendar.format(earliest)}.`;
   pickupDate.min = min;
   if (pickupDate.value && pickupDate.value < min) pickupDate.value = '';
+  checkPickupDate();
 }
 
 function openCart() {
@@ -215,6 +251,10 @@ function openCart() {
 }
 one('#cart-open').addEventListener('click', openCart);
 cartItems.addEventListener('click', (event) => {
+  if (event.target.closest('[data-cart-browse]')) {
+    bag.close();
+    return;
+  }
   const button = event.target.closest('[data-id], [data-remove]');
   if (!button) return;
   if (button.dataset.remove) {
@@ -231,17 +271,33 @@ cartItems.addEventListener('click', (event) => {
   const target = (selector && cartItems.querySelector(selector)) || cartItems.querySelector('button:not(:disabled)') || bag.querySelector('[data-close]');
   target.focus();
 });
+pickupDate.addEventListener('input', checkPickupDate);
 pickup.addEventListener('submit', (event) => {
   event.preventDefault();
   renderCart();
   if (!cart.size || !pickup.reportValidity()) return;
-  const [year, month, day] = pickupDate.value.split('-').map(Number);
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date(year, month - 1, day));
+  const date = pickupCalendar.format(new Date(`${pickupDate.value}T12:00:00Z`));
+  const name = one('#pickup-name').value.trim();
+  const notes = one('#pickup-notes').value.trim();
+  const title = document.createElement('strong');
+  title.textContent = `${copy.bag.confirmed} ${date}.`;
+  const summary = [
+    name && `${copy.bag.name}: ${name}`,
+    `${copy.bag.pickup} · ${copy.bag.subtotal}: ${one('#subtotal').textContent}`,
+    notes && `${copy.bag.notes}: ${notes}`,
+    copy.bag.note,
+  ].filter(Boolean).map((line) => {
+    const paragraph = document.createElement('p');
+    paragraph.textContent = line;
+    return paragraph;
+  });
+  cartResult.replaceChildren(title, ...summary);
+  cartResult.hidden = false;
   cart.clear();
   pickup.reset();
   persistCart();
   renderCart();
-  cartResult.textContent = `${copy.bag.confirmed} ${date}.`;
+  bag.querySelector('[data-close]').focus();
 });
 
 for (const dialog of [details, bag, one('#assistant')]) {
