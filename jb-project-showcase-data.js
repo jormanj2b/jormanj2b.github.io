@@ -186,37 +186,40 @@ const portfolioProjects = [
   {
     index: "06",
     id: "barro-lento",
-    title: { es: "Barro Lento", en: "Slow Clay" },
-    category: { es: "Comercio & Artesanía", en: "Retail & Craft" },
+    title: { es: "SLOW CLAY", en: "SLOW CLAY" },
+    category: { es: "Comercio y artesanía", en: "Retail and craft" },
     filterKey: "comercio",
-    description: { es: "Tienda de cerámica artesanal: fichas detalladas, variantes de esmalte y carrito de prueba.", en: "Handmade ceramics store with detailed product pages, glaze options, and a sample cart." },
+    description: { es: "Cerámica de gres con fotografía en cianotipia solar, tarjetas de papel rasgado y un catálogo conectado al panel de gestión.", en: "A stoneware shop with solar cyanotype artwork, torn-paper product cards, and a catalog connected to the management panel." },
     highlights: [
-      { es: "Variantes de producto", en: "Product variants" },
-      { es: "Carrito de prueba", en: "Sample cart" },
-      { es: "Fotografía editorial", en: "Editorial photography" }
+      { es: "Variantes de esmalte", en: "Glaze options" },
+      { es: "Carrito y pedidos", en: "Cart and orders" },
+      { es: "Catálogo sincronizado", en: "Live catalog sync" }
     ],
-    demoUrl: { es: "https://jormanbravo.com/demo-tienda/", en: "https://jormanbravo.com/demo-tienda/en/" },
+    demoUrl: { es: "/demo-tienda/?lang=es", en: "/demo-tienda/?lang=en" },
     caseStudyUrl: "#case-barro-lento",
-    panelUrl: "https://jormanbravo.com/demo-tienda/gestion.html",
-    panelUrlEn: "https://jormanbravo.com/demo-tienda/en/gestion.html",
-    storeImage: "/img/project-showcase/barro-lento-800.webp",
-    storeImageRetina: "/img/project-showcase/barro-lento-1600.webp",
+    panelUrl: "/demo-tienda/gestion.html",
+    panelLabel: { es: "Ver Panel de Gestión", en: "View Management Panel" },
+    screenCaptures: {
+      es: {
+        laptop: "/img/project-shots/slow-clay-desktop-es.png",
+        phone: "/img/project-shots/slow-clay-mobile-es.png"
+      },
+      en: {
+        laptop: "/img/project-shots/slow-clay-desktop-en.png",
+        phone: "/img/project-shots/slow-clay-mobile-en.png"
+      }
+    },
     deviceTheme: {
-      phoneChassis: "#536451",
-      phoneTrim: "#D9D1C4",
-      ambientGlow: "#9B5B43"
+      phoneChassis: "#2B1D12",
+      phoneTrim: "#F7F3EB",
+      ambientGlow: "#C85A32",
+      laptopChassis: "#2B1D12",
+      laptopBronze: "#6B4728"
     },
     preview: {
-      eyebrow: { es: "Cerámica de autor · Miami", en: "Artisan ceramics · Miami" },
-      headline: { es: "Lo cotidiano, extraordinario.", en: "The everyday, made extraordinary." },
-      lead: { es: "Cerámica hecha a mano para todos los días.", en: "Handmade ceramics for everyday use." },
-      section: { es: "La colección", en: "The collection" },
-      action: { es: "Ver colección", en: "View collection" },
-      heroBg: "#F7F4ED",
-      inkColor: "#2B2C25",
-      accentColor: "#824A35",
-      accentInk: "#FFFDF8",
-      photoPosition: "51% 59%"
+      headline: { es: "Luz, mineral y torno.", en: "Light, mineral, and wheel." },
+      heroBg: "#6B4728",
+      inkColor: "#F7F3EB"
     }
   },
   {

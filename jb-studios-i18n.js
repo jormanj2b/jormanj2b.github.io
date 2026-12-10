@@ -21,6 +21,8 @@
   const localizableAttributes = ['aria-label', 'title', 'placeholder', 'alt'];
 
   const translateNode = node => {
+    const context = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    if (context?.closest('article.jb-project-card[lang="es"], #sp-filters[lang="es"], #sp-dots[lang="es"], #sp-case[lang="es"]')) return;
     if (node.nodeType === Node.TEXT_NODE) {
       translateText(node);
       return;

@@ -1,24 +1,28 @@
 'use strict';
 
 const jbProjectShowcase = (() => {
-  const locale = document.documentElement.lang === 'en' ? 'en' : 'es';
+  const languageKey = 'jb_lang';
+  const params = new URLSearchParams(location.search);
+  const pageLanguage = () => document.documentElement.lang === 'en' ? 'en' : 'es';
+  const validLanguage = (value) => value === 'es' || value === 'en';
+  let locale = validLanguage(params.get('preview-lang')) ? params.get('preview-lang') : pageLanguage();
   const t = (es, en) => locale === 'en' ? en : es;
   const pick = (value) => value[locale];
   const projectsById = new Map(portfolioProjects.map((project) => [project.id, project]));
   const projectsByCase = new Map(portfolioProjects.map((project) => [project.caseStudyUrl, project]));
   const filters = new Map([
-    ['all', t('Ver todo', 'All projects')],
-    ['reservas', t('Gestionar citas', 'Book appointments')],
-    ['hosteleria', t('Mostrar mi carta', 'Browse a menu')],
-    ['comercio', t('Mostrar productos', 'Shop online')],
-    ['servicios', t('Presentar servicios', 'Explore services')],
+    ['all', { es: 'Ver todo', en: 'All projects' }],
+    ['reservas', { es: 'Gestionar citas', en: 'Book appointments' }],
+    ['hosteleria', { es: 'Mostrar mi carta', en: 'Browse a menu' }],
+    ['comercio', { es: 'Mostrar productos', en: 'Shop online' }],
+    ['servicios', { es: 'Presentar servicios', en: 'Explore services' }],
   ]);
   const copy = {
-    demo: t('Ver demo', 'Live demo'),
-    panel: t('Ver panel demo', 'Admin panel'),
-    case: t('Ver caso de estudio', 'Case study'),
+    demo: { es: 'Ver demo', en: 'Live demo' },
+    panel: { es: 'Ver panel demo', en: 'Admin panel' },
+    case: { es: 'Ver caso de estudio', en: 'Case study' },
   };
-  const params = new URLSearchParams(location.search);
+  let refreshLanguage;
   const warmedImages = new Map();
   let filter = filters.has(params.get('filter')) ? params.get('filter') : 'all';
   let active = projectsByCase.get(location.hash) ?? projectsById.get(params.get('project')) ?? projectsById.get('hearth-and-crumb');
@@ -63,6 +67,7 @@ const jbProjectShowcase = (() => {
       <div class="jb-laptop-3d">
         <div class="jb-laptop-lid">
           <div class="jb-laptop-screen">
+            <img class="jb-screen-capture" data-screen="laptop" alt="" decoding="async" hidden>
             ${screenHeader()}
             <div class="jb-laptop-page">${screenCopy()}${screenPhoto()}</div>
           </div>
@@ -75,6 +80,7 @@ const jbProjectShowcase = (() => {
       <div class="jb-phone-3d">
         <div class="jb-phone-chassis">
           <div class="jb-phone-screen">
+            <img class="jb-screen-capture" data-screen="phone" alt="" decoding="async" hidden>
             ${screenHeader()}${screenCopy()}${screenPhoto()}
             <div class="jb-screen-section" data-preview="section"></div>
           </div>
@@ -85,25 +91,10 @@ const jbProjectShowcase = (() => {
 
   const photoSources = (project) => `${project.storeImage} 1x, ${project.storeImageRetina} 2x`;
 
-  function updateScreenCaptures(stage, project) {
-    for (const device of ['laptop', 'phone']) {
-      const screen = stage.querySelector(`.jb-${device}-screen`);
-      screen.querySelector('.jb-screen-capture')?.remove();
-      const source = project.screenCaptures?.[locale]?.[device];
-      if (!source) continue;
-      const image = create('img', 'jb-screen-capture');
-      image.alt = '';
-      image.loading = 'eager';
-      image.decoding = 'async';
-      image.hidden = true;
-      image.addEventListener('load', () => { image.hidden = false; }, { once: true });
-      image.src = source;
-      screen.append(image);
-    }
-  }
-
   function updateStage(stage, project) {
-    const { preview, deviceTheme } = project;
+    const { preview, deviceTheme, screenCaptures } = project;
+    stage.lang = locale;
+    stage.classList.toggle('jb-showcase-stage--bronze', Boolean(deviceTheme.laptopChassis));
     const title = pick(project.title);
     const headline = pick(preview.headline);
     stage.setAttribute('aria-label', t(`Vista de ${title} en portátil y móvil. ${headline}`, `${title} on laptop and phone. ${headline}`));
@@ -111,13 +102,28 @@ const jbProjectShowcase = (() => {
       '--active-phone-chassis': deviceTheme.phoneChassis,
       '--active-phone-trim': deviceTheme.phoneTrim,
       '--active-ambient-glow': deviceTheme.ambientGlow,
+      '--laptop-chassis': deviceTheme.laptopChassis,
+      '--laptop-bronze': deviceTheme.laptopBronze,
       '--jb-screen-bg': preview.heroBg,
       '--jb-screen-ink': preview.inkColor,
       '--jb-screen-accent': preview.accentColor,
       '--jb-screen-accent-ink': preview.accentInk,
       '--jb-photo-position': preview.photoPosition,
     };
-    for (const [property, value] of Object.entries(palette)) stage.style.setProperty(property, value);
+    for (const [property, value] of Object.entries(palette)) {
+      if (value) stage.style.setProperty(property, value);
+      else stage.style.removeProperty(property);
+    }
+    for (const image of stage.querySelectorAll('[data-screen]')) {
+      const url = screenCaptures?.[locale]?.[image.dataset.screen];
+      image.hidden = !url;
+      if (url && image.getAttribute('src') !== url) image.src = url;
+      if (!url) image.removeAttribute('src');
+    }
+    if (!project.storeImage) {
+      stage.dataset.project = project.id;
+      return;
+    }
     const values = {
       title, headline, eyebrow: pick(preview.eyebrow), action: pick(preview.action),
       lead: pick(preview.lead), section: pick(preview.section),
@@ -130,7 +136,6 @@ const jbProjectShowcase = (() => {
         image.srcset = photoSources(project);
         image.src = project.storeImage;
       }
-      updateScreenCaptures(stage, project);
       stage.dataset.project = project.id;
     }
   }
@@ -140,7 +145,7 @@ const jbProjectShowcase = (() => {
     positions.delete(index);
     for (const position of positions) {
       const project = list[position];
-      if (warmedImages.has(project.id)) continue;
+      if (project.screenCaptures || warmedImages.has(project.id)) continue;
       const image = new Image();
       image.loading = 'eager';
       image.decoding = 'async';
@@ -155,14 +160,15 @@ const jbProjectShowcase = (() => {
     const language = project.demoUrl.en === project.demoUrl.es ? 'es' : locale;
     link.href = project.demoUrl[locale];
     link.hreflang = language;
-    link.textContent = copy.demo;
+    link.textContent = pick(copy.demo);
     const hint = locale !== language ? ' (Spanish)' : '';
-    link.setAttribute('aria-label', `${copy.demo} · ${pick(project.title)}${hint}`);
+    link.setAttribute('aria-label', `${pick(copy.demo)} · ${pick(project.title)}${hint}`);
   }
 
   function languageUrl(pathname) {
     const url = new URL(location.href);
     url.pathname = pathname;
+    url.searchParams.delete('preview-lang');
     url.searchParams.set('project', active.id);
     if (filter === 'all') url.searchParams.delete('filter');
     else url.searchParams.set('filter', filter);
@@ -189,7 +195,22 @@ const jbProjectShowcase = (() => {
     const actions = create('div', 'jb-project-actions');
     const demo = create('a', 'jb-btn-demo');
     const panel = create('a', 'jb-btn-panel');
-    const caseLink = create('a', 'jb-btn-case project-case-button', copy.case);
+    const caseLink = create('a', 'jb-btn-case project-case-button');
+    const previewLanguages = create('div', 'jb-preview-languages');
+    previewLanguages.setAttribute('role', 'group');
+    for (const language of ['es', 'en']) {
+      const button = create('button', '', language.toUpperCase());
+      button.type = 'button';
+      button.dataset.previewLang = language;
+      button.addEventListener('click', () => {
+        const url = new URL(location.href);
+        url.searchParams.set('project', active.id);
+        url.searchParams.set('preview-lang', language);
+        history.replaceState(history.state, '', url);
+        setLanguage(language);
+      });
+      previewLanguages.append(button);
+    }
     let previousHash = '';
     let renderedFilter;
 
@@ -202,11 +223,12 @@ const jbProjectShowcase = (() => {
       <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
       <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
     </svg>`;
-    panel.append(create('span', '', copy.panel));
+    const panelText = create('span');
+    panel.append(panelText);
 
     heading.append(title, category);
     details.append(heading, description);
-    actions.append(demo, caseLink);
+    actions.append(demo, caseLink, previewLanguages);
     meta.append(details, actions);
     article.append(stage, meta);
     document.getElementById('sp-cards').append(article);
@@ -218,7 +240,7 @@ const jbProjectShowcase = (() => {
     }
 
     for (const [key, label] of filters) {
-      const button = create('button', '', label);
+      const button = create('button', '', pick(label));
       button.type = 'button';
       button.setAttribute('aria-controls', 'sp-cards');
       button.dataset.filter = key;
@@ -238,6 +260,15 @@ const jbProjectShowcase = (() => {
       counter.textContent = `${ordinal} / ${String(list.length).padStart(2, '0')}`;
       previous.disabled = next.disabled = list.length === 1;
 
+      article.lang = locale;
+      filtersEl.lang = locale;
+      dotsEl.lang = locale;
+      caseLink.textContent = pick(copy.case);
+      previewLanguages.hidden = !active.screenCaptures;
+      previewLanguages.setAttribute('aria-label', t('Idioma de la vista previa', 'Preview language'));
+      for (const button of previewLanguages.children) {
+        button.setAttribute('aria-pressed', String(button.dataset.previewLang === locale));
+      }
       title.textContent = pick(active.title);
       category.textContent = pick(active.category);
       description.textContent = pick(active.description);
@@ -246,8 +277,9 @@ const jbProjectShowcase = (() => {
       if (panelUrl) {
         if (!panel.isConnected) caseLink.before(panel);
         panel.href = panelUrl;
-        panel.hreflang = locale === 'en' && active.panelUrlEn ? 'en' : 'es';
-        panel.setAttribute('aria-label', `${copy.panel} · ${pick(active.title)}`);
+        panel.hreflang = active.panelLabel || (locale === 'en' && active.panelUrlEn) ? locale : 'es';
+        panelText.textContent = pick(active.panelLabel || copy.panel);
+        panel.setAttribute('aria-label', `${panelText.textContent} · ${pick(active.title)}`);
       } else {
         panel.remove();
       }
@@ -288,6 +320,9 @@ const jbProjectShowcase = (() => {
     }
 
     function openCase(project) {
+      dialog.lang = locale;
+      document.getElementById('sp-close').setAttribute('aria-label', t('Cerrar caso', 'Close case study'));
+      document.getElementById('sp-case-quote').textContent = t('Configurar un proyecto similar →', 'Get an estimate for a similar project →');
       document.getElementById('sp-case-category').textContent = pick(project.category);
       document.getElementById('sp-case-title').textContent = pick(project.title);
       document.getElementById('sp-case-description').textContent = pick(project.description);
@@ -339,9 +374,33 @@ const jbProjectShowcase = (() => {
     });
     window.addEventListener('hashchange', syncCase);
 
+    refreshLanguage = () => {
+      for (const button of filtersEl.children) button.textContent = pick(filters.get(button.dataset.filter));
+      renderedFilter = undefined;
+      render();
+      syncCase();
+    };
+    setLanguage(locale);
     render();
     syncCase();
   }
 
-  return { init, languageUrl };
+  function setLanguage(language, persist = true) {
+    if (!validLanguage(language)) return;
+    if (persist) {
+      try { localStorage.setItem(languageKey, language); }
+      catch { /* The selected preview still updates. */ }
+    }
+    if (locale === language) return;
+    locale = language;
+    refreshLanguage?.();
+  }
+  window.addEventListener('storage', (event) => {
+    if (event.key === languageKey) setLanguage(event.newValue, false);
+  });
+  new MutationObserver(() => setLanguage(pageLanguage())).observe(document.documentElement, {
+    attributes: true, attributeFilter: ['lang'],
+  });
+
+  return { init, languageUrl, setLanguage };
 })();
