@@ -85,6 +85,23 @@ const jbProjectShowcase = (() => {
 
   const photoSources = (project) => `${project.storeImage} 1x, ${project.storeImageRetina} 2x`;
 
+  function updateScreenCaptures(stage, project) {
+    for (const device of ['laptop', 'phone']) {
+      const screen = stage.querySelector(`.jb-${device}-screen`);
+      screen.querySelector('.jb-screen-capture')?.remove();
+      const source = project.screenCaptures?.[locale]?.[device];
+      if (!source) continue;
+      const image = create('img', 'jb-screen-capture');
+      image.alt = '';
+      image.loading = 'eager';
+      image.decoding = 'async';
+      image.hidden = true;
+      image.addEventListener('load', () => { image.hidden = false; }, { once: true });
+      image.src = source;
+      screen.append(image);
+    }
+  }
+
   function updateStage(stage, project) {
     const { preview, deviceTheme } = project;
     const title = pick(project.title);
@@ -109,10 +126,11 @@ const jbProjectShowcase = (() => {
       element.textContent = values[element.dataset.preview];
     }
     if (stage.dataset.project !== project.id) {
-      for (const image of stage.querySelectorAll('img')) {
+      for (const image of stage.querySelectorAll('.jb-screen-photo img')) {
         image.srcset = photoSources(project);
         image.src = project.storeImage;
       }
+      updateScreenCaptures(stage, project);
       stage.dataset.project = project.id;
     }
   }
