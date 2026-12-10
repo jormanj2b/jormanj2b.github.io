@@ -1,12 +1,14 @@
 'use strict';
 
-const es = document.documentElement.lang === 'es';
+const locale = document.documentElement.lang;
+const es = locale === 'es';
 const t = (spanish, english) => es ? spanish : english;
+const copy = translations[locale];
 const one = (selector) => document.querySelector(selector);
-const menu = window.HC_DEMO_CATALOG[es ? 'es' : 'en'].filter((item) => item.active);
+const catalogData = window.HC_DEMO_CATALOG;
+const menu = catalogData[locale].filter((item) => item.active);
 const byId = new Map(menu.map((item) => [item.id, item]));
 const money = new Intl.NumberFormat(es ? 'es-US' : 'en-US', { style: 'currency', currency: 'USD' });
-const urlFor = (item) => item.img;
 const filters = one('#filters');
 const grid = one('#products');
 const search = one('#search');
@@ -21,24 +23,50 @@ const productInfo = one('#product-info');
 const announcer = one('#announce');
 const cart = new Map();
 const cartKey = 'hc-pickup-bag-v2';
-const selected = ['3-0', '10-0', '22-0', '0-0', '1-0', '23-0'];
-const all = t('Todo', 'All');
-const groups = [all, ...new Set(menu.map((item) => item.group))];
+const selected = ['3-0', '0-0', '1-0', '10-0', '4-0', '22-0'];
+const featuredCount = 6;
+const categories = Object.keys(copy.categories);
+const spanishCategoryKeys = new Map(Object.entries(translations.es.categories).map(([key, label]) => [label, key]));
+const categoryById = new Map(catalogData.es.map((item) => [item.id, spanishCategoryKeys.get(item.group)]));
+const categoryFor = (item) => copy.categories[categoryById.get(item.id)] ?? item.group;
+const presentations = new Map(
+  ['whole', 'slice', 'unit', 'box'].map((key) => [translations.es.card[key], copy.card[key]])
+);
+const spanishLabelById = new Map(catalogData.es.map((item) => [item.id, item.label]));
+const presentationFor = (item) => presentations.get(spanishLabelById.get(item.id)) ?? item.label;
 const normalized = (value) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+const alternateLocale = es ? 'en' : 'es';
+const otherProducts = new Map(catalogData[alternateLocale].map((item) => [item.id, item]));
+const searchIndex = new Map(menu.map((item) => {
+  const other = otherProducts.get(item.id);
+  const otherCategory = translations[alternateLocale].categories[categoryById.get(item.id)];
+  return [item.id, [item.name, categoryFor(item), presentationFor(item), other?.name, otherCategory, other?.label].map((value) => normalized(value ?? ''))];
+}));
 const ordered = [...selected.map((id) => byId.get(id)).filter(Boolean), ...menu.filter((item) => !selected.includes(item.id))];
-let group = all;
-let expanded = false;
+const params = new URLSearchParams(location.search);
+let category = categories.includes(params.get('category')) ? params.get('category') : 'all';
+let expanded = params.get('expanded') === '1';
+search.value = params.get('q') || '';
 
-try {
-  const saved = JSON.parse(localStorage.getItem(cartKey) || '{}');
-  for (const [id, quantity] of Object.entries(saved || {})) {
-    const item = byId.get(id);
-    if (item && Number.isInteger(quantity) && quantity >= item.min) {
-      cart.set(id, Math.min(quantity, item.stock));
+function loadCart() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(cartKey) || '{}');
+    cart.clear();
+    for (const [id, quantity] of Object.entries(saved || {})) {
+      const item = byId.get(id);
+      if (item && Number.isInteger(quantity) && quantity >= item.min && item.stock >= item.min) {
+        cart.set(id, Math.min(quantity, item.stock));
+      }
     }
+  } catch {
+    // Keep the in-memory bag when storage is unavailable.
   }
-} catch {
-  // Storage may be unavailable in private browsing.
+  updateBagCount();
+}
+
+function updateBagCount() {
+  const count = [...cart.values()].reduce((sum, quantity) => sum + quantity, 0);
+  one('#cart-count').textContent = String(count);
 }
 
 function persistCart() {
@@ -47,70 +75,81 @@ function persistCart() {
   } catch {
     // The bag still works for the current page.
   }
-  const count = [...cart.values()].reduce((sum, quantity) => sum + quantity, 0);
-  one('#cart-count').textContent = String(count);
-  one('#cart-open').setAttribute('aria-label', t(`Bolsa · ${count}`, `Bag · ${count}`));
+  updateBagCount();
 }
 
 function image(item, eager = false) {
-  return `<img src="${urlFor(item)}" alt="" loading="${eager ? 'eager' : 'lazy'}" decoding="async">`;
+  return `<img src="${item.img}" alt="" loading="${eager ? 'eager' : 'lazy'}" decoding="async">`;
+}
+
+function updateLanguageLink() {
+  const link = one(`.languages a[hreflang="${alternateLocale}"]`);
+  const target = new URL(es ? 'en.html' : './', location.href);
+  if (category !== 'all') target.searchParams.set('category', category);
+  if (search.value.trim()) target.searchParams.set('q', search.value.trim());
+  if (expanded) target.searchParams.set('expanded', '1');
+  target.hash = location.hash || (target.search ? '#catalogo' : '');
+  link.href = target.href;
 }
 
 function renderProducts() {
   const query = normalized(search.value);
-  const results = ordered.filter((item) =>
-    (group === all || item.group === group) && normalized(`${item.name} ${item.group} ${item.label}`).includes(query)
-  );
-  const visible = expanded || query ? results : results.slice(0, 6);
+  const words = query.split(/\s+/);
+  const results = ordered.filter((item) => {
+    const inCategory = category === 'all' || categoryById.get(item.id) === category;
+    return inCategory && words.every((word) => searchIndex.get(item.id).some((text) => text.includes(word)));
+  });
+  const visible = expanded || query || category !== 'all' ? results : results.slice(0, featuredCount);
   grid.innerHTML = visible.map((item, index) => `<article class="product">
-    <button class="product-photo" type="button" data-detail="${item.id}" aria-label="${t('Ver ficha de', 'View details for')} ${item.name}">${image(item, index < 6)}</button>
+    <button class="product-photo" type="button" data-detail="${item.id}" aria-label="${copy.card.detailPrefix} ${item.name}, ${presentationFor(item)}">${image(item, index < 3)}</button>
     <div class="product-copy">
-      <p class="product-category">${item.group} · ${item.label}</p>
+      <p class="product-category">${categoryFor(item)} · ${presentationFor(item)}</p>
       <h3>${item.name}</h3>
       <div class="product-action">
         <span>${money.format(item.price)}</span>
-        <button class="button button-outline" type="button" data-detail="${item.id}">${t('Ver producto', 'View product')}</button>
+        <button class="button button-outline" type="button" data-detail="${item.id}" aria-label="${copy.card.viewProduct}: ${item.name}, ${presentationFor(item)}">${copy.card.viewProduct}</button>
       </div>
     </div>
   </article>`).join('');
   one('#empty').hidden = results.length > 0;
   showMore.hidden = visible.length >= results.length;
-  showMore.textContent = t('Ver más productos', 'See more products');
+  updateLanguageLink();
 }
 
-filters.innerHTML = groups.map((label, index) =>
-  `<button type="button" data-group="${index}" aria-pressed="${index === 0}">${label}</button>`
+filters.innerHTML = categories.map((key) =>
+  `<button type="button" data-group="${key}" aria-pressed="${key === category}">${copy.categories[key]}</button>`
 ).join('');
 filters.addEventListener('click', (event) => {
   const button = event.target.closest('[data-group]');
   if (!button) return;
-  group = groups[Number(button.dataset.group)];
+  category = button.dataset.group;
   expanded = false;
   for (const option of filters.children) option.setAttribute('aria-pressed', String(option === button));
   renderProducts();
 });
 search.addEventListener('input', renderProducts);
+window.addEventListener('hashchange', updateLanguageLink);
 showMore.addEventListener('click', () => {
   expanded = true;
   renderProducts();
-  grid.querySelectorAll('article')[6]?.querySelector('button').focus();
+  grid.children[featuredCount]?.querySelector('button').focus();
 });
 
 function openProduct(item) {
   const related = menu.filter((candidate) => candidate.id.split('-')[0] === item.id.split('-')[0]);
-  const variants = related.length > 1 ? `<label for="variant">${t('Presentación', 'Size')}</label>
+  const variants = related.length > 1 ? `<label for="variant">${copy.card.presentation}</label>
     <select id="variant">${related.map((candidate) =>
-      `<option value="${candidate.id}"${candidate.id === item.id ? ' selected' : ''}>${candidate.label}</option>`
+      `<option value="${candidate.id}"${candidate.id === item.id ? ' selected' : ''}>${presentationFor(candidate)}</option>`
     ).join('')}</select>` : '';
   productInfo.innerHTML = `<div class="detail-photo">${image(item, true)}</div><div class="detail-copy">
-    <p class="eyebrow">${item.group}</p>
+    <p class="eyebrow">${categoryFor(item)} · ${presentationFor(item)}</p>
     <h2 id="product-title">${item.name}</h2>
     <p>${item.desc}</p>
     <p class="detail-price">${money.format(item.price)}</p>
-    <p class="detail-meta">${t('Alérgenos', 'Allergens')}: ${item.allergens}<br>
-    ${t('Preparación', 'Lead time')}: ${item.lead ? t(`${item.lead} h`, `${item.lead} hr`) : t('En el día', 'Same day')}</p>
+    <p class="detail-meta">${copy.card.allergens}: ${item.allergens}<br>
+    ${copy.card.leadTime}: ${item.lead ? `${item.lead} ${copy.card.hour}` : copy.card.sameDay}</p>
     ${variants}
-    <button class="button button-blue" type="button" data-add="${item.id}">${t('Añadir a la bolsa', 'Add to bag')}</button>
+    <button class="button button-primary" type="button" data-add="${item.id}">${copy.card.add}</button>
   </div>`;
   if (!details.open) details.showModal();
 }
@@ -131,13 +170,13 @@ productInfo.addEventListener('click', (event) => {
   const item = byId.get(button.dataset.add);
   const current = cart.get(item.id) || 0;
   if (current + item.min > item.stock) {
-    button.textContent = t('Alcanzaste el máximo', 'Stock limit reached');
+    button.textContent = copy.card.limit;
     return;
   }
   cart.set(item.id, current + item.min);
   persistCart();
   details.close();
-  announcer.textContent = t(`Añadido: ${item.name}`, `Added: ${item.name}`);
+  announcer.textContent = `${copy.card.added}: ${item.name}`;
   cartResult.textContent = '';
   openCart();
 });
@@ -154,16 +193,16 @@ function renderCart() {
     const item = byId.get(id);
     return `<article class="cart-item">
       ${image(item)}
-      <div><h3>${item.name}</h3><p>${item.label} · ${money.format(item.price)}</p>
+      <div><h3>${item.name}</h3><p>${presentationFor(item)} · ${money.format(item.price)}</p>
         <div class="quantity">
-          <button type="button" data-step="-1" data-id="${id}" aria-label="${t('Restar', 'Decrease')} ${item.name}"${quantity <= item.min ? ' disabled' : ''}>−</button>
+          <button type="button" data-step="-1" data-id="${id}" aria-label="${copy.bag.decrease} ${item.name}"${quantity <= item.min ? ' disabled' : ''}>−</button>
           <span>${quantity}</span>
-          <button type="button" data-step="1" data-id="${id}" aria-label="${t('Sumar', 'Increase')} ${item.name}"${quantity >= item.stock ? ' disabled' : ''}>+</button>
-          <button class="remove" type="button" data-remove="${id}" aria-label="${t('Quitar', 'Remove')} ${item.name}">${t('Quitar', 'Remove')}</button>
+          <button type="button" data-step="1" data-id="${id}" aria-label="${copy.bag.increase} ${item.name}"${quantity >= item.stock ? ' disabled' : ''}>+</button>
+          <button class="remove" type="button" data-remove="${id}" aria-label="${copy.bag.remove} ${item.name}">${copy.bag.remove}</button>
         </div>
       </div>
     </article>`;
-  }).join('') : `<p class="empty">${t('Tu bolsa está vacía.', 'Your bag is empty.')}</p>`;
+  }).join('') : `<p class="empty">${copy.bag.empty}</p>`;
   one('#subtotal').textContent = money.format([...cart.entries()].reduce((total, [id, quantity]) => total + byId.get(id).price * quantity, 0));
   const min = earliestDate();
   pickupDate.min = min;
@@ -197,12 +236,12 @@ pickup.addEventListener('submit', (event) => {
   renderCart();
   if (!cart.size || !pickup.reportValidity()) return;
   const [year, month, day] = pickupDate.value.split('-').map(Number);
-  const date = new Intl.DateTimeFormat(es ? 'es' : 'en', { dateStyle: 'long' }).format(new Date(year, month - 1, day));
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date(year, month - 1, day));
   cart.clear();
   pickup.reset();
   persistCart();
   renderCart();
-  cartResult.textContent = t(`Pedido de prueba listo para el ${date}.`, `Sample order ready for ${date}.`);
+  cartResult.textContent = `${copy.bag.confirmed} ${date}.`;
 });
 
 for (const dialog of [details, bag, one('#assistant')]) {
@@ -215,4 +254,9 @@ for (const dialog of [details, bag, one('#assistant')]) {
   });
 }
 renderProducts();
-persistCart();
+loadCart();
+window.addEventListener('storage', (event) => {
+  if (event.key !== null && event.key !== cartKey) return;
+  loadCart();
+  if (bag.open) renderCart();
+});

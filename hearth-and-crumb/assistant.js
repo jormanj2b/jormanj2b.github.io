@@ -48,8 +48,12 @@
       return [rows[0].name, ...lines, allergen ? allergyNote : t('Precios y plazos de muestra.', 'Sample prices and lead times.')].join('\n');
     }
     if (allergen) return t('Pregúntame por un producto concreto para ver sus alérgenos de muestra.', 'Ask about a specific product for sample allergen information.') + ' ' + allergyNote;
-    if (/horario|hours|open|close|abre|cierra/.test(question)) return t('Nuestro horario de muestra es de 8:00 a 20:00.', 'Our sample hours are 8 am to 8 pm.');
-    if (/ubicacion|direccion|location|address|donde|where|whatsapp|contact/.test(question)) return t('La dirección de muestra es Calle del Horno 100, Doral, Florida. Está en la sección Visítanos.', 'Our sample address is 100 Oven Street, Doral, Florida. Find it in Visit us.');
+    if (/horario|hours|open|close|abre|cierra/.test(question)) {
+      return `${copy.visit.hoursTitle}\n${copy.footer.hoursWeek}\n${copy.footer.hoursSun}`;
+    }
+    if (/ubicacion|direccion|location|address|donde|where|whatsapp|contact/.test(question)) {
+      return `${copy.visit.addressTitle}: ${copy.visit.address}\n${t('Consulta la sección Visítanos.', 'See the Visit Us section.')}`;
+    }
     if (/retiro|pickup|recoger|pedido|comprar|order|delivery|entrega|envio|pago|payment/.test(question)) return t('Elige un producto en el catálogo, añádelo a la bolsa y selecciona una fecha de retiro. El pedido se simula sin cobros ni envíos.', 'Choose an item, add it to your bag and pick a pickup date. The order is simulated, with no payment or delivery.');
     if (/tiempo|prepara|anticip|lead|how long/.test(question)) return t('El tiempo de preparación aparece en la ficha de cada producto. La bolsa calcula la primera fecha disponible.', 'Lead times appear on each product page. The bag calculates the earliest available date.');
     return t('Puedo ayudarte con productos, precios, horarios y retiro. Prueba «Precio del croissant» o «¿Cómo retiro mi pedido?».', 'I can help with products, prices, hours and pickup. Try “Croissant price” or “How do I pick up my order?”');
