@@ -27,6 +27,8 @@ const portfolioProjects = [
     preview: {
       eyebrow: { es: "Masa artesanal para hornear", en: "Artisan cookie dough" },
       headline: { es: "El centro se derrite.", en: "The center melts." },
+      lead: { es: "Masa artesanal para hornear en casa.", en: "Artisan cookie dough to bake at home." },
+      section: { es: "La masa", en: "Cookie dough" },
       action: { es: "Ver la masa", en: "Explore the dough" },
       heroBg: "#FFF5DF",
       inkColor: "#281432",
@@ -60,6 +62,8 @@ const portfolioProjects = [
     preview: {
       eyebrow: { es: "El plano que cobra vida", en: "The floor plan comes to life" },
       headline: { es: "Del trazo a la materia.", en: "From sketch to material." },
+      lead: { es: "Diseñamos espacios para vivir.", en: "We design spaces to live in." },
+      section: { es: "Los proyectos", en: "Projects" },
       action: { es: "Ver proyectos", en: "Explore projects" },
       heroBg: "#0D0E10",
       inkColor: "#F4F3EF",
@@ -94,6 +98,8 @@ const portfolioProjects = [
     preview: {
       eyebrow: { es: "Pastelería de barrio · Doral, Florida", en: "Neighborhood patisserie · Doral, Florida" },
       headline: { es: "Algo dulce. Para llevar.", en: "Something sweet. To go." },
+      lead: { es: "Tortas para celebrar y dulces para compartir.", en: "Celebration cakes and sweets to share." },
+      section: { es: "El catálogo", en: "The catalog" },
       action: { es: "Ver catálogo", en: "View catalog" },
       heroBg: "#EFECE6",
       inkColor: "#1B3022",
@@ -127,6 +133,8 @@ const portfolioProjects = [
     preview: {
       eyebrow: { es: "Ruzafa · Valencia", en: "Ruzafa · Valencia" },
       headline: { es: "Buen corte. Mejor actitud.", en: "Good cut. Better attitude." },
+      lead: { es: "Cortes precisos y tiempo reservado para ti.", en: "Precise haircuts and time set aside for you." },
+      section: { es: "Los servicios", en: "Services" },
       action: { es: "Reservar cita", en: "Book an appointment" },
       heroBg: "#19212E",
       inkColor: "#F8F6F2",
@@ -161,6 +169,8 @@ const portfolioProjects = [
     preview: {
       eyebrow: { es: "Alameda de Hércules · Sevilla", en: "Alameda de Hércules · Seville" },
       headline: { es: "Buenos días. Buen café.", en: "Good mornings. Great coffee." },
+      lead: { es: "Masa madre, café de especialidad y desayunos.", en: "Sourdough, specialty coffee and breakfast." },
+      section: { es: "La carta", en: "The menu" },
       action: { es: "Ver la carta", en: "View the menu" },
       heroBg: "#F7F2E7",
       inkColor: "#26372E",
@@ -195,6 +205,8 @@ const portfolioProjects = [
     preview: {
       eyebrow: { es: "Cerámica de autor · Miami", en: "Artisan ceramics · Miami" },
       headline: { es: "Lo cotidiano, extraordinario.", en: "The everyday, made extraordinary." },
+      lead: { es: "Cerámica hecha a mano para todos los días.", en: "Handmade ceramics for everyday use." },
+      section: { es: "La colección", en: "The collection" },
       action: { es: "Ver colección", en: "View collection" },
       heroBg: "#F7F4ED",
       inkColor: "#2B2C25",
@@ -228,6 +240,8 @@ const portfolioProjects = [
     preview: {
       eyebrow: { es: "Despacho profesional · Chamberí, Madrid", en: "Professional practice · Chamberí, Madrid" },
       headline: { es: "Tus cuentas, en orden. Tu tiempo, libre.", en: "Your accounts, in order. Your time, back." },
+      lead: { es: "Asesoría fiscal y laboral con tarifas claras.", en: "Tax and employment advice with clear pricing." },
+      section: { es: "Áreas de práctica", en: "Areas of practice" },
       action: { es: "Ver servicios", en: "View services" },
       heroBg: "#F3EEE4",
       inkColor: "#292B2E",
@@ -262,6 +276,8 @@ const portfolioProjects = [
     preview: {
       eyebrow: { es: "East End · Houston, TX", en: "East End · Houston, TX" },
       headline: { es: "Forja tu propia fuerza.", en: "Build your own strength." },
+      lead: { es: "Entrenamiento funcional y una semana de prueba.", en: "Functional training and a one-week trial." },
+      section: { es: "Los planes", en: "Memberships" },
       action: { es: "Ver planes", en: "View memberships" },
       heroBg: "#111111",
       inkColor: "#F0EFE9",
@@ -296,6 +312,8 @@ const portfolioProjects = [
     preview: {
       eyebrow: { es: "Drop 001", en: "Drop 001" },
       headline: { es: "Estudio de siluetas.", en: "A study of silhouettes." },
+      lead: { es: "Prendas esenciales en una edición limitada.", en: "Wardrobe essentials in a limited release." },
+      section: { es: "Drop 001", en: "Drop 001" },
       action: { es: "Explorar el drop", en: "Explore the drop" },
       heroBg: "#22221E",
       inkColor: "#F6F1E7",

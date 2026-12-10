@@ -6,7 +6,7 @@
   <title>Web development, audits and automation | JB Studios</title>
   <meta name="description" content="Web development and WordPress, website audits, and process automation with bots for orders, bookings, and internal tasks.">
   <meta name="theme-color" content="#C8C6C0">
-  <script src="/jb-theme.js"></script>
+  <script src="/jb-theme.js?v=2" data-default-theme="night"></script>
   <link rel="alternate" hreflang="es" href="https://jormanbravo.com/">
   <link rel="alternate" hreflang="en" href="https://jormanbravo.com/en/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -20,14 +20,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&amp;display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="/jb-hud.css">
-  <link rel="stylesheet" href="/jb-project-showcase.css?v=1">
+  <link rel="stylesheet" href="/jb-project-showcase.css?v=2">
 
   <style>
+    .hud-header-row, .hero-layout { width: min(100% - 2 * var(--page-gutter), 74rem); }
+    #jb-spatial.hud-grid { background-size: 2.5rem 2.5rem, 2.5rem 2.5rem, auto; }
+    #jb-spatial.hud-grid::before { mask-size: 2.5rem 2.5rem; }
     .hero-layout {
       display: grid;
       grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
       align-items: center;
-      gap: clamp(2rem, 6vw, 6rem);
+      gap: clamp(2rem, 5.1vw, 5rem);
       padding-block: clamp(1.7rem, 3.35vw, 3.15rem);
     }
     .hero-layout > * { grid-column: auto; min-width: 0; }
@@ -51,7 +54,7 @@
     }
     #sp-title {
       margin-block: .72rem 0;
-      font-size: clamp(2.25rem, 4.15vw, 4.55rem);
+      font-size: clamp(2.25rem, 4.8vw, 4.45rem);
       line-height: 1.025;
       letter-spacing: -.052em;
       text-wrap: initial;
@@ -70,7 +73,7 @@
         linear-gradient(var(--hud-grid-line) 1px, transparent 1px),
         linear-gradient(90deg, var(--hud-grid-line) 1px, transparent 1px),
         var(--hud-panel);
-      background-size: 2rem 2rem, 2rem 2rem, auto;
+      background-size: 2.5rem 2.5rem, 2.5rem 2.5rem, auto;
       box-shadow: 0 10px 24px var(--hud-shadow);
     }
     .hud-viewer::before {
@@ -91,10 +94,10 @@
       background-repeat: no-repeat;
       opacity: .53;
     }
-    .work-picker { padding: .65rem .85rem; border-bottom: 1px solid var(--border-subtle); }
+    .work-picker { padding: .45rem .85rem; border-bottom: 1px solid var(--border-subtle); }
     #sp-filters { display: flex; flex-wrap: wrap; gap: .35rem; }
     #sp-filters button {
-      min-height: 1.8rem;
+      min-height: 1.6rem;
       padding: .24rem .48rem;
       border: 1px solid var(--hud-line);
       border-radius: 100vmax;
@@ -548,6 +551,14 @@
     #faq details > p { margin: 0; padding: .5rem .7rem .72rem; font-size: .78rem; }
 
     #toast { max-width: min(23rem, calc(100vw - 2.5rem)); }
+
+    @media (min-width: 961px) {
+      .hero-copy, .hud-header-row { padding-inline-start: 1rem; }
+      #sp-title + p { font-size: 1rem; }
+      #sp-title { max-inline-size: 8.1em; }
+      #sp-title em { display: block; }
+      .hero-copy > p:not(.hero-spec) { max-width: 29rem; }
+    }
 
     @media (max-width: 960px) {
       .hero-layout { gap: 1.75rem; }
@@ -2534,8 +2545,8 @@
       renderBuilder();
     });
   </script>
-  <script src="/jb-project-showcase-data.js?v=1" defer></script>
-  <script src="/jb-project-showcase.js?v=1" defer></script>
+  <script src="/jb-project-showcase-data.js?v=2" defer></script>
+  <script src="/jb-project-showcase.js?v=2" defer></script>
   <script src="/jb-studios-i18n.js?v=20261210-english" defer></script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 (() => {
   const root = document.documentElement;
+  const defaultTheme = document.currentScript?.dataset.defaultTheme;
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
   const storageKey = 'jb_theme';
@@ -16,7 +17,7 @@
   function applyTheme() {
     const theme = preference === 'day' || preference === 'night'
       ? preference
-      : systemTheme.matches ? 'night' : 'day';
+      : defaultTheme || (systemTheme.matches ? 'night' : 'day');
 
     if (theme === 'night') root.dataset.theme = 'night';
     else delete root.dataset.theme;

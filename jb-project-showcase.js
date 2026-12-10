@@ -38,6 +38,7 @@ const jbProjectShowcase = (() => {
     return `<div class="jb-screen-copy">
       <p class="jb-screen-eyebrow" data-preview="eyebrow"></p>
       <p class="jb-screen-headline" data-preview="headline"></p>
+      <p class="jb-screen-lead" data-preview="lead"></p>
       <span class="jb-screen-cta" data-preview="action"></span>
     </div>`;
   }
@@ -55,6 +56,9 @@ const jbProjectShowcase = (() => {
   function createStage(compact = false) {
     const stage = create('div', compact ? 'jb-showcase-stage jb-showcase-stage--compact' : 'jb-showcase-stage');
     stage.setAttribute('role', 'img');
+    const keys = [15, 14, 13, 12, 9].map((count) =>
+      `<div class="jb-key-row">${'<span class="jb-key"></span>'.repeat(count)}</div>`
+    ).join('');
     stage.innerHTML = `
       <div class="jb-laptop-3d">
         <div class="jb-laptop-lid">
@@ -63,12 +67,16 @@ const jbProjectShowcase = (() => {
             <div class="jb-laptop-page">${screenCopy()}${screenPhoto()}</div>
           </div>
         </div>
-        <div class="jb-laptop-deck"></div>
+        <div class="jb-laptop-deck">
+          <div class="jb-laptop-keyboard">${keys}</div>
+          <div class="jb-laptop-trackpad"></div>
+        </div>
       </div>
       <div class="jb-phone-3d">
         <div class="jb-phone-chassis">
           <div class="jb-phone-screen">
-            ${screenHeader()}${screenPhoto()}${screenCopy()}
+            ${screenHeader()}${screenCopy()}${screenPhoto()}
+            <div class="jb-screen-section" data-preview="section"></div>
           </div>
         </div>
       </div>`;
@@ -93,7 +101,10 @@ const jbProjectShowcase = (() => {
       '--jb-photo-position': preview.photoPosition,
     };
     for (const [property, value] of Object.entries(palette)) stage.style.setProperty(property, value);
-    const values = { title, headline, eyebrow: pick(preview.eyebrow), action: pick(preview.action) };
+    const values = {
+      title, headline, eyebrow: pick(preview.eyebrow), action: pick(preview.action),
+      lead: pick(preview.lead), section: pick(preview.section),
+    };
     for (const element of stage.querySelectorAll('[data-preview]')) {
       element.textContent = values[element.dataset.preview];
     }
@@ -151,7 +162,9 @@ const jbProjectShowcase = (() => {
     const stage = createStage();
     const caseStage = createStage(true);
     const article = create('article', 'jb-project-card');
+    const meta = create('div', 'jb-project-meta');
     const details = create('div', 'jb-project-details');
+    const heading = create('div', 'jb-project-heading');
     const title = create('h2', 'jb-project-title');
     const category = create('p', 'jb-project-category');
     const description = create('p', 'jb-project-description');
@@ -173,9 +186,11 @@ const jbProjectShowcase = (() => {
     </svg>`;
     panel.append(create('span', '', copy.panel));
 
-    details.append(category, title, description);
+    heading.append(title, category);
+    details.append(heading, description);
     actions.append(demo, caseLink);
-    article.append(stage, details, actions);
+    meta.append(details, actions);
+    article.append(stage, meta);
     document.getElementById('sp-cards').append(article);
     document.getElementById('sp-case-views').append(caseStage);
 
