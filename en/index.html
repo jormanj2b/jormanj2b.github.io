@@ -6,58 +6,7 @@
   <title>Web development, audits and automation | JB Studios</title>
   <meta name="description" content="Web development and WordPress, website audits, and process automation with bots for orders, bookings, and internal tasks.">
   <meta name="theme-color" content="#C8C6C0">
-  <script>
-    (() => {
-      const root = document.documentElement;
-      const themeColor = document.querySelector('meta[name="theme-color"]');
-      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
-      const storageKey = 'jb_theme';
-      let preference;
-
-      try {
-        preference = localStorage.getItem(storageKey);
-      } catch {
-        // El tema del sistema sigue disponible si el almacenamiento está bloqueado.
-      }
-
-      let themeButtons = [];
-
-      function applyTheme() {
-        const theme = preference === 'day' || preference === 'night'
-          ? preference
-          : systemTheme.matches ? 'night' : 'day';
-
-        if (theme === 'night') root.dataset.theme = 'night';
-        else delete root.dataset.theme;
-
-        themeColor.content = theme === 'night' ? '#2A2F3A' : '#C8C6C0';
-        themeButtons.forEach(button => {
-          button.setAttribute('aria-pressed', String(button.dataset.jbTheme === theme));
-        });
-      }
-
-      applyTheme();
-      systemTheme.addEventListener('change', applyTheme);
-
-      document.addEventListener('DOMContentLoaded', () => {
-        const picker = document.querySelector('.theme-picker');
-        themeButtons = Array.from(picker.querySelectorAll('[data-jb-theme]'));
-        themeButtons.forEach(button => {
-          button.addEventListener('click', () => {
-            preference = button.dataset.jbTheme;
-            try {
-              localStorage.setItem(storageKey, preference);
-            } catch {
-              // La elección se aplica igualmente durante esta visita.
-            }
-            applyTheme();
-          });
-        });
-        applyTheme();
-        picker.hidden = false;
-      });
-    })();
-  </script>
+  <script src="/jb-theme.js"></script>
   <link rel="alternate" hreflang="es" href="https://jormanbravo.com/">
   <link rel="alternate" hreflang="en" href="https://jormanbravo.com/en/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -70,241 +19,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&amp;display=swap" rel="stylesheet">
 
+  <link rel="stylesheet" href="/jb-hud.css">
+
   <style>
-    /* Paletas Día y Noche. Las utilidades de Tailwind se adaptan más abajo. */
-    :root {
-      color-scheme: light;
-      --bg-page: #C8C6C0;
-      --bg-surface: #D8D6D0;
-      --bg-surface-alt: #BEBBAE;
-      --text-main: #181816;
-      --text-muted: #52504A;
-      --border-subtle: #B3B0A8;
-      --accent-primary: #DC2626;
-      --accent-secondary: #EA580C;
-      --accent-ink: #A41E20;
-      --hero-accent: var(--accent-ink);
-      --tactical-ink: #8E390B;
-      --accent-hover: #B91C1C;
-      --on-accent: #FFF;
-      --control-dark: #272B30;
-      --on-control-dark: #F3F4F6;
-      --hud-corner: #86847B;
-      --hud-shadow: rgb(32 30 25 / 13%);
-      --hud-grid-line: rgb(65 60 48 / 6%);
-      --status-ok: #215638;
-      --status-bg: #BDD2BF;
-      --status-border: #72957B;
-      --font-ui: 'Plus Jakarta Sans', system-ui, sans-serif;
-      --font-tech: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-      --page-gutter: clamp(1rem, 4.4vw, 4rem);
-      --section-space: clamp(1.65rem, 3.25vw, 2.9rem);
-      --radius: .5rem;
-    }
-
-    html[data-theme="night"] {
-      color-scheme: dark;
-      --bg-page: #2A2F3A;
-      --bg-surface: #383E4C;
-      --bg-surface-alt: #222630;
-      --text-main: #F3F4F6;
-      --text-muted: #B8C0CC;
-      --border-subtle: #4A5264;
-      --accent-primary: #DC2626;
-      --accent-secondary: #EA580C;
-      --accent-ink: #FF9189;
-      --hero-accent: #EE5C54;
-      --tactical-ink: #FFAD79;
-      --hud-corner: #8792A7;
-      --hud-shadow: rgb(10 13 19 / 35%);
-      --hud-grid-line: rgb(183 195 219 / 7%);
-      --status-ok: #BDEBCB;
-      --status-bg: #253F35;
-      --status-border: #597D68;
-    }
-
-    :root {
-      --band: color-mix(in srgb, var(--bg-page) 57%, var(--bg-surface-alt));
-      --accent-wash: color-mix(in srgb, var(--accent-primary) 10%, transparent);
-      --focus: var(--accent-ink);
-      --hud-line: color-mix(in srgb, var(--border-subtle) 77%, var(--text-muted));
-      --hud-panel: linear-gradient(152deg, color-mix(in srgb, var(--bg-surface) 93%, white), var(--bg-surface) 60%);
-    }
-
-    html { background: var(--bg-page); scroll-padding-top: 4.5rem; }
-    body {
-      margin: 0;
-      background: var(--bg-page);
-      color: var(--text-main);
-      font-family: var(--font-ui);
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .bg-cream { background-color: var(--bg-page); }
-    .bg-paper, .bg-obsidian-card { background-color: var(--bg-surface); }
-    .bg-cream-alt, .bg-obsidian { background-color: var(--bg-surface-alt); }
-    .bg-cream\/60 { background-color: color-mix(in srgb, var(--bg-page) 60%, var(--bg-surface)); }
-    .bg-cream\/95 { background-color: color-mix(in srgb, var(--bg-page) 95%, transparent); }
-    .bg-paper\/95 { background-color: color-mix(in srgb, var(--bg-surface) 95%, transparent); }
-    .bg-ink { background-color: var(--control-dark); }
-    .bg-terracotta, .focus\:bg-terracotta:focus { background-color: var(--accent-primary); }
-    .bg-terracotta\/8, .bg-terracotta\/10, .bg-terracotta\/12, .bg-terracotta\/15 { background-color: var(--accent-wash); }
-    .hover\:bg-cream:hover { background-color: var(--bg-page); }
-    .hover\:bg-ink:hover { background-color: var(--control-dark); }
-    .hover\:bg-terracotta:hover { background-color: var(--accent-primary); }
-    .hover\:bg-terracotta-dark:hover { background-color: var(--accent-hover); }
-    .focus\:bg-paper:focus { background-color: var(--bg-surface); }
-
-    .text-ink, .text-obsidian, .text-white { color: var(--text-main); }
-    .text-muted, .text-ink\/70, .text-ink\/80, .text-white\/70, .text-white\/75, .text-white\/80 { color: var(--text-muted); }
-    .text-terracotta, .text-red-600, .hover\:text-red-600:hover, .hover\:text-terracotta:hover { color: var(--accent-ink); }
-    .hover\:text-ink:hover, .hover\:text-white:hover { color: var(--text-main); }
-    .bg-ink.text-cream, .hover\:text-cream:hover { color: var(--on-control-dark); }
-    .bg-ink .text-white\/75 {
-      color: color-mix(in srgb, var(--on-control-dark) 85%, var(--control-dark));
-    }
-    :is(.bg-terracotta, .hover\:bg-terracotta:hover):is(.text-white, .text-obsidian),
-    .focus\:text-white:focus { color: var(--on-accent); }
-
-    .border-line, .border-white\/10, .border-white\/15, .border-white\/20 { border-color: var(--border-subtle); }
-    .border-ink, .border-obsidian, .hover\:border-ink:hover, .hover\:border-ink\/40:hover { border-color: var(--hud-corner); }
-    .divide-line > :not([hidden]) ~ :not([hidden]) { border-color: var(--border-subtle); }
-    .border-terracotta, .hover\:border-terracotta:hover, .focus\:border-terracotta:focus { border-color: var(--accent-primary); }
-    .border-terracotta\/40, .border-terracotta\/50 { border-color: color-mix(in srgb, var(--accent-primary) 54%, var(--border-subtle)); }
-    .ring-terracotta { --tw-ring-color: var(--accent-primary); }
-    .accent-terracotta { accent-color: var(--accent-primary); }
-    @media (min-width: 1024px) {
-      .lg\:border-line { border-color: var(--border-subtle); }
-    }
-
-    .font-serif, .font-sans { font-family: var(--font-ui); }
-    h1, h2, h3, h4 { text-wrap: balance; }
-    :is(h1, h2, h3, h4).font-serif { font-weight: 800; }
-    body::selection, body ::selection { background: var(--accent-primary); color: var(--on-accent); }
-    body.selection\:bg-terracotta::selection, body.selection\:bg-terracotta ::selection {
-      background: var(--accent-primary);
-    }
-    :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
-      outline: 2px solid var(--focus);
-      outline-offset: 3px;
-    }
-    :is(.focus\:outline-none, .focus\:outline-none:focus):focus-visible {
-      outline: 2px solid var(--focus);
-      outline-offset: 1px;
-    }
-    :is(input, textarea)::placeholder { color: var(--text-muted); opacity: 1; }
-    .transition-colors, .transition-all { transition-property: opacity, transform; }
-    [hidden] { display: none !important; }
-    details > summary { list-style: none; cursor: pointer; }
-    details > summary::-webkit-details-marker { display: none; }
-    details[open] > summary :is(.faq-plus, span[aria-hidden="true"]) { transform: rotate(45deg); }
-    * { scrollbar-color: var(--hud-corner) var(--bg-page); }
-    @media (prefers-reduced-motion: reduce) {
-      html.scroll-smooth { scroll-behavior: auto; }
-      *, *::before, *::after { transition-duration: 0s !important; }
-    }
-
-    .hud-wrap {
-      width: min(100% - 2 * var(--page-gutter), 86rem);
-      max-width: none;
-      margin-inline: auto;
-      padding-inline: 0;
-    }
-
-    .hud-grid {
-      position: relative;
-      isolation: isolate;
-      background-image:
-        linear-gradient(var(--hud-grid-line) 1px, transparent 1px),
-        linear-gradient(90deg, var(--hud-grid-line) 1px, transparent 1px),
-        radial-gradient(ellipse at 74% 14%, color-mix(in srgb, var(--bg-surface) 70%, transparent), transparent 65%);
-      background-size: 3rem 3rem, 3rem 3rem, auto;
-      background-position: center center;
-    }
-    .hud-grid::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      inset: 0;
-      pointer-events: none;
-      background-color: var(--hud-corner);
-      opacity: .26;
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath fill='none' stroke='black' d='M0 4V0H4m40 0h4v4M0 44v4h4m40 0h4v-4'/%3E%3C/svg%3E");
-      mask-position: center;
-      mask-size: 3rem 3rem;
-      mask-repeat: repeat;
-    }
-
-    .hud-section-label, .hero-spec, #sp-counter, .hud-brand-subtitle, .plan-badge {
-      font-family: var(--font-tech);
-    }
-    .hud-section-label {
-      margin-bottom: .45rem;
-      color: var(--tactical-ink);
-      font-size: .75rem;
-      letter-spacing: .105em;
-    }
-    .hud-section-note { color: var(--text-muted); letter-spacing: .04em; }
-
-    .hud-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: .45rem;
-      border-radius: 100vmax;
-    }
-    .hud-button > svg { width: .86em; height: .86em; flex: none; }
-    .hud-button.bg-terracotta, #form button[type="submit"], #planGrid .border-2 button {
-      box-shadow: inset 0 1px rgb(255 255 255 / 22%), 0 3px 10px var(--hud-shadow);
-    }
-    .hud-button-secondary {
-      background: var(--control-dark);
-      border-color: var(--hud-corner);
-      color: var(--on-control-dark);
-    }
-    .hud-button-secondary:hover { background: var(--bg-surface); color: var(--text-main); }
-
-    .hud-header { background: color-mix(in srgb, var(--bg-surface) 94%, transparent); }
-    .hud-header-row { min-height: 3.45rem; height: auto; padding-block: .45rem; gap: .9rem; }
-    .hud-brand { display: inline-flex; align-items: center; gap: .45rem; flex: none; }
-    .hud-brand-mark { width: 2.25rem; height: 2.25rem; flex: none; }
-    .hud-brand-name { font-size: .98rem; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
-    .hud-brand-subtitle {
-      border-left: 1px solid var(--hud-line);
-      padding-left: .55rem;
-      color: var(--text-muted);
-      font-size: .55rem;
-      line-height: 1.25;
-      letter-spacing: .035em;
-    }
-    .desktop-nav { gap: clamp(.75rem, 2vw, 2rem); font-size: .81rem; color: var(--text-main); white-space: nowrap; }
-    .hud-header-controls { gap: .55rem; }
-    .hud-segment {
-      display: inline-flex;
-      align-items: center;
-      padding: .14rem;
-      gap: .125rem;
-      border: 1px solid var(--border-subtle);
-      border-radius: 100vmax;
-      background: var(--band);
-    }
-    .hud-segment button {
-      min-height: 1.8rem;
-      padding: .25rem .5rem;
-      border-radius: 100vmax;
-      color: var(--text-muted);
-      font-size: .7rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .hud-segment button:hover { color: var(--text-main); }
-    .hud-segment button:is([aria-current="page"], [aria-pressed="true"]) {
-      background: var(--control-dark);
-      color: var(--on-control-dark);
-    }
-    .hud-header .header-contact-cta { padding: .44rem .85rem; font-size: .76rem; }
-    .hud-mobile-nav > summary { padding: .42rem; border-radius: var(--radius); }
-
     .hero-layout {
       display: grid;
       grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
@@ -886,18 +603,10 @@
     #faq summary { padding: .46rem .7rem; gap: .5rem; font-size: .8rem; line-height: 1.4; }
     #faq details > p { margin: 0; padding: .5rem .7rem .72rem; font-size: .78rem; }
 
-    .hud-footer { padding: .85rem 0; background: var(--bg-surface-alt); }
-    .footer-layout { display: flex; align-items: center; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; }
-    .footer-layout > div { margin: 0; padding: 0; border: 0; gap: .4rem .8rem; flex-wrap: wrap; }
     #toast { max-width: min(23rem, calc(100vw - 2.5rem)); }
 
-    @media (max-width: 1120px) {
-      .hud-brand-subtitle { display: none; }
-    }
     @media (max-width: 960px) {
       .hero-layout { gap: 1.75rem; }
-      .desktop-nav { display: none; }
-      .hud-mobile-nav { display: block; }
 
       #planGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       #builder-base-plans { grid-template-columns: minmax(0, 1fr); }
@@ -914,14 +623,6 @@
       #form :is(input:not([type="checkbox"], [name="_gotcha"]), textarea, select) { font-size: 1rem; }
           }
     @media (max-width: 560px) {
-      .hud-header .header-contact-cta { display: none; }
-      .hud-header-row { gap: .4rem; }
-      .hud-brand { gap: .3rem; }
-      .hud-brand-mark { width: 1.8rem; height: 1.8rem; }
-      .hud-brand-name { font-size: .78rem; }
-      .hud-header-controls { gap: .3rem; }
-      .hud-segment button { min-height: 2rem; padding-inline: .32rem; font-size: .67rem; }
-      .hud-mobile-nav > summary { padding: .37rem; }
       .hero-copy > :not([hidden]) ~ :not([hidden]) { margin-top: .55rem; }
       .hero-copy > div { gap: .5rem; }
       .hud-viewer::before { inset: -.48rem; }
@@ -984,7 +685,7 @@
     href="#main"
     class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-terracotta focus:text-white focus:text-xs focus:font-semibold"
   >
-    Saltar al contenido
+    Skip to content
   </a>
 
   <!-- =========================================================
@@ -1017,67 +718,67 @@
           <use href="#jb-armored-mark" />
         </svg>
         <span class="hud-brand-name">JB STUDIO<span class="text-terracotta">.</span></span>
-        <span class="hud-brand-subtitle">ESTUDIO DIGITAL ·<br>DISEÑO &amp; DESARROLLO</span>
+        <span class="hud-brand-subtitle">DIGITAL STUDIO ·<br>DESIGN &amp; DEVELOPMENT</span>
       </a>
 
       <!-- Navegación Desktop -->
-      <nav aria-label="Principal" class="desktop-nav hidden md:flex items-center gap-8 text-sm font-medium text-ink/80">
-        <a href="#servicios" class="hover:text-terracotta transition-colors">Servicios</a>
+      <nav aria-label="Main navigation" class="desktop-nav hidden md:flex items-center gap-8 text-sm font-medium text-ink/80">
+        <a href="#servicios" class="hover:text-terracotta transition-colors">Services</a>
 
-        <a href="#proyectos" class="hover:text-terracotta transition-colors">Proyectos</a>
-        <a href="#sobre" class="hover:text-terracotta transition-colors">Sobre mí</a>
+        <a href="#proyectos" class="hover:text-terracotta transition-colors">Projects</a>
+        <a href="#sobre" class="hover:text-terracotta transition-colors">About me</a>
       </nav>
 
       <!-- Controles derecha: Idioma, CTA Hablemos y Menú móvil -->
       <div class="hud-header-controls flex items-center gap-3 sm:gap-4">
-        <div role="group" aria-label="Idioma" class="hud-segment inline-flex items-center rounded-lg border border-line bg-paper p-0.5 text-xs font-semibold">
+        <div role="group" aria-label="Language" class="hud-segment inline-flex items-center rounded-lg border border-line bg-paper p-0.5 text-xs font-semibold">
           <button
             type="button"
             onclick="switchLangToast('es')"
-            aria-current="page"
-            class="px-2.5 py-1 rounded-md bg-ink text-cream cursor-pointer"
+            class="px-2.5 py-1 rounded-md text-muted hover:text-ink transition-colors cursor-pointer"
           >
             ES
           </button>
           <button
             type="button"
             onclick="switchLangToast('en')"
-            class="px-2.5 py-1 rounded-md text-muted hover:text-ink transition-colors cursor-pointer"
+            aria-current="page"
+            class="px-2.5 py-1 rounded-md bg-ink text-cream cursor-pointer"
           >
             EN
           </button>
         </div>
 
-        <div role="group" aria-label="Tema de color" class="hud-segment theme-picker" hidden>
-          <button type="button" data-jb-theme="day" aria-pressed="true">Día</button>
-          <button type="button" data-jb-theme="night" aria-pressed="false">Noche</button>
+        <div role="group" aria-label="Color theme" class="hud-segment theme-picker" hidden>
+          <button type="button" data-jb-theme="day" aria-pressed="true">Day</button>
+          <button type="button" data-jb-theme="night" aria-pressed="false">Night</button>
         </div>
 
         <a
           href="#contacto"
           class="hud-button header-contact-cta px-4 sm:px-5 py-2.5 rounded-lg bg-terracotta hover:bg-terracotta-dark text-white text-xs sm:text-sm font-semibold transition-colors shadow-xs"
         >
-          Hablemos <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" /></svg>
+          Get in touch <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" /></svg>
         </a>
 
         <!-- Menú móvil desplegable -->
         <details class="hud-mobile-nav md:hidden relative">
-          <summary aria-label="Menú principal" class="p-2.5 rounded-lg border border-line bg-paper text-ink cursor-pointer">
+          <summary aria-label="Main menu" class="p-2.5 rounded-lg border border-line bg-paper text-ink cursor-pointer">
             <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
               <path d="M4 8h16M4 16h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
             </svg>
           </summary>
           <nav
-            aria-label="Navegación móvil"
+            aria-label="Mobile navigation"
             class="absolute right-0 mt-2 w-56 rounded-xl bg-paper border border-line shadow-xl p-2 flex flex-col text-sm font-medium text-ink z-50"
           >
-            <a href="#servicios" class="px-3.5 py-2.5 rounded-lg hover:bg-cream">Servicios</a>
+            <a href="#servicios" class="px-3.5 py-2.5 rounded-lg hover:bg-cream">Services</a>
 
-            <a href="#proyectos" class="px-3.5 py-2.5 rounded-lg hover:bg-cream">Proyectos</a>
-            <a href="#sobre" class="px-3.5 py-2.5 rounded-lg hover:bg-cream">Sobre mí</a>
-            <a href="#contacto" class="px-3.5 py-2.5 rounded-lg hover:bg-cream">Hablemos</a>
+            <a href="#proyectos" class="px-3.5 py-2.5 rounded-lg hover:bg-cream">Projects</a>
+            <a href="#sobre" class="px-3.5 py-2.5 rounded-lg hover:bg-cream">About me</a>
+            <a href="#contacto" class="px-3.5 py-2.5 rounded-lg hover:bg-cream">Get in touch</a>
             <a href="#configurar" class="mt-1 px-3.5 py-2.5 rounded-lg bg-terracotta/10 text-terracotta font-semibold">
-              Configurar proyecto
+              Get an estimate
             </a>
           </nav>
         </details>
@@ -1099,15 +800,15 @@
             <use href="#jb-armored-mark" />
           </svg>
           <p class="hero-spec inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-terracotta">
-            Estudio digital independiente
+            Independent digital studio
           </p>
 
           <h1 id="sp-title" class="font-serif font-semibold text-4xl sm:text-5xl xl:text-[54px] leading-[1.08] tracking-tight text-ink">
-            Sistemas web y automatización <em class="italic font-normal text-terracotta">para negocios reales.</em>
+            Websites and automation <em class="italic font-normal text-terracotta">for your business.</em>
           </h1>
 
           <p class="text-muted text-base sm:text-lg leading-relaxed">
-            Desarrollo sitios web, reviso su rendimiento y accesibilidad, y automatizo pedidos, reservas y tareas con bots.
+            I build websites, audit their speed and accessibility, and set up bots to handle bookings, orders, and routine tasks.
           </p>
 
           <div class="pt-1 flex flex-wrap items-center gap-4">
@@ -1115,31 +816,31 @@
               href="#configurar"
               class="hud-button px-6 py-3.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-sm transition-colors shadow-sm"
             >
-              Configurar proyecto <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" /></svg>
+              Get an estimate <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" /></svg>
             </a>
             <a
               href="#planes"
               class="hud-button hud-button-secondary px-5 py-3.5 rounded-xl border border-line bg-paper hover:border-ink text-ink font-semibold text-sm transition-colors"
             >
-              Comparar planes
+              Compare plans
             </a>
           </div>
 
           <p class="text-xs font-medium text-muted pt-1 flex items-center gap-2">
             <span class="inline-block w-4 h-[1px] bg-terracotta"></span>
-            Landings desde $180 · Sitios completos desde $290
+            Landing pages from $180 · Business websites from $290
           </p>
         </section>
 
         <!-- Derecha: Visor interactivo de proyectos -->
         <section
           id="proyectos"
-          aria-label="Portafolio interactivo"
+          aria-label="Project showcase"
           tabindex="0"
           class="hud-viewer lg:col-span-7 bg-paper rounded-2xl border border-line p-4 sm:p-6 shadow-sm"
         >
           <div class="work-picker">
-            <h2 id="work-picker-label" class="sr-only font-serif">¿Qué quieres que haga tu web?</h2>
+            <h2 id="work-picker-label" class="sr-only font-serif">Browse projects by what the site does</h2>
             <div id="sp-filters" role="group" aria-labelledby="work-picker-label"></div>
           </div>
           <!-- Tarjeta activa del visor -->
@@ -1151,7 +852,7 @@
               <button
                 id="sp-prev"
                 type="button"
-                aria-label="Proyecto anterior"
+                aria-label="Previous project"
                 class="w-10 h-10 rounded-xl border border-line bg-cream hover:bg-ink hover:text-cream flex items-center justify-center transition-colors cursor-pointer"
               >
                 <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current stroke-2" aria-hidden="true">
@@ -1166,7 +867,7 @@
               <button
                 id="sp-next"
                 type="button"
-                aria-label="Proyecto siguiente"
+                aria-label="Next project"
                 class="w-10 h-10 rounded-xl border border-line bg-cream hover:bg-ink hover:text-cream flex items-center justify-center transition-colors cursor-pointer"
               >
                 <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current stroke-2" aria-hidden="true">
@@ -1178,7 +879,7 @@
             <!-- Miniaturas rápidas -->
             <div id="sp-dots" class="hidden sm:flex items-center gap-1.5"></div>
 
-            <a class="work-archive" href="/proyectos/">Ver los 9 proyectos</a>
+            <a class="work-archive" href="/en/projects/">Browse all 9 projects</a>
           </div>
         </section>
       </div>
@@ -1196,7 +897,7 @@
           id="sp-close"
           type="button"
           autofocus
-          aria-label="Cerrar caso"
+          aria-label="Close case study"
           class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-paper/95 border border-line text-ink hover:bg-ink hover:text-cream flex items-center justify-center text-xl font-medium transition-colors cursor-pointer shadow-sm"
         >
           <span aria-hidden="true">×</span>
@@ -1206,7 +907,7 @@
 
         <div class="p-6 sm:p-8">
           <div id="sp-case-category" class="text-xs font-semibold uppercase tracking-[0.16em] text-terracotta"></div>
-          <h2 id="sp-case-title" class="font-serif font-semibold text-3xl text-ink mt-1">Caso de estudio</h2>
+          <h2 id="sp-case-title" class="font-serif font-semibold text-3xl text-ink mt-1">Case study</h2>
           <p id="sp-case-description" class="text-muted text-sm sm:text-base leading-relaxed mt-3"></p>
 
           <div id="sp-case-highlights" class="mt-4 flex flex-wrap gap-2"></div>
@@ -1219,14 +920,14 @@
               target="_blank"
               rel="noopener noreferrer"
             >
-              Abrir demostración en vivo
+              Open live demo
             </a>
             <a
               id="sp-case-quote"
               href="#configurar"
               class="px-5 py-3 rounded-xl border border-line bg-cream hover:border-ink text-ink text-xs sm:text-sm font-semibold transition-colors"
             >
-              Configurar un proyecto similar →
+              Get an estimate for a similar project →
             </a>
           </div>
         </div>
@@ -1240,19 +941,19 @@
       <div class="hud-wrap max-w-7xl mx-auto px-4 sm:px-8 py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm font-medium text-ink">
         <div class="flex items-center gap-2.5">
           <span class="w-5 h-5 rounded-full bg-terracotta/12 text-terracotta flex items-center justify-center font-bold text-xs">✓</span>
-          <span>Alcance y precio claros</span>
+          <span>Clear scope and pricing</span>
         </div>
         <div class="flex items-center gap-2.5">
           <span class="w-5 h-5 rounded-full bg-terracotta/12 text-terracotta flex items-center justify-center font-bold text-xs">✓</span>
-          <span>Entregables verificables</span>
+          <span>You can review the work</span>
         </div>
         <div class="flex items-center gap-2.5">
           <span class="w-5 h-5 rounded-full bg-terracotta/12 text-terracotta flex items-center justify-center font-bold text-xs">✓</span>
-          <span>Trabajo en español e inglés</span>
+          <span>Available in English and Spanish</span>
         </div>
         <div class="flex items-center gap-2.5">
           <span class="w-5 h-5 rounded-full bg-terracotta/12 text-terracotta flex items-center justify-center font-bold text-xs">✓</span>
-          <span>Todo por escrito, sin llamadas</span>
+          <span>No calls required</span>
         </div>
       </div>
     </div>
@@ -1265,9 +966,9 @@
 
         <!-- Encabezado Servicios -->
         <div class="max-w-2xl mb-12">
-          <p class="hud-section-label text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2">Servicios</p>
+          <p class="hud-section-label text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2">Services</p>
           <h2 class="font-serif font-semibold text-3xl sm:text-5xl text-ink tracking-tight">
-            Servicios digitales para tu negocio.
+            What I can help with
           </h2>
         </div>
 
@@ -1277,18 +978,18 @@
             <div class="service-heading lg:col-span-5">
               <div class="service-title-line flex items-baseline gap-3">
                 <span class="service-index font-mono text-xs text-muted" aria-hidden="true">01</span>
-                <h3 class="font-serif font-extrabold text-2xl sm:text-4xl text-ink tracking-tight">Desarrollo Web</h3>
+                <h3 class="font-serif font-extrabold text-2xl sm:text-4xl text-ink tracking-tight">Web Development</h3>
               </div>
-              <p class="service-subtitle mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">LANDINGS DE ALTA CONVERSIÓN &amp; SITIOS CORPORATIVOS</p>
+              <p class="service-subtitle mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">LANDING PAGES &amp; BUSINESS WEBSITES</p>
             </div>
             <div class="service-pills lg:col-span-5 flex flex-wrap gap-2 mt-4 lg:mt-0">
-              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink service-price border-terracotta/50 text-terracotta font-semibold">Desde $180</span>
-              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">Landings de alta conversión</span>
-              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">Sitios corporativos rápidos</span>
-              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">Captación de clientes</span>
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink service-price border-terracotta/50 text-terracotta font-semibold">From $180</span>
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">Landing pages built to convert</span>
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">Fast business websites</span>
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">More ways to get inquiries</span>
             </div>
             <div class="service-action lg:col-span-2 lg:flex lg:justify-end mt-4 lg:mt-0">
-              <a href="#planes" onclick="selectCatalogTab('web')" aria-label="Ver planes de desarrollo web" class="w-10 h-10 rounded-full border border-line bg-paper hover:border-terracotta hover:text-terracotta flex items-center justify-center transition-colors shrink-0">
+              <a href="#planes" onclick="selectCatalogTab('web')" aria-label="View web development plans" class="w-10 h-10 rounded-full border border-line bg-paper hover:border-terracotta hover:text-terracotta flex items-center justify-center transition-colors shrink-0">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg>
               </a>
             </div>
@@ -1297,17 +998,17 @@
             <div class="service-heading lg:col-span-5">
               <div class="service-title-line flex items-baseline gap-3">
                 <span class="service-index font-mono text-xs text-muted" aria-hidden="true">02</span>
-                <h3 class="font-serif font-extrabold text-2xl sm:text-4xl text-ink tracking-tight">Auditorías Web</h3>
+                <h3 class="font-serif font-extrabold text-2xl sm:text-4xl text-ink tracking-tight">Web Audits</h3>
               </div>
-              <p class="service-subtitle mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">DIAGNÓSTICO TÉCNICO &amp; PLAN DE MEJORAS</p>
+              <p class="service-subtitle mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">WEBSITE REVIEW &amp; ACTION PLAN</p>
             </div>
             <div class="service-pills lg:col-span-5 flex flex-wrap gap-2 mt-4 lg:mt-0">
-              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink service-price border-terracotta/50 text-terracotta font-semibold">Desde $30</span>
-              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">Diagnóstico técnico y comercial</span>
-              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">Plan claro de mejoras</span>
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink service-price border-terracotta/50 text-terracotta font-semibold">From $30</span>
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">Technical and business review</span>
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">Prioritized fixes</span>
             </div>
             <div class="service-action lg:col-span-2 lg:flex lg:justify-end mt-4 lg:mt-0">
-              <a href="#planes" onclick="selectCatalogTab('audit')" aria-label="Ver planes de auditorías web" class="w-10 h-10 rounded-full border border-line bg-paper hover:border-terracotta hover:text-terracotta flex items-center justify-center transition-colors shrink-0">
+              <a href="#planes" onclick="selectCatalogTab('audit')" aria-label="View web audit plans" class="w-10 h-10 rounded-full border border-line bg-paper hover:border-terracotta hover:text-terracotta flex items-center justify-center transition-colors shrink-0">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg>
               </a>
             </div>
@@ -1316,18 +1017,18 @@
             <div class="service-heading lg:col-span-5">
               <div class="service-title-line flex items-baseline gap-3">
                 <span class="service-index font-mono text-xs text-muted" aria-hidden="true">03</span>
-                <h3 class="font-serif font-extrabold text-2xl sm:text-4xl text-ink tracking-tight">Automatización y Bots</h3>
+                <h3 class="font-serif font-extrabold text-2xl sm:text-4xl text-ink tracking-tight">Automation &amp; Bots</h3>
               </div>
-              <p class="service-subtitle mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">RECEPCIONISTAS IA, WHATSAPP &amp; FLUJOS CONECTADOS</p>
+              <p class="service-subtitle mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">AI RECEPTIONISTS, WHATSAPP &amp; AUTOMATED WORKFLOWS</p>
             </div>
             <div class="service-pills lg:col-span-5 flex flex-wrap gap-2 mt-4 lg:mt-0">
-              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink service-price border-terracotta/50 text-terracotta font-semibold">Desde $180</span>
-              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">Recepcionistas IA</span>
-              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">Respuestas en WhatsApp</span>
-              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">Flujos conectados</span>
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink service-price border-terracotta/50 text-terracotta font-semibold">From $180</span>
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">AI receptionists</span>
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">WhatsApp replies</span>
+              <span class="service-pill rounded-full px-3 py-1 text-xs border border-line bg-paper/70 text-ink">Connected workflows</span>
             </div>
             <div class="service-action lg:col-span-2 lg:flex lg:justify-end mt-4 lg:mt-0">
-              <a href="#planes" onclick="selectCatalogTab('automation')" aria-label="Ver planes de automatización y bots" class="w-10 h-10 rounded-full border border-line bg-paper hover:border-terracotta hover:text-terracotta flex items-center justify-center transition-colors shrink-0">
+              <a href="#planes" onclick="selectCatalogTab('automation')" aria-label="View automation and bot plans" class="w-10 h-10 rounded-full border border-line bg-paper hover:border-terracotta hover:text-terracotta flex items-center justify-center transition-colors shrink-0">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg>
               </a>
             </div>
@@ -1343,15 +1044,15 @@
           <div class="hud-wrap compare-layout">
             <div class="compare-intro">
             <div>
-              <p class="hud-section-label text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2">Comparador</p>
-              <h2 class="font-serif font-semibold text-3xl sm:text-4xl text-ink">Encuentra el plan adecuado.</h2>
+              <p class="hud-section-label text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2">Pricing</p>
+              <h2 class="font-serif font-semibold text-3xl sm:text-4xl text-ink">Compare plans</h2>
             </div>
 
           </div>
 
           <div class="compare-main">
           <!-- Pestañas de línea de servicio -->
-          <div id="planTabs" role="group" aria-label="Servicios" class="flex flex-wrap gap-2 mb-8"></div>
+          <div id="planTabs" role="group" aria-label="Services" class="flex flex-wrap gap-2 mb-8"></div>
 
           <!-- Grid de 3 niveles -->
           <div id="planGrid" aria-live="polite" aria-atomic="true" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
@@ -1360,24 +1061,24 @@
 
           <!-- Hechos incluidos y condiciones de pago -->
           <details class="hud-disclosure conditions">
-            <summary>Condiciones claras <span aria-hidden="true">+</span></summary>
+            <summary>What’s included and how to pay <span aria-hidden="true">+</span></summary>
             <div class="mt-8 bg-paper rounded-2xl border border-line p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             <div class="lg:col-span-5 space-y-2">
               <span class="inline-block px-2.5 py-1 rounded bg-terracotta/10 text-terracotta text-[11px] font-bold uppercase tracking-wider">
-                Condiciones claras
+                What’s included and how to pay
               </span>
               <p class="text-sm text-ink leading-relaxed font-medium">
-                Pago: transferencia ACH mediante Airtm para clientes elegibles. Otros métodos se acuerdan por escrito, según disponibilidad y verificación.
+                Payment: ACH transfer via Airtm for eligible clients. Other methods are agreed in writing, depending on availability and verification.
               </p>
             </div>
             <div id="web-offer-facts" class="lg:col-span-7 lg:border-l lg:border-line lg:pl-8">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-muted mb-3">Incluido en cada web</h3>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-muted mb-3">Included with every website</h3>
               <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-ink">
-                <li class="flex items-center gap-2"><span class="text-terracotta font-bold">•</span> Validación estricta de formularios</li>
-                <li class="flex items-center gap-2"><span class="text-terracotta font-bold">•</span> Banner de cookies con 3 opciones</li>
-                <li class="flex items-center gap-2"><span class="text-terracotta font-bold">•</span> Certificado HTTPS activo</li>
-                <li class="flex items-center gap-2"><span class="text-terracotta font-bold">•</span> Guía corta de uso</li>
-                <li class="flex items-center gap-2 sm:col-span-2"><span class="text-terracotta font-bold">•</span> Código fuente o acceso administrativo acordado</li>
+                <li class="flex items-center gap-2"><span class="text-terracotta font-bold">•</span> Forms that flag missing or incorrect details</li>
+                <li class="flex items-center gap-2"><span class="text-terracotta font-bold">•</span> Cookie banner with 3 choices</li>
+                <li class="flex items-center gap-2"><span class="text-terracotta font-bold">•</span> HTTPS certificate</li>
+                <li class="flex items-center gap-2"><span class="text-terracotta font-bold">•</span> Quick-start guide</li>
+                <li class="flex items-center gap-2 sm:col-span-2"><span class="text-terracotta font-bold">•</span> Source code or admin access, as agreed</li>
               </ul>
             </div>
             </div>
@@ -1392,12 +1093,12 @@
         <div id="configurar" role="region" aria-labelledby="jb-pb-heading" class="hud-band hud-grid mt-20 pt-16 border-t border-line">
           <div class="hud-wrap">
           <div class="max-w-2xl mb-10">
-            <p class="hud-section-label text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2">Configurador <span class="hud-section-note">· JB Studios</span></p>
+            <p class="hud-section-label text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2">Project estimate <span class="hud-section-note">· JB Studios</span></p>
             <h2 id="jb-pb-heading" class="font-serif font-semibold text-3xl sm:text-5xl text-ink">
-              Haz que el plan sea tuyo.
+              Estimate your project
             </h2>
             <p class="text-muted text-base mt-2">
-              Elige un servicio, su plan base y los extras que necesitas.
+              Pick a service, choose a plan, and add any extras you need.
             </p>
           </div>
 
@@ -1408,18 +1109,18 @@
               <div class="bg-paper rounded-2xl border border-line p-6">
                 <h3 class="text-sm font-bold uppercase tracking-wider text-ink mb-4 flex items-center gap-2">
                   <span class="w-6 h-6 rounded-full bg-ink text-cream text-xs flex items-center justify-center">1</span>
-                  Elige la línea de servicio
+                  Choose a service
                 </h3>
-                <div id="builder-services" role="group" aria-label="Línea de servicio" class="grid gap-2.5"></div>
+                <div id="builder-services" role="group" aria-label="Service" class="grid gap-2.5"></div>
               </div>
 
               <!-- Paso 2: Plan base -->
               <div class="bg-paper rounded-2xl border border-line p-6">
                 <h3 class="text-sm font-bold uppercase tracking-wider text-ink mb-4 flex items-center gap-2">
                   <span class="w-6 h-6 rounded-full bg-ink text-cream text-xs flex items-center justify-center">2</span>
-                  Base del proyecto
+                  Choose a plan
                 </h3>
-                <div id="builder-base-plans" role="group" aria-label="Base del proyecto" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                <div id="builder-base-plans" role="group" aria-label="Choose a plan" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
               </div>
 
               <!-- Paso 3: Módulos y extras opcionales -->
@@ -1427,99 +1128,99 @@
                 <summary>
                 <h3 class="text-sm font-bold uppercase tracking-wider text-ink mb-1 flex items-center gap-2">
                   <span class="w-6 h-6 rounded-full bg-ink text-cream text-xs flex items-center justify-center">3</span>
-                  Añade solo lo que aporte valor
+                  Add extras
                 </h3>
                 </summary>
-                <p class="text-xs text-muted mb-4 ml-8">Opcional. Puedes dejarlo sin extras y partir de la base.</p>
-                <div id="builder-addons" role="group" aria-label="Extras opcionales" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                <p class="text-xs text-muted mb-4 ml-8">You can also stick with the base plan.</p>
+                <div id="builder-addons" role="group" aria-label="Optional extras" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
               </details>
               <div id="builder-monthly-panel">
                 <h3 class="text-sm font-bold text-ink mb-4 flex items-center gap-2">
                   <span class="w-6 h-6 rounded-full text-xs flex items-center justify-center">4</span>
-                  Costos mensuales estimados
+                  Estimated monthly costs
                 </h3>
                 <div class="builder-monthly-content bg-paper border border-line">
-                  <p class="text-sm font-semibold text-ink">Opcional · Aparte del desarrollo</p>
+                  <p class="text-sm font-semibold text-ink">Optional · Separate from development</p>
                   <div id="builder-ai-options" hidden>
-                    <label for="builder-monthly-usage" class="block text-xs text-muted">Volumen mensual de conversaciones IA</label>
+                    <label for="builder-monthly-usage" class="block text-xs text-muted">Estimated AI inquiries per month</label>
                     <select id="builder-monthly-usage" aria-describedby="builder-monthly-note"
                       class="w-full border border-line bg-cream text-ink">
-                      <option value="">Sin añadir estimación</option>
-                      <option value="low">Uso bajo (~100 consultas/mes): ~$2/mes</option>
-                      <option value="medium">Uso medio (~500 consultas/mes): ~$10/mes</option>
-                      <option value="high">Uso alto (~2.000 consultas/mes): ~$25/mes</option>
+                      <option value="">No estimate selected</option>
+                      <option value="low">Low usage (~100 inquiries/month): ~$2/month</option>
+                      <option value="medium">Medium usage (~500 inquiries/month): ~$10/month</option>
+                      <option value="high">High usage (~2,000 inquiries/month): ~$25/month</option>
                     </select>
                     <p id="builder-monthly-note" class="text-xs text-muted">
-                      Estimación de consumo de API. Pagas directamente al proveedor según el uso real.
+                      Estimated API usage. You pay the provider directly based on actual usage.
                     </p>
                   </div>
-                  <label for="builder-maintenance" class="block text-xs text-muted">Mantenimiento mensual opcional</label>
+                  <label for="builder-maintenance" class="block text-xs text-muted">Optional monthly maintenance</label>
                   <select id="builder-maintenance" class="w-full border border-line bg-cream text-ink">
-                    <option value="none">Sin mantenimiento ($0/mes)</option>
-                    <option value="care">Cuidado — 1h/mes ajustes ($25/mes)</option>
-                    <option value="active">Activo — 2h/mes mejoras ($45/mes)</option>
-                    <option value="growth">Crecimiento — 4h/mes prioritario ($80/mes)</option>
+                    <option value="none">No maintenance ($0/month)</option>
+                    <option value="care">Care — 1 hour/month of adjustments ($25/month)</option>
+                    <option value="active">Active — 2 hours/month of improvements ($45/month)</option>
+                    <option value="growth">Growth — 4 priority hours/month ($80/month)</option>
                   </select>
                 </div>
               </div>
             </div>
 
             <!-- Columna derecha: Resumen de estimación en vivo -->
-            <aside aria-label="Resumen del presupuesto" class="hud-estimate lg:col-span-4 lg:sticky lg:top-24 bg-paper rounded-2xl border-2 border-ink p-6 sm:p-7 shadow-lg">
+            <aside aria-label="Estimate summary" class="hud-estimate lg:col-span-4 lg:sticky lg:top-24 bg-paper rounded-2xl border-2 border-ink p-6 sm:p-7 shadow-lg">
               <div class="flex items-center justify-between border-b border-line pb-4">
-                <h3 class="font-serif font-semibold text-2xl text-ink">Tu alcance</h3>
-                <span class="px-2.5 py-0.5 rounded bg-cream text-[11px] font-semibold text-muted">Estimado USD</span>
+                <h3 class="font-serif font-semibold text-2xl text-ink">Your estimate</h3>
+                <span class="px-2.5 py-0.5 rounded bg-cream text-[11px] font-semibold text-muted">USD</span>
               </div>
 
               <div class="mt-4 space-y-3 text-sm">
                 <div class="flex justify-between gap-2">
-                  <span class="text-muted">Servicio:</span>
+                  <span class="text-muted">Service:</span>
                   <span id="summary-biz" class="font-semibold text-ink text-right">—</span>
                 </div>
                 <div class="flex justify-between gap-2">
-                  <span class="text-muted">Base:</span>
+                  <span class="text-muted">Base plan:</span>
                   <span id="summary-base" class="font-semibold text-ink text-right">—</span>
                 </div>
                 <div class="pt-2 border-t border-line">
-                  <span class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2">Extras seleccionados</span>
+                  <span class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2">Selected extras</span>
                   <ul id="summary-addons-list" class="space-y-1.5 text-xs text-ink"></ul>
                 </div>
               </div>
 
               <div class="summary-cost-block">
-                <p class="summary-cost-label">INVERSIÓN INICIAL</p>
+                <p class="summary-cost-label">UPFRONT COST</p>
                 <div class="summary-cost-total">
-                  <span class="text-xs text-muted">Pago único</span>
+                  <span class="text-xs text-muted">One-time payment</span>
                   <span id="summary-total" class="font-bold text-4xl text-ink" aria-live="polite" aria-atomic="true">$290</span>
                 </div>
                 <p id="summary-payment" class="text-xs text-ink">50% al iniciar ($145) y 50% al entregar ($145)</p>
-                <p id="summary-timeline" class="text-[11px] text-muted">Plazo orientativo: 8–10 días hábiles</p>
+                <p id="summary-timeline" class="text-[11px] text-muted">Estimated timeline: 8–10 business days</p>
               </div>
 
               <div class="summary-cost-block">
-                <p class="summary-cost-label">ESTIMADO MENSUAL</p>
+                <p class="summary-cost-label">MONTHLY ESTIMATE</p>
                 <div class="summary-cost-total">
-                  <span class="text-xs text-muted">Recurrente / Externo</span>
+                  <span class="text-xs text-muted">Ongoing costs</span>
                   <span id="summary-monthly" class="font-bold text-lg text-ink" aria-live="polite" aria-atomic="true">$0/mes</span>
                 </div>
                 <div id="summary-recurring-details">
-                  <div class="summary-detail-row"><span class="text-muted">Mantenimiento</span><span id="summary-maintenance"></span></div>
-                  <div id="summary-ai-row" class="summary-detail-row" hidden><span class="text-muted">Consumo de IA</span><span id="summary-ai"></span></div>
-                  <div class="summary-detail-row"><span class="text-muted">Dominio / hosting</span><span>Según proveedor</span></div>
-                  <p id="summary-monthly-note" class="text-xs text-muted">El consumo de IA y dominio/hosting son costos operativos directos, sin comisiones ocultas.</p>
+                  <div class="summary-detail-row"><span class="text-muted">Maintenance</span><span id="summary-maintenance"></span></div>
+                  <div id="summary-ai-row" class="summary-detail-row" hidden><span class="text-muted">AI usage</span><span id="summary-ai"></span></div>
+                  <div class="summary-detail-row"><span class="text-muted">Domain / hosting</span><span>Depends on provider</span></div>
+                  <p id="summary-monthly-note" class="text-xs text-muted">You pay the AI, domain, and hosting providers directly.</p>
                 </div>
               </div>
 
               <div class="builder-actions">
                 <a id="builder-whatsapp" href="https://wa.me/584242015800" target="_blank" rel="noopener noreferrer"
                   class="bg-terracotta hover:bg-terracotta-dark text-white font-semibold">
-                  Enviar propuesta por WhatsApp →
+                  Share estimate on WhatsApp →
                 </a>
                 <button id="builder-copy" type="button" onclick="copyBuilderQuote()"
-                  class="border border-line bg-cream text-ink font-semibold">Copiar resumen</button>
+                  class="border border-line bg-cream text-ink font-semibold">Copy summary</button>
                 <p id="builder-action-status" role="status" aria-live="polite" class="text-xs text-muted"></p>
                 <button id="builder-reset" type="button" onclick="resetBuilder()"
-                  class="text-xs text-muted underline underline-offset-4">Reiniciar selección</button>
+                  class="text-xs text-muted underline underline-offset-4">Start over</button>
               </div>
             </aside>
           </div>
@@ -1531,10 +1232,10 @@
              ========================================================= -->
         <div class="hud-wrap">
         <details id="maintenance" class="hud-disclosure mt-20 pt-16 border-t border-line space-y-12">
-          <summary>Garantía, mantenimiento y soporte <span aria-hidden="true">+</span></summary>
+          <summary>Warranty, maintenance and support <span aria-hidden="true">+</span></summary>
           <div>
             <p class="text-muted text-sm sm:text-base mt-2 max-w-3xl leading-relaxed">
-              Los fallos técnicos de la entrega se corrigen sin consumir tus horas de mantenimiento. Los plazos empiezan al entregar o publicar el proyecto, sin limitar tus derechos legales.
+              I fix technical issues covered by the warranty without using your maintenance hours. Coverage starts at delivery or launch. Your legal rights still apply.
             </p>
 
             <!-- Tabla responsiva de cobertura -->
@@ -1543,29 +1244,29 @@
                 <thead class="bg-cream-alt border-b border-line text-xs font-bold uppercase tracking-wider text-ink">
                   <tr>
                     <th scope="col" class="px-6 py-4">Plan</th>
-                    <th scope="col" class="px-6 py-4">Garantía</th>
-                    <th scope="col" class="px-6 py-4">Soporte</th>
-                    <th scope="col" class="px-6 py-4">Mantenimiento incluido</th>
+                    <th scope="col" class="px-6 py-4">Warranty</th>
+                    <th scope="col" class="px-6 py-4">Support</th>
+                    <th scope="col" class="px-6 py-4">Maintenance included</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-line">
                   <tr>
-                    <th scope="row" class="px-6 py-4 font-semibold text-ink">Landing Express</th>
-                    <td class="px-6 py-4 text-muted">15 días de corrección de fallos técnicos</td>
-                    <td class="px-6 py-4 text-muted">15 días después de la entrega</td>
-                    <td class="px-6 py-4 text-muted">No incluido (opcional)</td>
+                    <th scope="row" class="px-6 py-4 font-semibold text-ink">Express Landing Page</th>
+                    <td class="px-6 py-4 text-muted">15 days of technical fixes</td>
+                    <td class="px-6 py-4 text-muted">15 days after delivery</td>
+                    <td class="px-6 py-4 text-muted">Not included (optional)</td>
                   </tr>
                   <tr>
-                    <th scope="row" class="px-6 py-4 font-semibold text-ink">Sitio Corporativo</th>
-                    <td class="px-6 py-4 text-muted">Corrección de fallos técnicos</td>
-                    <td class="px-6 py-4 text-muted">30 días de ajustes menores</td>
-                    <td class="px-6 py-4 text-muted">1 hora de ajustes incluida el primer mes</td>
+                    <th scope="row" class="px-6 py-4 font-semibold text-ink">Business Website</th>
+                    <td class="px-6 py-4 text-muted">Technical fixes</td>
+                    <td class="px-6 py-4 text-muted">30 days of minor adjustments</td>
+                    <td class="px-6 py-4 text-muted">1 hour of adjustments included in the first month</td>
                   </tr>
                   <tr>
-                    <th scope="row" class="px-6 py-4 font-semibold text-ink">Web Profesional</th>
-                    <td class="px-6 py-4 text-muted">30 días de corrección de fallos técnicos</td>
-                    <td class="px-6 py-4 text-muted">30 días de soporte prioritario</td>
-                    <td class="px-6 py-4 text-muted">2 horas de ajustes incluidas el primer mes</td>
+                    <th scope="row" class="px-6 py-4 font-semibold text-ink">Professional Website</th>
+                    <td class="px-6 py-4 text-muted">30 days of technical fixes</td>
+                    <td class="px-6 py-4 text-muted">30 days of priority support</td>
+                    <td class="px-6 py-4 text-muted">2 hours of adjustments included in the first month</td>
                   </tr>
                 </tbody>
               </table>
@@ -1574,46 +1275,46 @@
 
           <!-- Mantenimiento opcional -->
           <div>
-            <h4 class="font-serif font-semibold text-xl sm:text-2xl text-ink mb-5">Mantenimiento opcional desde el segundo mes</h4>
+            <h4 class="font-serif font-semibold text-xl sm:text-2xl text-ink mb-5">Optional maintenance from month two</h4>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
               <div class="bg-paper rounded-xl border border-line p-5">
                 <div class="flex items-baseline justify-between">
-                  <span class="font-bold text-ink">Cuidado</span>
-                  <span class="font-serif font-bold text-xl text-terracotta">$25<small class="text-xs font-sans text-muted">/mes</small></span>
+                  <span class="font-bold text-ink">Care</span>
+                  <span class="font-serif font-bold text-xl text-terracotta">$25<small class="text-xs font-sans text-muted">/mo</small></span>
                 </div>
-                <p class="text-xs text-muted mt-2">1 hora al mes para actualizar textos e imágenes, revisar formularios y hacer copias de seguridad.</p>
+                <p class="text-xs text-muted mt-2">1 hour a month to update text and images, check forms, and back up your site.</p>
               </div>
               <div class="bg-paper rounded-xl border border-line p-5">
                 <div class="flex items-baseline justify-between">
-                  <span class="font-bold text-ink">Activo</span>
-                  <span class="font-serif font-bold text-xl text-terracotta">$45<small class="text-xs font-sans text-muted">/mes</small></span>
+                  <span class="font-bold text-ink">Active</span>
+                  <span class="font-serif font-bold text-xl text-terracotta">$45<small class="text-xs font-sans text-muted">/mo</small></span>
                 </div>
-                <p class="text-xs text-muted mt-2">2 horas al mes para cambios frecuentes, pequeñas secciones nuevas y revisión del sitio.</p>
+                <p class="text-xs text-muted mt-2">2 hours a month for regular updates, small new sections, and website checks.</p>
               </div>
               <div class="bg-paper rounded-xl border border-line p-5">
                 <div class="flex items-baseline justify-between">
-                  <span class="font-bold text-ink">Crecimiento</span>
-                  <span class="font-serif font-bold text-xl text-terracotta">$80<small class="text-xs font-sans text-muted">/mes</small></span>
+                  <span class="font-bold text-ink">Growth</span>
+                  <span class="font-serif font-bold text-xl text-terracotta">$80<small class="text-xs font-sans text-muted">/mo</small></span>
                 </div>
-                <p class="text-xs text-muted mt-2">4 horas al mes para mejorar tu web, con atención prioritaria.</p>
+                <p class="text-xs text-muted mt-2">4 hours a month to improve your website, with priority support.</p>
               </div>
             </div>
             <p class="text-xs text-muted mt-3 leading-relaxed">
-              Horas mensuales no acumulables; las revisiones y cambios consumen el tiempo incluido. Sin permanencia ni renovación automática. Nuevas funcionalidades y costes externos aparte. Cambios puntuales desde $15.
+              Monthly hours do not roll over; reviews and changes use the included time. No long-term commitment or automatic renewal. New features and external costs are separate. One-off changes from $15.
             </p>
           </div>
 
           <!-- Estándares -->
           <div class="bg-cream-alt rounded-2xl border border-line p-6 sm:p-8">
-            <h3 class="font-serif font-semibold text-2xl text-ink mb-4">El mismo estándar en todos los servicios.</h3>
+            <h3 class="font-serif font-semibold text-2xl text-ink mb-4">What you can expect</h3>
             <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs sm:text-sm text-ink">
-              <li class="bg-paper p-4 rounded-xl border border-line"><strong>Propiedad total:</strong> código, accesos y entregables a tu nombre desde el cierre.</li>
-              <li class="bg-paper p-4 rounded-xl border border-line"><strong>Sin letra pequeña:</strong> alcance y entregables definidos por escrito antes de cobrar.</li>
-              <li class="bg-paper p-4 rounded-xl border border-line"><strong>Rendimiento real:</strong> carga rápida, estructura semántica y adaptación móvil probada.</li>
-              <li class="bg-paper p-4 rounded-xl border border-line"><strong>Comunicación directa:</strong> tratas directamente con quien diseña y programa tu proyecto.</li>
+              <li class="bg-paper p-4 rounded-xl border border-line"><strong>You own it:</strong> you keep the code, access, and files I hand over.</li>
+              <li class="bg-paper p-4 rounded-xl border border-line"><strong>No fine print:</strong> we agree in writing on what’s included before you pay.</li>
+              <li class="bg-paper p-4 rounded-xl border border-line"><strong>Built for speed:</strong> I test mobile layouts and build with clean, accessible markup.</li>
+              <li class="bg-paper p-4 rounded-xl border border-line"><strong>Work directly with me:</strong> I design and build your project myself.</li>
             </ul>
             <p class="text-xs text-muted mt-4">
-              Proyectos personalizados: 50% al iniciar y 50% al publicar. Paquetes pequeños y mensuales: pago anticipado. Costes externos y cambios fuera del alcance se cotizan aparte.
+              Custom projects: 50% to start and 50% when the site is published. Small and monthly packages: paid upfront. External costs and out-of-scope changes are quoted separately.
             </p>
           </div>
         </details>
@@ -1632,9 +1333,9 @@
          ========================================================= -->
     <section id="proceso" aria-labelledby="process-title" class="py-16 sm:py-24 px-4 sm:px-8 border-b border-line">
       <div class="max-w-7xl mx-auto">
-        <p class="hud-section-label text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2">Metodología <span class="hud-section-note">· Cómo trabajo</span></p>
+        <p class="hud-section-label text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2">Process <span class="hud-section-note">· From idea to launch</span></p>
         <h2 id="process-title" class="font-serif font-semibold text-3xl sm:text-5xl text-ink mb-10">
-          Cuatro pasos hasta publicar.
+          Four steps to launch.
         </h2>
 
         <div class="process-timeline">
@@ -1645,41 +1346,41 @@
           <ol class="process-steps" role="list">
           <li class="process-step">
             <span class="process-dot" aria-hidden="true"></span>
-            <h3 class="font-bold text-lg text-ink">Envías</h3>
-            <p class="text-sm text-muted leading-relaxed mt-2">Envías tu idea por texto o con el formulario.</p>
+            <h3 class="font-bold text-lg text-ink">Share your idea</h3>
+            <p class="text-sm text-muted leading-relaxed mt-2">Tell me what you have in mind by email or through the form.</p>
           </li>
           <li class="process-step">
             <span class="process-dot" aria-hidden="true"></span>
-            <h3 class="font-bold text-lg text-ink">Propuesta</h3>
-            <p class="text-sm text-muted leading-relaxed mt-2">En menos de 24 horas recibes una propuesta por escrito, en 3 niveles.</p>
+            <h3 class="font-bold text-lg text-ink">Proposal</h3>
+            <p class="text-sm text-muted leading-relaxed mt-2">I’ll send you three options in a written proposal within 24 hours.</p>
           </li>
           <li class="process-step">
             <span class="process-dot" aria-hidden="true"></span>
-            <h3 class="font-bold text-lg text-ink">Pago</h3>
-            <p class="text-sm text-muted leading-relaxed mt-2">50% al iniciar y 50% al publicar.</p>
+            <h3 class="font-bold text-lg text-ink">Payment</h3>
+            <p class="text-sm text-muted leading-relaxed mt-2">50% to start and 50% when the site is published.</p>
           </li>
           <li class="process-step">
             <span class="process-dot" aria-hidden="true"></span>
-            <h3 class="font-bold text-lg text-ink">Entrega</h3>
-            <p class="text-sm text-muted leading-relaxed mt-2">Recibes la web publicada, con el código a tu nombre y una guía corta de uso.</p>
+            <h3 class="font-bold text-lg text-ink">Launch</h3>
+            <p class="text-sm text-muted leading-relaxed mt-2">I publish your site and hand over your code along with a short guide.</p>
           </li>
           </ol>
         </div>
 
         <p class="text-xs sm:text-sm text-muted mt-6">
-          Plazos orientativos: una landing page, unos 5 días hábiles; un sitio completo, unos 10–14 días hábiles. El plazo exacto se confirma por escrito según el alcance.
+          A landing page usually takes about 5 business days. A full site takes about 10–14. I’ll confirm the timeline in your proposal.
         </p>
 
         <!-- Bloque Sobre mí -->
         <div id="sobre" class="about-studio mt-16 pt-16 border-t border-line">
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-4">Sobre mí</p>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-4">About me</p>
           <div class="bg-paper rounded-2xl border border-line p-6 sm:p-10 flex flex-col sm:flex-row items-start sm:items-center gap-6 sm:gap-8 max-w-4xl">
-            <img src="/img/jorman-bravo-profile.webp" alt="Jorman Bravo, desarrollador web independiente" width="1254" height="1254" loading="lazy" decoding="async" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover shrink-0">
+            <img src="/img/jorman-bravo-profile.webp" alt="Jorman Bravo, independent web developer" width="1254" height="1254" loading="lazy" decoding="async" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover shrink-0">
             <div class="space-y-2">
-              <h2 class="font-serif font-semibold text-2xl sm:text-3xl text-ink">Detrás de JB Studios.</h2>
-              <strong class="block text-sm font-bold text-terracotta">Jorman Bravo · Desarrollador web independiente</strong>
+              <h2 class="font-serif font-semibold text-2xl sm:text-3xl text-ink">Meet Jorman Bravo</h2>
+              <strong class="block text-sm font-bold text-terracotta">Jorman Bravo · Independent web developer</strong>
               <p class="text-sm sm:text-base text-muted leading-relaxed">
-                Profesional independiente desde Venezuela. Desarrollo webs y sistemas digitales para clientes internacionales y trato contigo directamente.
+                I’m an independent web developer in Venezuela. I build websites and automations for clients around the world.
               </p>
               <div class="pt-2 flex flex-wrap items-center gap-4 text-xs font-semibold text-ink">
                 <a href="https://github.com/jormanj2b" target="_blank" rel="noopener noreferrer" class="hover:text-terracotta underline underline-offset-4">
@@ -1709,13 +1410,13 @@
         <!-- Izquierda: Explicación y Qué sucede después -->
         <div class="contact-intro lg:col-span-5 space-y-6">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2">Contacto</p>
-            <h2 class="font-serif font-semibold text-3xl sm:text-5xl text-ink">Cuéntame qué necesitas.</h2>
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-terracotta mb-2">Contact</p>
+            <h2 class="font-serif font-semibold text-3xl sm:text-5xl text-ink">Tell me about your project</h2>
             <p class="text-muted text-base mt-3 leading-relaxed">
-              Describe tu negocio y el servicio que tienes en mente. Te respondo con una propuesta de alcance y precio.
+              Tell me what you do and what you’d like to build or improve.
             </p>
             <p class="text-xs font-medium text-ink/70 mt-2">
-              La solicitud llega a mi correo y la respondo con una propuesta sin compromiso.
+              I’ll get back to you with a price and a clear outline of the work.
             </p>
           </div>
 
@@ -1723,88 +1424,88 @@
 
         <!-- Formulario completo -->
         <form id="form" action="https://formspree.io/f/mkjredvr" method="post" accept-charset="UTF-8" class="lg:col-span-7 bg-paper rounded-2xl border border-line p-6 sm:p-8 shadow-sm space-y-5">
-          <div class="absolute -left-[9999px]" aria-hidden="true"><label>Leave this field empty<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
+          <div class="absolute -left-[9999px]" aria-hidden="true"><label>No rellenar este campo<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <label class="block">
-              <span class="block text-xs font-bold uppercase tracking-wider text-ink mb-2">Nombre</span>
+              <span class="block text-xs font-bold uppercase tracking-wider text-ink mb-2">Name</span>
               <input
                 name="name"
                 autocomplete="name"
                 required
                 minlength="2"
                 maxlength="80"
-                placeholder="Tu nombre"
+                placeholder="Your name"
                 class="w-full px-4 py-3 rounded-xl border border-line bg-cream/60 text-sm text-ink focus:outline-none focus:bg-paper focus:border-terracotta">
               <small id="contact-error-name" hidden class="block text-xs text-red-600 mt-1"></small>
             </label>
 
             <label class="block">
-              <span class="block text-xs font-bold uppercase tracking-wider text-ink mb-2">Negocio o agencia</span>
+              <span class="block text-xs font-bold uppercase tracking-wider text-ink mb-2">Business or agency</span>
               <input
                 name="business"
                 autocomplete="organization"
                 required
                 minlength="2"
                 maxlength="100"
-                placeholder="Nombre de tu empresa"
+                placeholder="Your business name"
                 class="w-full px-4 py-3 rounded-xl border border-line bg-cream/60 text-sm text-ink focus:outline-none focus:bg-paper focus:border-terracotta">
               <small id="contact-error-business" hidden class="block text-xs text-red-600 mt-1"></small>
             </label>
 
             <label class="block sm:col-span-2">
-              <span class="block text-xs font-bold uppercase tracking-wider text-ink mb-2">Correo electrónico</span>
+              <span class="block text-xs font-bold uppercase tracking-wider text-ink mb-2">Email address</span>
               <input
                 name="email"
                 type="email"
                 autocomplete="email"
                 required
                 maxlength="120"
-                placeholder="nombre@empresa.com"
+                placeholder="you@yourbusiness.com"
                 class="w-full px-4 py-3 rounded-xl border border-line bg-cream/60 text-sm text-ink focus:outline-none focus:bg-paper focus:border-terracotta">
               <small id="contact-error-email" hidden class="block text-xs text-red-600 mt-1"></small>
             </label>
 
             <label class="block">
-              <span class="block text-xs font-bold uppercase tracking-wider text-ink mb-2">Servicio</span>
+              <span class="block text-xs font-bold uppercase tracking-wider text-ink mb-2">Service</span>
               <select
                 id="select"
                 name="service"
                 required
                 class="w-full px-4 py-3 rounded-xl border border-line bg-cream/60 text-sm text-ink focus:outline-none focus:bg-paper focus:border-terracotta"
               >
-                <option value="" disabled hidden>Selecciona un servicio</option>
-                <option value="Desarrollo web y WordPress" selected>Desarrollo web</option>
-                <option value="Auditorías digitales">Auditorías web</option>
-                <option value="Automatizaciones empresariales">Automatización y bots</option>
+                <option value="" disabled hidden>Choose a service</option>
+                <option value="Desarrollo web y WordPress" selected>Web development</option>
+                <option value="Auditorías digitales">Website audits</option>
+                <option value="Automatizaciones empresariales">Automation &amp; bots</option>
 
               </select>
             </label>
 
             <label class="block">
-              <span class="block text-xs font-bold uppercase tracking-wider text-ink mb-2">Plan (opcional)</span>
+              <span class="block text-xs font-bold uppercase tracking-wider text-ink mb-2">Plan (optional)</span>
               <select
                 id="planSelect"
                 name="plan"
                 class="w-full px-4 py-3 rounded-xl border border-line bg-cream/60 text-sm text-ink focus:outline-none focus:bg-paper focus:border-terracotta"
               >
-                <option value="">A definir según propuesta</option>
-                <option value="Landing Express ($180)">Landing Express ($180)</option>
-                <option value="Sitio Corporativo ($290)">Sitio Corporativo ($290)</option>
-                <option value="Web Profesional ($490)">Web Profesional ($490)</option>
+                <option value="">Help me choose</option>
+                <option value="Landing Express ($180)">Express Landing Page ($180)</option>
+                <option value="Sitio Corporativo ($290)">Business Website ($290)</option>
+                <option value="Web Profesional ($490)">Professional Website ($490)</option>
 
 
               </select>
             </label>
 
             <label class="block sm:col-span-2">
-              <span class="block text-xs font-bold uppercase tracking-wider text-ink mb-2">¿Qué necesitas?</span>
+              <span class="block text-xs font-bold uppercase tracking-wider text-ink mb-2">What do you need?</span>
               <textarea
                 name="notes"
                 required
                 minlength="10"
                 maxlength="600"
                 rows="3"
-                placeholder="Cuéntame brevemente qué hace tu negocio y qué te gustaría lograr..."
+                placeholder="What does your business do, and what would you like to achieve?"
                 class="w-full px-4 py-3 rounded-xl border border-line bg-cream/60 text-sm text-ink focus:outline-none focus:bg-paper focus:border-terracotta"
               ></textarea>
               <small id="contact-error-notes" hidden class="block text-xs text-red-600 mt-1"></small>
@@ -1812,20 +1513,20 @@
           </div>
 
           <button type="button" id="contact-attach-quote" onclick="attachQuoteToForm()"
-            class="border border-line bg-cream text-ink">Adjuntar al formulario</button>
+            class="border border-line bg-cream text-ink">Attach my estimate</button>
 
           <!-- Área dinámica de Presupuesto Adjunto -->
           <div id="jb-quote-area" hidden class="rounded-xl bg-cream border border-terracotta/40 p-4 space-y-2">
             <div class="flex items-center justify-between">
               <label for="jb-quote-summary" class="text-xs font-bold uppercase tracking-wider text-terracotta">
-                Presupuesto de proyecto adjunto
+                Attached project estimate
               </label>
               <button
                 type="button"
                 id="jb-quote-clear"
                 class="text-xs font-semibold text-muted hover:text-red-600 underline cursor-pointer"
               >
-                Quitar presupuesto adjunto
+                Remove attached estimate
               </button>
             </div>
             <textarea
@@ -1839,11 +1540,11 @@
           <!-- Privacidad y verificación anti-spam -->
           <div class="space-y-3 pt-1">
             <p class="text-xs text-muted">
-              Tus datos se utilizan para atender tu solicitud. Formspree entrega el mensaje y la verificación ayuda a prevenir el spam.
+              Your details are used to respond to your inquiry. Formspree delivers your message, and verification helps prevent spam.
             </p>
             <label class="flex items-start gap-2.5 text-xs text-ink cursor-pointer">
               <input type="checkbox" name="privacy" value="yes" required class="mt-0.5 accent-terracotta">
-              <span>He leído la información de privacidad y entiendo que mis datos se tratarán para atender mi solicitud.</span>
+              <span>I have read the privacy information and understand that my details will be used to respond to my inquiry.</span>
             </label>
             <small id="contact-error-privacy" hidden class="block text-xs text-red-600"></small>
           </div>
@@ -1855,7 +1556,7 @@
               id="captcha-load"
               class="px-4 py-2 rounded-lg border border-line bg-cream hover:border-ink text-xs font-semibold text-ink transition-colors cursor-pointer"
             >
-              Cargar verificación
+              Load security check
             </button>
             <small id="captcha-status" role="status" aria-live="polite" class="text-xs text-muted"></small>
             <div id="captcha-widget" data-sitekey="6LfOPzUuAAAAAO-b70x6EFmyF3jH6h1vQvFD8jiY" class="min-h-0"></div>
@@ -1865,7 +1566,7 @@
             type="submit"
             class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-sm transition-colors cursor-pointer shadow-sm"
           >
-            Enviar solicitud →
+            Send message →
           </button>
 
           <div
@@ -1876,19 +1577,19 @@
           ></div>
         </form>
           <details class="hud-disclosure contact-next bg-paper rounded-2xl border border-line p-6 space-y-4">
-            <summary>¿Qué sucede después? <span aria-hidden="true">+</span></summary>
+            <summary>What happens next? <span aria-hidden="true">+</span></summary>
             <ol class="space-y-3.5 text-sm text-muted">
               <li class="flex gap-3">
                 <span class="w-6 h-6 rounded-full bg-cream border border-line text-ink font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
-                <span><strong class="text-ink">Cuéntame sobre tu negocio.</strong> Reviso tus necesidades y el servicio seleccionado.</span>
+                <span><strong class="text-ink">Tell me about your business.</strong> I review your needs and selected service.</span>
               </li>
               <li class="flex gap-3">
                 <span class="w-6 h-6 rounded-full bg-cream border border-line text-ink font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
-                <span><strong class="text-ink">Recibe una propuesta por escrito.</strong> Acordamos alcance, precio y entregables antes de comenzar.</span>
+                <span><strong class="text-ink">Receive a written proposal.</strong> We agree on scope, price, and deliverables before work begins.</span>
               </li>
               <li class="flex gap-3">
                 <span class="w-6 h-6 rounded-full bg-cream border border-line text-ink font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
-                <span><strong class="text-ink">Tú decides si continuamos.</strong> Sin compromiso y sin necesidad de agendar una llamada.</span>
+                <span><strong class="text-ink">You decide whether to move forward.</strong> No obligation and no need to schedule a call.</span>
               </li>
             </ol>
           </details>
@@ -1900,55 +1601,55 @@
          ========================================================= -->
     <section class="hud-faq py-16 sm:py-24 px-4 sm:px-8">
       <div class="max-w-3xl mx-auto">
-        <h2 class="font-serif font-semibold text-3xl sm:text-4xl text-ink mb-8">Preguntas frecuentes.</h2>
+        <h2 class="font-serif font-semibold text-3xl sm:text-4xl text-ink mb-8">Frequently asked questions.</h2>
         <div id="faq" class="space-y-3">
           <details class="bg-paper rounded-xl border border-line p-5">
             <summary class="flex items-center justify-between gap-4 font-semibold text-ink cursor-pointer">
-              <span>¿Cómo trabajamos?</span>
+              <span>How do we work?</span>
               <span class="faq-plus text-terracotta text-xl transition-transform">+</span>
             </summary>
             <p class="text-sm text-muted leading-relaxed mt-3 pt-3 border-t border-line">
-              Por texto: correo o el formulario de esta página. Acordamos alcance, precio y forma de pago antes de empezar.
+              In writing, by email or the form on this page. We agree on scope, price and payment before starting.
             </p>
           </details>
 
           <details class="bg-paper rounded-xl border border-line p-5">
             <summary class="flex items-center justify-between gap-4 font-semibold text-ink cursor-pointer">
-              <span>¿Los precios son definitivos?</span>
+              <span>Are prices final?</span>
               <span class="faq-plus text-terracotta text-xl transition-transform">+</span>
             </summary>
             <p class="text-sm text-muted leading-relaxed mt-3 pt-3 border-t border-line">
-              Son precios iniciales en USD para el alcance indicado. El presupuesto final se confirma por escrito.
+              Prices are in US dollars and cover the work listed for each plan. I’ll confirm your price in writing before we start.
             </p>
           </details>
 
           <details class="bg-paper rounded-xl border border-line p-5">
             <summary class="flex items-center justify-between gap-4 font-semibold text-ink cursor-pointer">
-              <span>¿Una auditoría garantiza mejores posiciones en Google?</span>
+              <span>Will an audit guarantee better Google rankings?</span>
               <span class="faq-plus text-terracotta text-xl transition-transform">+</span>
             </summary>
             <p class="text-sm text-muted leading-relaxed mt-3 pt-3 border-t border-line">
-              La auditoría identifica problemas y prioriza mejoras. Las posiciones también dependen de factores externos, incluidos los cambios en los buscadores.
+              I’ll point out what needs fixing and what to tackle first. Search rankings also depend on factors like competition and changes to Google.
             </p>
           </details>
 
           <details class="bg-paper rounded-xl border border-line p-5">
             <summary class="flex items-center justify-between gap-4 font-semibold text-ink cursor-pointer">
-              <span>¿Cómo puedo pagar?</span>
+              <span>How can I pay?</span>
               <span class="faq-plus text-terracotta text-xl transition-transform">+</span>
             </summary>
             <p class="text-sm text-muted leading-relaxed mt-3 pt-3 border-t border-line">
-              Transferencia ACH mediante Airtm para clientes elegibles; otros métodos se acuerdan según disponibilidad y verificación.
+              ACH via Airtm for eligible customers; other methods are agreed based on availability and verification.
             </p>
           </details>
 
           <details class="bg-paper rounded-xl border border-line p-5">
             <summary class="flex items-center justify-between gap-4 font-semibold text-ink cursor-pointer">
-              <span>¿Qué cubre la garantía?</span>
+              <span>What does the warranty cover?</span>
               <span class="faq-plus text-terracotta text-xl transition-transform">+</span>
             </summary>
             <p class="text-sm text-muted leading-relaxed mt-3 pt-3 border-t border-line">
-              La garantía comercial se aplica cuando se indica en cada plan. Todos los proyectos incluyen la corrección de errores atribuibles a la entrega original, sin limitar derechos legales. Estas correcciones no consumen horas de mantenimiento.
+              Commercial warranties apply where specified in each plan. All projects include correction of defects attributable to the original delivery, without limiting statutory rights. Warranty corrections do not use maintenance hours.
             </p>
           </details>
         </div>
@@ -1967,15 +1668,15 @@
     <div class="hud-wrap footer-layout">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
       <span class="font-semibold text-ink">© 2026 JB Studios · Jorman Bravo</span>
-      <span>Estudio digital independiente · Venezuela · Trabajo remoto</span>
-      <a href="#main" class="font-semibold text-ink hover:text-terracotta transition-colors">Volver arriba ↑</a>
+      <span>Independent digital studio · Venezuela · Remote work</span>
+      <a href="#main" class="font-semibold text-ink hover:text-terracotta transition-colors">Back to top ↑</a>
     </div>
     <div class="max-w-7xl mx-auto mt-6 pt-6 border-t border-line flex flex-wrap items-center gap-x-6 gap-y-2">
       <button type="button" onclick="showToast('Privacidad y cookies: sin rastreo publicitario ni terceros sin consentimiento.')" class="hover:text-ink cursor-pointer">
-        Privacidad y cookies
+        Privacy &amp; cookies
       </button>
-      <a href="#proyectos" class="hover:text-ink">Archivo de proyectos</a>
-      <a href="#servicios" class="hover:text-ink">Detalles del desarrollo web</a>
+      <a href="/en/projects/" class="hover:text-ink">Project archive</a>
+      <a href="#servicios" class="hover:text-ink">Web development services</a>
       <a href="https://www.freelancer.es/u/Jormanbm" target="_blank" rel="noopener" class="hover:text-ink">Freelancer</a>
       <a href="https://www.workana.com/freelancer/8dcdf0132579d745c3b581b075f9bce9" target="_blank" rel="noopener" class="hover:text-ink">Workana</a>
     </div>
@@ -2111,6 +1812,15 @@
       return routes ? (routes[PORTFOLIO_LANG] || routes.es) : '/';
     }
 
+    function projectDemoLanguage(projectId) {
+      return PORTFOLIO_LANG === 'en' && PROJECT_DEMO_PATHS[projectId]?.en !== PROJECT_DEMO_PATHS[projectId]?.es ? 'en' : 'es';
+    }
+
+    function projectDemoLabel(projectId) {
+      if (PORTFOLIO_LANG === 'es') return 'Ver demo';
+      return projectDemoLanguage(projectId) === 'es' ? 'View demo (Spanish)' : 'View demo';
+    }
+
     function projectShotPath(projectId, device) {
       const slug = PROJECT_ASSET_SLUGS[projectId] || projectId;
       const imageLang = PORTFOLIO_LANG === 'en' && !PROJECTS_WITH_ENGLISH_CAPTURE.has(projectId) ? 'es' : PORTFOLIO_LANG;
@@ -2122,10 +1832,11 @@
     }
 
     function renderProjectViews(project, compact = false) {
-      const desktopAlt = PORTFOLIO_LANG === 'en' ? 'Desktop website view of ' + project.title : 'Versión web de ' + project.title;
-      const mobileAlt = PORTFOLIO_LANG === 'en' ? 'Mobile website view of ' + project.title : 'Versión móvil de ' + project.title;
-      const screenLabel = PORTFOLIO_LANG === 'en' ? 'Web version' : 'Versión web';
-      const phoneLabel = PORTFOLIO_LANG === 'en' ? 'Mobile version' : 'Versión móvil';
+      const title = portfolioText(project.title);
+      const desktopAlt = PORTFOLIO_LANG === 'en' ? 'Desktop preview of ' + title : 'Versión web de ' + project.title;
+      const mobileAlt = PORTFOLIO_LANG === 'en' ? 'Mobile preview of ' + title : 'Versión móvil de ' + project.title;
+      const screenLabel = PORTFOLIO_LANG === 'en' ? 'Desktop' : 'Versión web';
+      const phoneLabel = PORTFOLIO_LANG === 'en' ? 'Mobile' : 'Versión móvil';
       const layoutClass = compact ? ' project-views--compact' : '';
       const desktopSrc = projectShotPath(project.id, 'desktop');
       const mobileSrc = projectShotPath(project.id, 'mobile');
@@ -2206,7 +1917,7 @@
           '<p class="text-sm text-muted leading-relaxed mt-1 max-w-xl">' + escapeProjectText(project.summary) + '</p>' +
           '<span class="mt-3 inline-flex px-3 py-1 rounded-lg bg-cream border border-line text-[11px] font-semibold uppercase tracking-wider text-terracotta">' + escapeProjectText(project.category) + '</span></div>' +
           '<div class="flex flex-col sm:flex-row gap-2 shrink-0">' +
-          '<a href="' + projectDemoHref(project.id) + '" target="_blank" rel="noopener noreferrer" aria-label="' + (PORTFOLIO_LANG === 'en' ? 'Open live demo of ' : 'Abrir demo de ') + escapeProjectText(project.title) + '" class="px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-xs font-semibold transition-colors text-center">' + (PORTFOLIO_LANG === 'en' ? 'View demo' : 'Ver demo') + '</a>' +
+          '<a href="' + projectDemoHref(project.id) + '" hreflang="' + projectDemoLanguage(project.id) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeProjectText(projectDemoLabel(project.id) + ' · ' + portfolioText(project.title)) + '" class="px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-xs font-semibold transition-colors text-center">' + projectDemoLabel(project.id) + '</a>' +
           '<button type="button" class="project-case-button px-4 py-2.5 rounded-xl bg-cream hover:bg-ink hover:text-cream border border-line text-xs font-semibold text-ink transition-colors shrink-0 cursor-pointer">Ver caso de estudio</button>' +
           '</div>' +
         '</div></article>';
@@ -2217,7 +1928,7 @@
       dotsEl.innerHTML = list.length === 1 ? '' : list.map((p, idx) => `
         <button
           type="button"
-          aria-label="${PORTFOLIO_LANG === 'en' ? 'Go to' : 'Ir a'} ${p.title}"
+          aria-label="${PORTFOLIO_LANG === 'en' ? 'Go to' : 'Ir a'} ${escapeProjectText(portfolioText(p.title))}"
           onclick="goToProject(${idx})"
           aria-current="${idx === currentProjectIndex}"
           class="project-dot"
@@ -2271,7 +1982,9 @@
 
       const liveDemoLink = document.getElementById('sp-case-demo');
       liveDemoLink.href = projectDemoHref(project.id);
-      liveDemoLink.setAttribute('aria-label', (PORTFOLIO_LANG === 'en' ? 'Open live demo of ' : 'Abrir demo de ') + project.title);
+      liveDemoLink.hreflang = projectDemoLanguage(project.id);
+      liveDemoLink.textContent = projectDemoLabel(project.id);
+      liveDemoLink.setAttribute('aria-label', projectDemoLabel(project.id) + ' · ' + portfolioText(project.title));
       liveDemoLink.onclick = () => caseDialog.close();
 
       document.getElementById('sp-case-quote').onclick = () => {
@@ -2535,7 +2248,7 @@
       prefillContact(CATALOG[activeCatalogKey].serviceValue, planLabel);
       document.getElementById('contacto').scrollIntoView({ behavior: 'smooth' });
       const selectedLabel = portfolioText(planLabel);
-      showToast(contactText(`Plan "${selectedLabel}" seleccionado en el formulario.`, `Plan "${selectedLabel}" selected in the form.`));
+      showToast(contactText(`Plan "${selectedLabel}" seleccionado en el formulario.`, `${selectedLabel} added to the contact form.`));
     }
 
     // ---------------------------------------------------------
@@ -2843,7 +2556,6 @@
       document.getElementById('builder-action-status').textContent = '';
     }
 
-    document.addEventListener('DOMContentLoaded', updateBuilderSummary);
 
     function getBuilderQuote(estimate = getBuilderEstimate()) {
       const { service, base, addons, initialTotal, monthlyUsage, maintenance } = estimate;
@@ -3087,14 +2799,14 @@
         if (captchaId !== null && window.grecaptcha) window.grecaptcha.reset(captchaId);
         formSending = false;
         contactSubmit.disabled = false;
-        contactSubmit.textContent = contactText('Enviar solicitud →', 'Send inquiry →');
+        contactSubmit.textContent = contactText('Enviar solicitud →', 'Send message →');
       }
     });
     // Helpers de toast e idioma
     let toastTimer = null;
     function showToast(msg) {
       const toast = document.getElementById('toast');
-      toast.textContent = msg;
+      toast.textContent = portfolioText(msg);
       toast.classList.remove('hidden');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.add('hidden'), 3800);
@@ -3175,13 +2887,15 @@
     }
 
     // Inicialización general
-    initProcessTimeline();
-    renderSpatialFilters();
-    renderSpatialCard();
-    renderCatalogTabs();
-    renderCatalogGrid();
-    renderBuilder();
+    document.addEventListener('DOMContentLoaded', () => {
+      initProcessTimeline();
+      renderSpatialFilters();
+      renderSpatialCard();
+      renderCatalogTabs();
+      renderCatalogGrid();
+      renderBuilder();
+    });
   </script>
-  <script src="/jb-studios-i18n.js?v=20261208-service-rows" defer></script>
+  <script src="/jb-studios-i18n.js?v=20261210-english" defer></script>
 </body>
 </html>
