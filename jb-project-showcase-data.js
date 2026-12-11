@@ -109,12 +109,12 @@ const portfolioProjects = [
     },
     nightScreenCaptures: {
       es: {
-        laptop: "/img/project-showcase/screens/atelier-trazo-desktop-es-light.webp?v=1",
-        phone: "/img/project-showcase/screens/atelier-trazo-mobile-es-light.webp?v=1"
+        laptop: "/img/project-showcase/screens/atelier-trazo-desktop-es-light-v2.webp",
+        phone: "/img/project-showcase/screens/atelier-trazo-mobile-es-light-v2.webp"
       },
       en: {
-        laptop: "/img/project-showcase/screens/atelier-trazo-desktop-en-light.webp?v=1",
-        phone: "/img/project-showcase/screens/atelier-trazo-mobile-en-light.webp?v=1"
+        laptop: "/img/project-showcase/screens/atelier-trazo-desktop-en-light-v2.webp",
+        phone: "/img/project-showcase/screens/atelier-trazo-mobile-en-light-v2.webp"
       }
     },
     dayDrawnScreen: {
