@@ -1,6 +1,7 @@
 @font-face{font-family:"Barlow Condensed";src:url("assets/barlow-condensed-800.woff2") format("woff2");font-weight:800;font-display:swap}
 @font-face{font-family:"Barlow Condensed";src:url("assets/barlow-condensed-900.woff2") format("woff2");font-weight:900;font-display:swap}
 @font-face{font-family:Montserrat;src:url("assets/montserrat.woff2") format("woff2");font-weight:400 800;font-display:swap}
+.ticker-window{min-height:34px}
 :root {
   --ink:#281432;
   --cream:#fff5df;
