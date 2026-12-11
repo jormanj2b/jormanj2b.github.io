@@ -182,3 +182,12 @@ footer { padding-block: 19px; background: var(--brand-forest); color: var(--text
   .fields { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0s !important; } }
+
+/* Reserve space for the JS-filled header and content before panel.js runs (no layout shift). */
+#notice:empty { min-height: 36px; }
+.workspace-header:has(#title:empty) { min-height: 85px; }
+#content:empty { min-height: 558px; }
+@media (max-width: 760px) {
+  #notice:empty { min-height: 55px; }
+  .workspace-header:has(#title:empty) { min-height: 148px; }
+}
