@@ -126,8 +126,8 @@ const portfolioProjects = [
     storeImage: "/img/project-showcase/corte-estilo-800.webp",
     storeImageRetina: "/img/project-showcase/corte-estilo-1536.webp",
     screenCaptures: {
-      es: { laptop: "/img/project-shots/barberia-desktop-es.png", phone: "/img/project-shots/barberia-mobile-es.png" },
-      en: { laptop: "/img/project-shots/barberia-desktop-en.png", phone: "/img/project-shots/barberia-mobile-en.png" }
+      es: { laptop: "/img/project-shots/barberia-desktop-es.png?v=natural", phone: "/img/project-shots/barberia-mobile-es.png?v=natural" },
+      en: { laptop: "/img/project-shots/barberia-desktop-en.png?v=natural", phone: "/img/project-shots/barberia-mobile-en.png?v=natural" }
     },
     deviceTheme: {
       phoneChassis: "#1A1A1A",
@@ -136,7 +136,7 @@ const portfolioProjects = [
     },
     preview: {
       eyebrow: { es: "Little Havana · Miami", en: "Little Havana · Miami" },
-      headline: { es: "Corte, estilo y conversación.", en: "Cut, style, and conversation." },
+      headline: { es: "Corte, estilo y conversación.", en: "Cut, style & conversation." },
       lead: { es: "Barbería de herencia y afeitado tradicional.", en: "Heritage barbering and traditional shaves." },
       section: { es: "Los servicios", en: "Services" },
       action: { es: "Reservar turno", en: "Book an appointment" },
