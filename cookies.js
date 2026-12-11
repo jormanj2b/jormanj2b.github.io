@@ -120,8 +120,8 @@
       window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
       window.clarity('consentv2', {ad_Storage: 'denied', analytics_Storage: 'granted'});
     }
-    if (!gtmLoaded && choice.analitica) {
-      gtmLoaded = true;
+    if (!gtmLoaded && !window.__jbGtmLoaded && choice.analitica) {
+      gtmLoaded = window.__jbGtmLoaded = true;
       window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
       var script = document.createElement('script');
       script.async = true;
