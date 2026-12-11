@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&amp;display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="/jb-hud.css">
+  <link rel="stylesheet" href="/jb-hud.css?v=2">
   <link rel="stylesheet" href="/jb-project-showcase.css?v=10">
 
   <style>
@@ -126,7 +126,7 @@
     #sp-prev { margin-right: 2.1rem; }
     #sp-prev:disabled, #sp-next:disabled { opacity: .5; cursor: default; }
     #sp-dots { grid-area: 1 / 1; gap: 0; }
-    .project-dot { width: clamp(.72rem, 1.35vw, 1.4rem); height: 1.7rem; display: grid; place-items: center; cursor: pointer; }
+    .project-dot { width: clamp(24px, 1.35vw, 1.4rem); height: 1.7rem; display: grid; place-items: center; cursor: pointer; }
     .project-dot::before { content: ""; width: 4px; height: 4px; background: var(--hud-corner); border-radius: 50%; }
     .project-dot[aria-current="true"]::before { width: 8px; background: var(--accent-primary); border-radius: 1rem; }
     .work-archive {
