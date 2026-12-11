@@ -111,20 +111,20 @@ const portfolioProjects = [
   {
     index: "04",
     id: "corte-norte",
-    title: { es: "Corte Norte", en: "Northside Barber Co." },
+    title: { es: "Corte Norte", en: "Corte Norte Barbershop" },
     category: { es: "Reservas & Bienestar", en: "Bookings & Wellness" },
     filterKey: "reservas",
     description: { es: "Demo de barbería en Ruzafa: el cliente elige servicio, barbero y hora, y descarga la cita (.ics).", en: "Barbershop demo in Ruzafa: choose a service, barber, and time, then download the appointment (.ics)." },
     highlights: [
       { es: "Agenda en 4 pasos", en: "Four-step booking" },
       { es: "Exportación .ics", en: ".ics export" },
-      { es: "Confirmación WhatsApp", en: "WhatsApp confirmation" }
+      { es: "Elige tu barbero", en: "Choose your barber" }
     ],
     demoUrl: { es: "https://jormanbravo.com/demo-barberia/", en: "https://jormanbravo.com/demo-barberia/en/" },
     caseStudyUrl: "#case-corte-norte",
     panelUrl: null,
-    storeImage: "/img/project-showcase/corte-norte-800.webp",
-    storeImageRetina: "/img/project-showcase/corte-norte-1600.webp",
+    storeImage: "/img/project-showcase/corte-norte-800.webp?v=2",
+    storeImageRetina: "/img/project-showcase/corte-norte-1600.webp?v=2",
     deviceTheme: {
       phoneChassis: "#19212E",
       phoneTrim: "#D94E1F",
