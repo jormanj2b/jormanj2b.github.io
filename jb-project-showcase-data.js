@@ -117,6 +117,16 @@ const portfolioProjects = [
         phone: "/img/project-showcase/screens/atelier-trazo-mobile-en-light.webp?v=1"
       }
     },
+    dayDrawnScreen: {
+      eyebrow: { es: "El plano que cobra vida", en: "The floor plan comes to life" },
+      headline: { es: "Del trazo a la materia.", en: "From sketch to material." },
+      lead: { es: "Diseñamos espacios para vivir.", en: "We design spaces to live in." },
+      section: { es: "Los proyectos", en: "Projects" },
+      action: { es: "Ver proyectos", en: "Explore projects" },
+      photoPosition: "58% center",
+      image: "/img/project-showcase/atelier-trazo-640.webp",
+      imageRetina: "/atelier-trazo/renders/casa-oliva-general.webp"
+    },
     deviceTheme: {
       phoneChassis: "#16171A",
       phoneTrim: "#C8A97E",

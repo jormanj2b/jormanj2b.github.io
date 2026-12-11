@@ -38,6 +38,25 @@ const jbProjectShowcase = (() => {
     return filter === 'all' ? portfolioProjects : portfolioProjects.filter((project) => project.filterKey === filter);
   }
 
+  function screenCopy() {
+    return `<div class="jb-screen-copy">
+      <p class="jb-screen-eyebrow" data-preview="eyebrow"></p>
+      <p class="jb-screen-headline" data-preview="headline"></p>
+      <p class="jb-screen-lead" data-preview="lead"></p>
+      <span class="jb-screen-cta" data-preview="action"></span>
+    </div>`;
+  }
+
+  function screenPhoto() {
+    return '<div class="jb-screen-photo"><img alt="" decoding="async"></div>';
+  }
+
+  function screenHeader() {
+    return `<div class="jb-screen-header">
+      <span data-preview="title"></span><span class="jb-screen-menu"></span>
+    </div>`;
+  }
+
   function createStage(compact = false) {
     const stage = create('div', compact ? 'jb-showcase-stage jb-showcase-stage--compact' : 'jb-showcase-stage');
     stage.setAttribute('role', 'img');
@@ -49,6 +68,10 @@ const jbProjectShowcase = (() => {
         <div class="jb-laptop-lid">
           <div class="jb-laptop-screen">
             <img class="jb-screen-capture" data-screen="laptop" alt="" decoding="async">
+            <div class="jb-screen-drawn" aria-hidden="true">
+              ${screenHeader()}
+              <div class="jb-laptop-page">${screenCopy()}${screenPhoto()}</div>
+            </div>
             <img class="jb-screen-capture jb-screen-capture--night" data-screen-night="laptop" alt="" decoding="async">
           </div>
         </div>
@@ -61,6 +84,10 @@ const jbProjectShowcase = (() => {
         <div class="jb-phone-chassis">
           <div class="jb-phone-screen">
             <img class="jb-screen-capture" data-screen="phone" alt="" decoding="async">
+            <div class="jb-screen-drawn" aria-hidden="true">
+              ${screenHeader()}${screenCopy()}${screenPhoto()}
+              <div class="jb-screen-section" data-preview="section"></div>
+            </div>
             <img class="jb-screen-capture jb-screen-capture--night" data-screen-night="phone" alt="" decoding="async">
           </div>
         </div>
@@ -90,6 +117,20 @@ const jbProjectShowcase = (() => {
       const url = night?.[locale]?.[image.dataset.screenNight];
       if (url && image.getAttribute('src') !== url) image.src = url;
       if (!url) image.removeAttribute('src');
+    }
+    const drawn = project.dayDrawnScreen;
+    stage.toggleAttribute('data-day-drawn', Boolean(drawn));
+    if (drawn) {
+      const values = {
+        title, headline: pick(drawn.headline), eyebrow: pick(drawn.eyebrow), action: pick(drawn.action),
+        lead: pick(drawn.lead), section: pick(drawn.section),
+      };
+      for (const element of stage.querySelectorAll('[data-preview]')) element.textContent = values[element.dataset.preview];
+      stage.style.setProperty('--jb-photo-position', drawn.photoPosition);
+      for (const image of stage.querySelectorAll('.jb-screen-photo img')) {
+        const srcset = `${drawn.image} 1x, ${drawn.imageRetina} 2x`;
+        if (image.getAttribute('srcset') !== srcset) { image.srcset = srcset; image.src = drawn.image; }
+      }
     }
     stage.dataset.project = project.id;
   }
