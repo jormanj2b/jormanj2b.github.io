@@ -18,7 +18,7 @@ Los sitios están hechos en HTML, CSS y JavaScript sin frameworks, publicados en
 ## Proyectos de muestra / Sample projects
 
 - [Hearth & Crumb (ES)](https://jormanbravo.com/hearth-and-crumb/) · [Hearth & Crumb (EN)](https://jormanbravo.com/hearth-and-crumb/en.html)
-- [Corte & Estilo Barbería (ES)](https://jormanbravo.com/demo-barberia/?lang=es) · [Corte & Estilo Barbershop (EN)](https://jormanbravo.com/demo-barberia/?lang=en)
+- [Barbería Corte Norte (ES)](https://jormanbravo.com/demo-barberia/) · [Northside Barber Co. (EN)](https://jormanbravo.com/demo-barberia/en/)
 - [Café Almendro (ES)](https://jormanbravo.com/demo-cafe/) · [Almond Tree Café (EN)](https://jormanbravo.com/demo-cafe/en/)
 - [Barro Lento (ES)](https://jormanbravo.com/demo-tienda/) · [Slow Clay (EN)](https://jormanbravo.com/demo-tienda/en/)
 - [Ribera & Ochoa Asesores (ES)](https://jormanbravo.com/demo-asesoria/) · [Rivera & Ochoa Tax & Accounting (EN)](https://jormanbravo.com/demo-asesoria/en/)

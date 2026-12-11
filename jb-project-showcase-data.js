@@ -111,39 +111,35 @@ const portfolioProjects = [
   {
     index: "04",
     id: "corte-norte",
-    title: { es: "Corte & Estilo Barbería", en: "Corte & Estilo Barbershop" },
+    title: { es: "Corte Norte", en: "Northside Barber Co." },
     category: { es: "Reservas & Bienestar", en: "Bookings & Wellness" },
     filterKey: "reservas",
-    description: { es: "Barbería clásica en Little Havana con carta de servicios, elección de barbero y horarios, y descarga de la cita (.ics).", en: "A classic barbershop in Little Havana with service, barber, and time selection and a calendar download (.ics)." },
+    description: { es: "Demo de barbería en Ruzafa: el cliente elige servicio, barbero y hora, y descarga la cita (.ics).", en: "Barbershop demo in Ruzafa: choose a service, barber, and time, then download the appointment (.ics)." },
     highlights: [
       { es: "Agenda en 4 pasos", en: "Four-step booking" },
       { es: "Exportación .ics", en: ".ics export" },
-      { es: "Resumen por WhatsApp", en: "WhatsApp summary" }
+      { es: "Confirmación WhatsApp", en: "WhatsApp confirmation" }
     ],
-    demoUrl: { es: "https://jormanbravo.com/demo-barberia/?lang=es", en: "https://jormanbravo.com/demo-barberia/?lang=en" },
+    demoUrl: { es: "https://jormanbravo.com/demo-barberia/", en: "https://jormanbravo.com/demo-barberia/en/" },
     caseStudyUrl: "#case-corte-norte",
     panelUrl: null,
-    storeImage: "/img/project-showcase/corte-estilo-800.webp",
-    storeImageRetina: "/img/project-showcase/corte-estilo-1536.webp",
-    screenCaptures: {
-      es: { laptop: "/img/project-shots/barberia-desktop-es.png?v=natural", phone: "/img/project-shots/barberia-mobile-es.png?v=natural" },
-      en: { laptop: "/img/project-shots/barberia-desktop-en.png?v=natural", phone: "/img/project-shots/barberia-mobile-en.png?v=natural" }
-    },
+    storeImage: "/img/project-showcase/corte-norte-800.webp",
+    storeImageRetina: "/img/project-showcase/corte-norte-1600.webp",
     deviceTheme: {
-      phoneChassis: "#1A1A1A",
-      phoneTrim: "#C5A059",
-      ambientGlow: "#C5A059"
+      phoneChassis: "#19212E",
+      phoneTrim: "#D94E1F",
+      ambientGlow: "#D94E1F"
     },
     preview: {
-      eyebrow: { es: "Little Havana · Miami", en: "Little Havana · Miami" },
-      headline: { es: "Corte, estilo y conversación.", en: "Cut, style & conversation." },
-      lead: { es: "Barbería de herencia y afeitado tradicional.", en: "Heritage barbering and traditional shaves." },
+      eyebrow: { es: "Ruzafa · Valencia", en: "Ruzafa · Valencia" },
+      headline: { es: "Buen corte. Mejor actitud.", en: "Good cut. Better attitude." },
+      lead: { es: "Cortes precisos y tiempo reservado para ti.", en: "Precise haircuts and time set aside for you." },
       section: { es: "Los servicios", en: "Services" },
-      action: { es: "Reservar turno", en: "Book an appointment" },
-      heroBg: "#1A1A1A",
-      inkColor: "#F9F5EE",
-      accentColor: "#C5A059",
-      accentInk: "#1A1A1A",
+      action: { es: "Reservar cita", en: "Book an appointment" },
+      heroBg: "#19212E",
+      inkColor: "#F8F6F2",
+      accentColor: "#D94E1F",
+      accentInk: "#161B22",
       photoPosition: "60% center"
     }
   },
