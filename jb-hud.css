@@ -253,3 +253,6 @@ details[open] > summary :is(.faq-plus, span[aria-hidden="true"]) { transform: ro
   .hud-segment button { min-height: 2rem; padding-inline: .32rem; font-size: .67rem; }
   .hud-mobile-nav > summary { padding: .37rem; }
 }
+
+/* Footer links reach a 24px touch target (WCAG 2.5.8). */
+.hud-footer a { display: inline-block; min-height: 24px; line-height: 24px; }
