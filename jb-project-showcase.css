@@ -452,7 +452,9 @@
   --cafe-olive: #243629;
   --cafe-terracotta: #C86D51;
   --cafe-sage: #DCE2D5;
-  aspect-ratio: 1.66;
+  /* The transformed laptop deck extends below the screen's layout box. */
+  aspect-ratio: 1.38;
+  max-height: none;
 }
 .jb-showcase-stage[data-project="cafe-almendro"]::before {
   background:
@@ -482,7 +484,7 @@
 .jb-showcase-stage[data-project="cafe-almendro"] .jb-phone-3d {
   width: min(22%, 145px);
   right: 8%;
-  bottom: 7%;
+  bottom: max(28px, 7%);
   transform: rotateZ(9deg) rotateY(-9deg) rotateX(3deg);
 }
 .jb-showcase-stage[data-project="cafe-almendro"] :is(.jb-laptop-screen, .jb-phone-screen) {
