@@ -76,12 +76,10 @@
   display: grid;
   container-type: inline-size;
   overflow: hidden;
-  background: var(--jb-screen-bg, #faf9f6);
-  color: var(--jb-screen-ink, #1f1e1c);
+  background: #14161b;
 }
 
 .jb-laptop-screen {
-  grid-template-rows: 13% minmax(0, 1fr);
   aspect-ratio: 16 / 9;
   border-radius: 6px;
 }
@@ -177,7 +175,6 @@
 }
 
 .jb-phone-screen {
-  grid-template-rows: 13% 44% minmax(0, 1fr) 10%;
   aspect-ratio: 9 / 19.2;
   border-radius: 2.5cqi;
 }
@@ -194,98 +191,6 @@
   background: #13151a;
 }
 
-.jb-screen-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-  padding-inline: 5%;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 24%, transparent);
-  font-size: clamp(7px, 2.7cqi, 12px);
-  font-weight: 750;
-  line-height: 1.05;
-}
-
-.jb-screen-header > span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.jb-screen-menu {
-  flex: none;
-  width: 1em;
-  height: 0.7em;
-  border-block: 1px solid currentColor;
-  opacity: 0.68;
-}
-
-.jb-laptop-page {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  min-height: 0;
-}
-
-.jb-screen-copy {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 2.1cqi;
-  min-width: 0;
-  min-height: 0;
-  padding: 4cqi;
-}
-
-.jb-screen-eyebrow {
-  margin: 0;
-  font-size: clamp(5px, 1.65cqi, 8px);
-  font-weight: 750;
-  letter-spacing: 0.075em;
-  line-height: 1.22;
-  text-transform: uppercase;
-}
-
-.jb-screen-headline {
-  margin: 0;
-  font-family: var(--font-display, Georgia, serif);
-  font-size: clamp(9px, 4.95cqi, 24px);
-  font-weight: 750;
-  letter-spacing: -0.045em;
-  line-height: 1.03;
-  text-wrap: balance;
-}
-
-.jb-screen-lead {
-  margin: 0;
-  max-width: 30ch;
-  font-size: clamp(5px, 2.1cqi, 9px);
-  line-height: 1.2;
-  color: color-mix(in srgb, currentColor 86%, transparent);
-}
-
-.jb-screen-cta {
-  display: block;
-  padding: 0.44em 0.7em;
-  border-radius: 999px;
-  background: var(--jb-screen-accent);
-  color: var(--jb-screen-accent-ink);
-  font-size: clamp(5px, 1.75cqi, 8px);
-  font-weight: 750;
-  line-height: 1.22;
-}
-
-.jb-screen-photo { min-width: 0; min-height: 0; overflow: hidden; }
-.jb-screen-photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: var(--jb-photo-position, center);
-  image-rendering: -webkit-optimize-contrast;
-}
-
 .jb-screen-capture {
   position: absolute;
   z-index: 2;
@@ -297,18 +202,6 @@
   image-rendering: -webkit-optimize-contrast;
   transform: translateZ(0);
   backface-visibility: hidden;
-}
-
-.jb-phone-screen .jb-screen-header { padding: 10% 7% 0; font-size: clamp(5px, 6.4cqi, 9px); }
-.jb-phone-screen .jb-screen-copy { padding: 7%; gap: 4.5cqi; }
-.jb-phone-screen .jb-screen-eyebrow { font-size: clamp(3px, 4.3cqi, 6px); }
-.jb-phone-screen .jb-screen-headline { font-size: clamp(7px, 12.3cqi, 15px); }
-.jb-phone-screen .jb-screen-lead { font-size: clamp(4px, 5cqi, 7px); }
-.jb-phone-screen .jb-screen-cta { font-size: clamp(4px, 4.8cqi, 7px); }
-.jb-screen-section {
-  align-content: center;
-  padding-inline: 7%;
-  font: 600 clamp(6px, 11cqi, 13px) / 1 var(--font-display, Georgia, serif);
 }
 
 .jb-project-card { container: jb-card / inline-size; }
@@ -384,80 +277,4 @@
   .viewer-pagination #sp-dots { grid-area: 2 / 1 / auto / -1; justify-content: center; }
   #sp-dots .project-dot { width: clamp(24px, 7vw, 32px); height: 26px; }
   #sp-dots:empty { display: none; }
-}
-
-.jb-showcase-stage--bronze .jb-laptop-lid {
-  border-color: color-mix(in srgb, #F7F3EB 48%, var(--laptop-bronze));
-  border-bottom-color: var(--laptop-chassis);
-  background: linear-gradient(150deg, var(--laptop-bronze), var(--laptop-chassis) 50%);
-  box-shadow: inset 0 1px 1px #F7F3EB90, 0 0 0 1px #C85A3244, -2px 2px 4px #2B1D128C;
-}
-.jb-showcase-stage--bronze .jb-laptop-deck {
-  border-color: #F7F3EB70;
-  border-top-color: var(--laptop-chassis);
-  background: linear-gradient(155deg, #9C7551, var(--laptop-bronze) 58%, #5A3924);
-  box-shadow: 0 4px 0 #52331F, 0 6px 1px var(--laptop-chassis), 0 12px 11px #2B1D128C;
-}
-.jb-showcase-stage--bronze .jb-laptop-keyboard { background: #543823; box-shadow: inset 0 1px 2px #2B1D12; }
-.jb-showcase-stage--bronze .jb-key { background: linear-gradient(#442F20, #261A11); box-shadow: 0 .18cqi 0 #1B120C; }
-.jb-showcase-stage--bronze .jb-laptop-trackpad {
-  border-color: #F7F3EB50;
-  background: linear-gradient(160deg, #A27A52, #88613F);
-}
-.jb-showcase-stage--bronze .jb-phone-chassis {
-  background: linear-gradient(155deg, var(--laptop-bronze), var(--active-phone-chassis) 48%);
-  box-shadow: inset 0 1px 2px #F7F3EB90, .75cqi .37cqi 0 #8E4B32, 1.05cqi .53cqi 0 #2B1D12, 6px 12px 20px #2B1D1278;
-}
-.jb-showcase-stage--bronze .jb-phone-chassis::after { background: #C85A32; }
-.jb-showcase-stage--bronze .jb-phone-screen::before { background-color: #2B1D12; }
-.jb-preview-languages { display: inline-flex; align-items: center; gap: .16rem; margin-inline-start: auto; }
-.jb-preview-languages[hidden] { display: none; }
-.jb-preview-languages button {
-  min-width: 30px;
-  min-height: 34px;
-  border: 1px solid var(--hud-line);
-  border-radius: .38rem;
-  color: var(--text-main);
-  background: var(--bg-surface);
-  cursor: pointer;
-  font: inherit;
-  font-size: .65rem;
-}
-.jb-preview-languages button[aria-pressed="true"] { color: #F7F3EB; background: #6B4728; border-color: #A87550; }
-
-.jb-showcase-stage[data-project="cafe-almendro"] {
-  --cafe-olive: #243629;
-  --cafe-terracotta: #C86D51;
-  --cafe-sage: #DCE2D5;
-}
-.jb-showcase-stage[data-project="cafe-almendro"]::before {
-  background:
-    radial-gradient(ellipse at 44% 46%, color-mix(in srgb, var(--cafe-sage) 52%, transparent), transparent 68%),
-    radial-gradient(ellipse at 73% 61%, color-mix(in srgb, var(--cafe-terracotta) 40%, transparent), transparent 62%);
-}
-.jb-showcase-stage[data-project="cafe-almendro"] .jb-laptop-lid {
-  border-color: var(--cafe-terracotta);
-  background: linear-gradient(145deg, var(--cafe-olive), #151e17 68%);
-  box-shadow: inset 0 1px 1px #dce2d58f, -2px 2px 4px #0a110bc2;
-}
-.jb-showcase-stage[data-project="cafe-almendro"] .jb-laptop-deck {
-  border-color: color-mix(in srgb, var(--laptop-chassis) 60%, var(--cafe-olive));
-  background: linear-gradient(145deg, #a59a88, var(--laptop-chassis) 57%, #ae9f89);
-  box-shadow: 0 4px #897b65, 0 6px 1px #514a3d, 0 12px 11px #10171084;
-}
-.jb-showcase-stage[data-project="cafe-almendro"] .jb-laptop-trackpad {
-  border-color: #908575;
-  background: linear-gradient(165deg, #e0d6c6, #b6a893);
-}
-.jb-showcase-stage[data-project="cafe-almendro"] :is(.jb-laptop-screen, .jb-phone-screen) {
-  background: #F6F1E7;
-}
-
-.jb-showcase-stage:is(.jb-showcase-stage--bronze, [data-project="cafe-almendro"])
-  :is(.jb-laptop-screen, .jb-phone-screen) > :not(.jb-screen-capture) {
-  display: none;
-}
-.jb-showcase-stage:is(.jb-showcase-stage--bronze, [data-project="cafe-almendro"]) .jb-screen-capture {
-  object-fit: contain;
-  object-position: center;
 }

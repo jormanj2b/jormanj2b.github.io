@@ -38,25 +38,6 @@ const jbProjectShowcase = (() => {
     return filter === 'all' ? portfolioProjects : portfolioProjects.filter((project) => project.filterKey === filter);
   }
 
-  function screenCopy() {
-    return `<div class="jb-screen-copy">
-      <p class="jb-screen-eyebrow" data-preview="eyebrow"></p>
-      <p class="jb-screen-headline" data-preview="headline"></p>
-      <p class="jb-screen-lead" data-preview="lead"></p>
-      <span class="jb-screen-cta" data-preview="action"></span>
-    </div>`;
-  }
-
-  function screenPhoto() {
-    return '<div class="jb-screen-photo"><img alt="" decoding="async" loading="eager"></div>';
-  }
-
-  function screenHeader() {
-    return `<div class="jb-screen-header">
-      <span data-preview="title"></span><span class="jb-screen-menu"></span>
-    </div>`;
-  }
-
   function createStage(compact = false) {
     const stage = create('div', compact ? 'jb-showcase-stage jb-showcase-stage--compact' : 'jb-showcase-stage');
     stage.setAttribute('role', 'img');
@@ -67,9 +48,7 @@ const jbProjectShowcase = (() => {
       <div class="jb-laptop-3d">
         <div class="jb-laptop-lid">
           <div class="jb-laptop-screen">
-            <img class="jb-screen-capture" data-screen="laptop" alt="" decoding="async" hidden>
-            ${screenHeader()}
-            <div class="jb-laptop-page">${screenCopy()}${screenPhoto()}</div>
+            <img class="jb-screen-capture" data-screen="laptop" alt="" decoding="async">
           </div>
         </div>
         <div class="jb-laptop-deck">
@@ -80,21 +59,16 @@ const jbProjectShowcase = (() => {
       <div class="jb-phone-3d">
         <div class="jb-phone-chassis">
           <div class="jb-phone-screen">
-            <img class="jb-screen-capture" data-screen="phone" alt="" decoding="async" hidden>
-            ${screenHeader()}${screenCopy()}${screenPhoto()}
-            <div class="jb-screen-section" data-preview="section"></div>
+            <img class="jb-screen-capture" data-screen="phone" alt="" decoding="async">
           </div>
         </div>
       </div>`;
     return stage;
   }
 
-  const photoSources = (project) => `${project.storeImage} 1x, ${project.storeImageRetina} 2x`;
-
   function updateStage(stage, project) {
     const { preview, deviceTheme, screenCaptures } = project;
     stage.lang = locale;
-    stage.classList.toggle('jb-showcase-stage--bronze', Boolean(deviceTheme.laptopBronze));
     const title = pick(project.title);
     const headline = pick(preview.headline);
     stage.setAttribute('aria-label', t(`Vista de ${title} en portátil y móvil. ${headline}`, `${title} on laptop and phone. ${headline}`));
@@ -102,48 +76,20 @@ const jbProjectShowcase = (() => {
       '--active-phone-chassis': deviceTheme.phoneChassis,
       '--active-phone-trim': deviceTheme.phoneTrim,
       '--active-ambient-glow': deviceTheme.ambientGlow,
-      '--laptop-chassis': deviceTheme.laptopChassis,
-      '--laptop-bronze': deviceTheme.laptopBronze,
-      '--jb-screen-bg': preview.heroBg,
-      '--jb-screen-ink': preview.inkColor,
-      '--jb-screen-accent': preview.accentColor,
-      '--jb-screen-accent-ink': preview.accentInk,
-      '--jb-photo-position': preview.photoPosition,
     };
-    for (const [property, value] of Object.entries(palette)) {
-      if (value) stage.style.setProperty(property, value);
-      else stage.style.removeProperty(property);
-    }
+    for (const [property, value] of Object.entries(palette)) stage.style.setProperty(property, value);
     for (const image of stage.querySelectorAll('[data-screen]')) {
-      const url = screenCaptures?.[locale]?.[image.dataset.screen];
-      image.hidden = !url;
-      if (url && image.getAttribute('src') !== url) image.src = url;
-      if (!url) image.removeAttribute('src');
+      const url = screenCaptures[locale][image.dataset.screen];
+      if (image.getAttribute('src') !== url) image.src = url;
     }
-    if (!project.storeImage) {
-      stage.dataset.project = project.id;
-      return;
-    }
-    const values = {
-      title, headline, eyebrow: pick(preview.eyebrow), action: pick(preview.action),
-      lead: pick(preview.lead), section: pick(preview.section),
-    };
-    for (const element of stage.querySelectorAll('[data-preview]')) {
-      element.textContent = values[element.dataset.preview];
-    }
-    if (stage.dataset.project !== project.id) {
-      for (const image of stage.querySelectorAll('.jb-screen-photo img')) {
-        image.srcset = photoSources(project);
-        image.src = project.storeImage;
-      }
-      stage.dataset.project = project.id;
-    }
+    stage.dataset.project = project.id;
   }
 
   function warmAdjacent(list, index) {
-    if (active.id === 'cafe-almendro') {
-      const alternate = active.screenCaptures[locale === 'en' ? 'es' : 'en'];
-      for (const source of Object.values(alternate)) {
+    const positions = new Set([(index - 1 + list.length) % list.length, (index + 1) % list.length]);
+    positions.delete(index);
+    for (const position of positions) {
+      for (const source of Object.values(list[position].screenCaptures[locale])) {
         if (warmedImages.has(source)) continue;
         const image = new Image();
         image.decoding = 'async';
@@ -151,19 +97,6 @@ const jbProjectShowcase = (() => {
         image.src = source;
         warmedImages.set(source, image);
       }
-    }
-    const positions = new Set([(index - 1 + list.length) % list.length, (index + 1) % list.length]);
-    positions.delete(index);
-    for (const position of positions) {
-      const project = list[position];
-      if (project.screenCaptures || warmedImages.has(project.id)) continue;
-      const image = new Image();
-      image.loading = 'eager';
-      image.decoding = 'async';
-      image.fetchPriority = 'low';
-      image.srcset = photoSources(project);
-      image.src = project.storeImage;
-      warmedImages.set(project.id, image);
     }
   }
 
@@ -207,21 +140,6 @@ const jbProjectShowcase = (() => {
     const demo = create('a', 'jb-btn-demo');
     const panel = create('a', 'jb-btn-panel');
     const caseLink = create('a', 'jb-btn-case project-case-button');
-    const previewLanguages = create('div', 'jb-preview-languages');
-    previewLanguages.setAttribute('role', 'group');
-    for (const language of ['es', 'en']) {
-      const button = create('button', '', language.toUpperCase());
-      button.type = 'button';
-      button.dataset.previewLang = language;
-      button.addEventListener('click', () => {
-        const url = new URL(location.href);
-        url.searchParams.set('project', active.id);
-        url.searchParams.set('preview-lang', language);
-        history.replaceState(history.state, '', url);
-        setLanguage(language);
-      });
-      previewLanguages.append(button);
-    }
     let previousHash = '';
     let renderedFilter;
 
@@ -239,7 +157,7 @@ const jbProjectShowcase = (() => {
 
     heading.append(title, category);
     details.append(heading, description);
-    actions.append(demo, caseLink, previewLanguages);
+    actions.append(demo, caseLink);
     meta.append(details, actions);
     article.append(stage, meta);
     document.getElementById('sp-cards').append(article);
@@ -265,11 +183,6 @@ const jbProjectShowcase = (() => {
     }
 
     function render() {
-      if (active.id === 'cafe-almendro' && locale !== pageLanguage()) {
-        locale = pageLanguage();
-        renderedFilter = undefined;
-        for (const button of filtersEl.children) button.textContent = pick(filters.get(button.dataset.filter));
-      }
       const list = getProjects();
       const index = list.indexOf(active);
       const ordinal = filter === 'all' ? active.index : String(index + 1).padStart(2, '0');
@@ -280,11 +193,6 @@ const jbProjectShowcase = (() => {
       filtersEl.lang = locale;
       dotsEl.lang = locale;
       caseLink.textContent = pick(copy.case);
-      previewLanguages.hidden = !active.screenCaptures || active.id === 'cafe-almendro';
-      previewLanguages.setAttribute('aria-label', t('Idioma de la vista previa', 'Preview language'));
-      for (const button of previewLanguages.children) {
-        button.setAttribute('aria-pressed', String(button.dataset.previewLang === locale));
-      }
       title.textContent = pick(active.title);
       category.textContent = pick(active.category);
       description.textContent = pick(active.description);
