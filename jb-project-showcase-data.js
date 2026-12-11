@@ -251,14 +251,14 @@ const portfolioProjects = [
   {
     index: "08",
     id: "forja",
-    title: { es: "Forja", en: "Forge Training" },
+    title: { es: "FORJA", en: "FORJA" },
     category: { es: "Reservas & Fitness", en: "Bookings & Fitness" },
     filterKey: "servicios",
-    description: { es: "Gimnasio y entrenamiento funcional: comparador de planes, semana de prueba y captación directa.", en: "A gym site where visitors can compare memberships and sign up for a free trial week." },
+    description: { es: "Gimnasio de fuerza en Houston: programas, horarios con reserva, planes y una semana gratis.", en: "Strength gym in Houston: programs, a bookable class schedule, memberships and a free first week." },
     highlights: [
-      { es: "Planes mensuales", en: "Monthly memberships" },
-      { es: "Semana de prueba", en: "One-week trial" },
-      { es: "Landing de captación", en: "Landing page with an inquiry form" }
+      { es: "Horarios con reserva", en: "Bookable class schedule" },
+      { es: "Semana gratis", en: "Free first week" },
+      { es: "Portal de socio y panel", en: "Member portal and staff panel" }
     ],
     demoUrl: { es: "https://jormanbravo.com/demo-gimnasio/", en: "https://jormanbravo.com/demo-gimnasio/en/" },
     caseStudyUrl: "#case-forja",
@@ -267,20 +267,20 @@ const portfolioProjects = [
     storeImage: "/img/project-showcase/forja-800.webp",
     storeImageRetina: "/img/project-showcase/forja-1600.webp",
     deviceTheme: {
-      phoneChassis: "#1C1E1C",
-      phoneTrim: "#C8FA39",
-      ambientGlow: "#C8FA39"
+      phoneChassis: "#0C0C0C",
+      phoneTrim: "#F5A524",
+      ambientGlow: "#F5A524"
     },
     preview: {
       eyebrow: { es: "East End · Houston, TX", en: "East End · Houston, TX" },
       headline: { es: "Forja tu propia fuerza.", en: "Build your own strength." },
-      lead: { es: "Entrenamiento funcional y una semana de prueba.", en: "Functional training and a one-week trial." },
-      section: { es: "Los planes", en: "Memberships" },
-      action: { es: "Ver planes", en: "View memberships" },
-      heroBg: "#111111",
-      inkColor: "#F0EFE9",
-      accentColor: "#C8FA39",
-      accentInk: "#111111",
+      lead: { es: "Clases de 50 minutos, máximo 12 personas. La primera semana es gratis.", en: "50-minute classes, 12 people max. Your first week is free." },
+      section: { es: "Programas", en: "Programs" },
+      action: { es: "Reservar semana gratis", en: "Book a free week" },
+      heroBg: "#000000",
+      inkColor: "#FFFFFF",
+      accentColor: "#F5A524",
+      accentInk: "#0B0B0B",
       photoPosition: "56% center"
     }
   },
