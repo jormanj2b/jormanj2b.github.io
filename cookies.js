@@ -77,8 +77,8 @@
   if (isStudio) {
     categories.forEach(function (cat) {
       if (cat.id === 'analitica') cat.desc = LANG === 'en' ?
-        'Google Analytics 4 and GoatCounter measure visits; Microsoft Clarity records masked interactions and heatmaps. All require analytics consent. Google and Clarity may use optional session cookies.' :
-        'Google Analytics 4 y GoatCounter miden visitas; Microsoft Clarity registra interacciones enmascaradas y mapas de calor. Todos requieren permiso de analítica y pueden utilizar cookies opcionales de sesión.';
+        'Google Analytics 4 (through Google Tag Manager) measures visits; Microsoft Clarity records masked interactions and heatmaps. They require analytics consent. Google and Clarity may use optional session cookies.' :
+        'Google Analytics 4 (mediante Google Tag Manager) mide visitas; Microsoft Clarity registra interacciones enmascaradas y mapas de calor. Requieren permiso de analítica y pueden utilizar cookies opcionales de sesión.';
       if (cat.id === 'marketing') cat.desc = LANG === 'en' ?
         'Permits optional marketing tags through Google Tag Manager. No advertising tags are currently active.' :
         'Permite etiquetas opcionales de marketing mediante Google Tag Manager. Actualmente no hay etiquetas publicitarias activas.';
