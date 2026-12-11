@@ -1695,6 +1695,106 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:900px){.admin-grid{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.admin-top{flex-wrap:wrap}.donut{flex-wrap:wrap;gap:12px}.phases{grid-template-columns:repeat(4,minmax(0,1fr))}.kpi strong{overflow-wrap:anywhere}}
+/* ===== v0.7 "suave" — mockup softening layer (radius, arches, islands, offsets). Content, palette, fonts untouched. ===== */
+:root{--r-s:14px;--r-m:24px;--r-l:36px;--r-xl:56px;--soft-shadow:0 22px 44px -26px #3b2a1a40,0 2px 6px #3b2a1a0d}
+/* Buttons: pills */
+button{border-radius:999px}
+.cta,.header-cta,.consult,.panel .primary,.explore-controls button,.light-select button,.menu-toggle{border-radius:999px}
+.cta{padding:14px 24px}
+.consult{box-shadow:0 14px 34px -14px #0006}
+.project-nav button{border-radius:50%}
+.project-facts span{border-radius:999px;padding:6px 14px}
+/* Header: floating pill instead of a full-width bar */
+header{top:10px;left:2vw;right:2vw;height:64px;padding:0 26px;border:1px solid var(--line);border-radius:999px;box-shadow:0 14px 34px -22px #0008}
+.progress{top:0;height:3px;border-radius:0 3px 3px 0;background:transparent}
+.progress i{border-radius:0 3px 3px 0}
+.menu-toggle{padding-inline:18px}
+/* Hero: drawing sits in a soft panel, compass rings instead of a graph-paper grid */
+.story-stage::before{background-image:repeating-radial-gradient(circle at 68% 52%,transparent 0 78px,var(--line) 78px 79px);background-size:auto;mask-image:radial-gradient(ellipse at 68% 52%,black,transparent 78%)}
+.story-visual{border:1px solid var(--line);border-radius:var(--r-xl);padding:14px 30px 10px;background:color-mix(in srgb,var(--ink) 4%,transparent);box-shadow:var(--soft-shadow)}
+.visual-top{border-bottom-color:transparent}
+.visual-caption{border-top-color:transparent}
+.explore-controls button{background:var(--bg)}
+/* Light sections become soft islands with curved edges, no ruled lines */
+.commercial{border-radius:var(--r-xl) var(--r-xl) 0 0;margin-top:-48px;position:relative;z-index:2;box-shadow:0 -24px 50px -30px #2a1e1255;padding-top:20px}
+.commercial-section{border-bottom:0}
+#materiales,#proyectos,#faq{background:#ebe5d9;width:calc(100% - 4vw);border-radius:var(--r-xl);margin-block:18px}
+#faq{background:transparent}
+/* Services: four separate soft cards, staggered, round icon seats */
+.service-grid{border:0;gap:18px;padding-bottom:34px}
+.service{border:1px solid var(--line)!important;border-radius:var(--r-l);background:#f8f5ef;padding:30px 26px;box-shadow:var(--soft-shadow);transition:transform .25s,background .25s}
+.service:nth-child(even){transform:translateY(34px)}
+.service:hover{background:#fbf8f2;transform:translateY(-3px)}
+.service:nth-child(even):hover{transform:translateY(31px)}
+.service svg{box-sizing:content-box;width:34px;height:34px;padding:15px;border-radius:50%;background:#ece4d6;margin-bottom:26px}
+.service .quiet{border-bottom-color:transparent}
+/* Materials */
+.sample{border-radius:var(--r-m);background:#f6f2ea;padding:14px;box-shadow:var(--soft-shadow)}
+.sample svg{border-radius:var(--r-s)}
+.light-study{border-radius:var(--r-m);padding:12px}
+.light-study svg{border-radius:14px}
+.criterion-icon{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;flex:none}
+/* Method */
+.commercial .node{border-radius:var(--r-m);background:#f8f5ef;padding:14px 22px;box-shadow:var(--soft-shadow)}
+.node svg{border-radius:14px}
+/* Projects: arched main render overlapped by a detail image */
+.render-pair{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0;align-items:start;padding-bottom:20px}
+.render-pair figure:first-child .render-image{aspect-ratio:4/5;border:0;border-radius:50% 50% var(--r-m) var(--r-m) / 40% 40% var(--r-m) var(--r-m);box-shadow:var(--soft-shadow)}
+.render-pair figure:last-child{margin-left:-14%;margin-top:34%;position:relative;z-index:2}
+.render-pair figure:last-child .render-image{aspect-ratio:1.15;border:6px solid #ebe5d9;border-radius:var(--r-l);box-shadow:var(--soft-shadow)}
+.render-pair figcaption{margin:12px 6px 0}
+.compare{border-radius:var(--r-l);border-color:transparent;box-shadow:var(--soft-shadow)}
+.project-thumb{border-radius:var(--r-m);padding:9px}
+.thumb-art{border-radius:16px}
+.project-thumb[aria-pressed=true]{background:#f6f1e7;box-shadow:var(--soft-shadow)}
+/* Contact + forms */
+.booking input,.booking select,.panel input:not([type=range]),.panel select,.panel textarea,.admin-login input,.admin-box input[type=number]{border-radius:var(--r-s)}
+.contact{background:#f8f5ef;border:1px solid var(--line);border-radius:var(--r-xl);width:calc(100% - 4vw);margin-block:18px 40px;box-shadow:var(--soft-shadow)}
+.contact .booking input{background:#fff}
+/* FAQ as stacked soft rows */
+.faq details{border:1px solid var(--line);border-radius:var(--r-m);background:#f8f5ef;padding:6px 24px;margin-bottom:10px}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{padding:12px 0}
+/* Footer, privacy, panel */
+.privacy-note{border-top:0}
+.site-footer{border-radius:var(--r-xl) var(--r-xl) 0 0}
+.panel{border-radius:var(--r-l) 0 0 var(--r-l);border-left:0;box-shadow:-30px 0 60px -30px #000a}
+.drop{border-radius:var(--r-m)}
+.palette i{border-radius:14px}
+.kpi,.admin-box{border-radius:var(--r-m)}
+.admin-box button,.admin-box .action{border-radius:var(--r-s)}
+.phases i{border-radius:4px}
+@media(max-width:1000px){.service{border:1px solid var(--line)!important}.service:nth-child(even){transform:none}.service-grid{padding-bottom:0}}
+@media(max-width:650px){
+ header{top:8px;left:10px;right:10px;height:54px;padding:0 16px}
+ .story-visual{border-radius:30px;padding:10px 16px 6px}
+ .commercial{border-radius:34px 34px 0 0;margin-top:-30px}
+ #materiales,#proyectos{border-radius:34px;width:calc(100% - 20px)}
+ .contact{border-radius:34px;width:calc(100% - 20px)}
+ .service{border-radius:28px}
+ .render-pair{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+ .render-pair figure:last-child{margin-left:-18%;margin-top:30%}
+ .render-pair figure:last-child .render-image{border-width:4px;border-radius:24px}
+ .site-footer{border-radius:34px 34px 0 0}
+ .panel{border-radius:0}
+}
+@media(prefers-reduced-motion:reduce){.service,.service:hover{transition:none}}
+
+.quiet{border-radius:0}
+.story-stage::before{background-image:repeating-radial-gradient(circle at 68% 52%,transparent 0 96px,color-mix(in srgb,var(--line) 55%,transparent) 96px 97px);mask-image:radial-gradient(ellipse at 68% 52%,black,transparent 70%)}
+@media(max-width:650px){.story-stage::before{mask-image:radial-gradient(ellipse at 50% 70%,black,transparent 60%)}}
+
+.render-pair figure:last-child figcaption{text-align:right}
+.progress{height:2px}
+@media(max-width:650px){.service{padding:22px 16px}.service svg{width:26px;height:26px;padding:12px;margin-bottom:16px}.service h3{font-size:26px}.service-grid{gap:12px}}
+.commercial .workflow::after{display:none}.commercial .workflow{gap:16px}
+
+/* no-index labels */
+.criterion-icon{display:none!important}
+.rail-step span:last-child{display:block}
+.service h3{margin-top:0}
+@media(max-width:650px){.chapter-rail{width:auto}.rail-step{justify-items:center;font-size:10px}}
+@media(max-width:650px){.chapter-rail{display:none}}
 </style></head><body><div id="site">
 <svg class="svg-library" width="0" height="0" aria-hidden="true" focusable="false">
 <defs>
@@ -2047,17 +2147,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <section id="story" class="story" aria-label="Narrativa arquitectónica"><span class="story-anchor" id="escena-1" style="--anchor:0"></span><span class="story-anchor" id="escena-2" style="--anchor:.25"></span><span class="story-anchor" id="escena-3" style="--anchor:.5"></span><span class="story-anchor" id="escena-4" style="--anchor:.75"></span>
 <div class="story-stage">
 <div class="story-text">
-<article class="story-copy" data-copy="0" ><span class="chapter">01 / EL PLANO QUE COBRA VIDA</span><h1>Del trazo<br>a la <em>materia.</em></h1><p class="lead">Diseñamos y transformamos espacios residenciales y comerciales, desde el primer plano hasta la ejecución final.</p>
+<article class="story-copy" data-copy="0" ><span class="chapter">EL PLANO QUE COBRA VIDA</span><h1>Del trazo<br>a la <em>materia.</em></h1><p class="lead">Diseñamos y transformamos espacios residenciales y comerciales, desde el primer plano hasta la ejecución final.</p>
 <div class="story-actions"><a class="cta" href="#proyectos">VER PROYECTOS ↗</a><a class="quiet" href="#contacto">Solicitar consultoría</a><button class="quiet" data-explore>Explorar el plano +</button></div>
 </article>
-<article class="story-copy" data-copy="1" hidden><span class="chapter">02 / MATERIALIDAD</span><h2>La luz<br>tiene <em>textura.</em></h2><p class="lead">Roble, piedra, lino y latón. La materia transforma el carácter de la misma sala.</p>
+<article class="story-copy" data-copy="1" hidden><span class="chapter">MATERIALIDAD</span><h2>La luz<br>tiene <em>textura.</em></h2><p class="lead">Roble, piedra, lino y latón. La materia transforma el carácter de la misma sala.</p>
 <div class="story-actions">
 <div aria-label="Atmósfera" class="light-select" role="group"><button aria-pressed="true" data-light="day">Día</button><button aria-pressed="false" data-light="sunset">Atardecer</button><button aria-pressed="false" data-light="night">Noche</button></div><a class="quiet" href="#materiales">Ver biblioteca de materiales ↗</a></div>
 </article>
-<article class="story-copy" data-copy="2" hidden><span class="chapter">03 / METODOLOGÍA</span><h2>Cada línea,<br><em>una decisión.</em></h2><p class="lead">De las primeras medidas al último detalle, cuatro fases coordinan el diseño y la ejecución.</p>
-<div class="story-actions"><ol class="mini-steps"><li>01 / Levantamiento</li><li>02 / Moodboard</li><li>03 / Planimetría</li><li>04 / Obra</li></ol></div>
+<article class="story-copy" data-copy="2" hidden><span class="chapter">METODOLOGÍA</span><h2>Cada línea,<br><em>una decisión.</em></h2><p class="lead">De las primeras medidas al último detalle, cuatro fases coordinan el diseño y la ejecución.</p>
+<div class="story-actions"><ol class="mini-steps"><li>Levantamiento</li><li>Moodboard</li><li>Planimetría</li><li>Obra</li></ol></div>
 </article>
-<article class="story-copy" data-copy="3" hidden><span class="chapter">04 / RESULTADO</span><h2>Un espacio<br><em>para habitar.</em></h2><p class="lead">Casa Oliva: del plano a una visualización del interior terminado. Explora tres propuestas sobre una planta tipo de 31,85 m².</p>
+<article class="story-copy" data-copy="3" hidden><span class="chapter">RESULTADO</span><h2>Un espacio<br><em>para habitar.</em></h2><p class="lead">Casa Oliva: del plano a una visualización del interior terminado. Explora tres propuestas sobre una planta tipo de 31,85 m².</p>
 <div class="story-actions"><a href="#proyectos" class="cta">VER PROYECTOS ↗</a><a class="quiet" href="#contacto">Solicitar consultoría ↗</a></div>
 </article>
 <div class="story-meta"><span>ESCALA 1:50 · ESTUDIO A–01</span><span>DESPLAZA PARA TRANSFORMAR ↓</span></div></div>
@@ -2232,38 +2332,38 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </svg><figure class="story-render" aria-hidden="true"><img id="story-render-image" width="1280" height="854" alt="Visualización conceptual de Casa Oliva: salón con sofá de lino, mesa de travertino y ventanal" decoding="async"><figcaption>CASA OLIVA / VISUALIZACIÓN CONCEPTUAL</figcaption></figure></div>
 <div class="visual-caption"><span id="story-finish">PLANO / TRAZO TÉCNICO</span><span id="draw-label">TRAZADO 00%</span></div>
 <div class="explore-controls" hidden><button data-zoom="-1" aria-label="Reducir zoom">−</button><button data-zoom="1" aria-label="Aumentar zoom">+</button><button data-reset>Restablecer</button><button data-exit-explore>Volver a la narrativa ×</button></div></div>
-<nav class="chapter-rail" aria-label="Capítulos"><button type="button" class="rail-step" data-jump="0" aria-current="step"><span>01</span><i></i><span>Trazo</span></button><button type="button" class="rail-step" data-jump="1" aria-current="false"><span>02</span><i></i><span>Materia</span></button><button type="button" class="rail-step" data-jump="2" aria-current="false"><span>03</span><i></i><span>Proceso</span></button><button type="button" class="rail-step" data-jump="3" aria-current="false"><span>04</span><i></i><span>Habitar</span></button></nav>
-<div class="hud"><span id="hud-num">01</span><span>/ 04</span></div></div>
+<nav class="chapter-rail" aria-label="Capítulos"><button type="button" class="rail-step" data-jump="0" aria-current="step"><i></i><span>Trazo</span></button><button type="button" class="rail-step" data-jump="1" aria-current="false"><i></i><span>Materia</span></button><button type="button" class="rail-step" data-jump="2" aria-current="false"><i></i><span>Proceso</span></button><button type="button" class="rail-step" data-jump="3" aria-current="false"><i></i><span>Habitar</span></button></nav>
+</div>
 </section>
 <div class="commercial">
 <section id="servicios" class="commercial-section">
 <div class="section-intro">
-<div><span class="chapter">05 / SERVICIOS</span><h2>Diseño con <em>intención.</em></h2></div><p>Desde una primera idea hasta la coordinación de una intervención completa. Elige el alcance que necesita tu espacio.</p></div>
+<div><span class="chapter">SERVICIOS</span><h2>Diseño con <em>intención.</em></h2></div><p>Desde una primera idea hasta la coordinación de una intervención completa. Elige el alcance que necesita tu espacio.</p></div>
 <div class="service-grid">
 <article class="service">
 <svg viewBox="0 0 40 40" aria-hidden="true">
 <path d="M8 22V10L20 2 32 10V22H8Z M14 22V14H26V22" stroke="currentColor" stroke-width="1.1" fill="none"/>
-</svg><span class="technical">01 / SERVICIO</span><h3>Residencial</h3><p>Hogares concebidos para la vida cotidiana.</p><a class="quiet" href="#contacto">Solicitar información ↗</a>
+</svg><h3>Residencial</h3><p>Hogares concebidos para la vida cotidiana.</p><a class="quiet" href="#contacto">Solicitar información ↗</a>
 </article>
 <article class="service">
 <svg viewBox="0 0 40 40" aria-hidden="true">
 <path d="M5 9H35V30H5Z M5 16H35 M12 9V30 M28 9V30" stroke="currentColor" stroke-width="1.1" fill="none"/>
-</svg><span class="technical">02 / SERVICIO</span><h3>Comercial</h3><p>Espacios que expresan la identidad de una marca.</p><a class="quiet" href="#contacto">Solicitar información ↗</a>
+</svg><h3>Comercial</h3><p>Espacios que expresan la identidad de una marca.</p><a class="quiet" href="#contacto">Solicitar información ↗</a>
 </article>
 <article class="service">
 <svg viewBox="0 0 40 40" aria-hidden="true">
 <path d="M5 5H35V35H5Z M20 5V20H35 M5 20H15 M20 25V35" stroke="currentColor" stroke-width="1.1" fill="none"/>
-</svg><span class="technical">03 / SERVICIO</span><h3>Reformas</h3><p>Redistribución, renovación y materialidad.</p><a class="quiet" href="#contacto">Solicitar información ↗</a>
+</svg><h3>Reformas</h3><p>Redistribución, renovación y materialidad.</p><a class="quiet" href="#contacto">Solicitar información ↗</a>
 </article>
 <article class="service">
 <svg viewBox="0 0 40 40" aria-hidden="true">
 <path d="M20 3L37 12 20 21 3 12Z M3 20L20 29 37 20 M3 28L20 37 37 28" stroke="currentColor" stroke-width="1.1" fill="none"/>
-</svg><span class="technical">04 / SERVICIO</span><h3>Diseño integral</h3><p>Concepto, planos, mobiliario y coordinación.</p><a class="quiet" href="#contacto">Solicitar información ↗</a>
+</svg><h3>Diseño integral</h3><p>Concepto, planos, mobiliario y coordinación.</p><a class="quiet" href="#contacto">Solicitar información ↗</a>
 </article></div>
 </section>
 <section id="materiales" class="commercial-section matter">
 <div class="section-intro">
-<div><span class="chapter">06 / BIBLIOTECA MATERIAL</span><h2>Materia <em>honesta.</em></h2></div><p>Texturas naturales, combinaciones serenas y criterios de selección que acompañan la forma de habitar.</p></div>
+<div><span class="chapter">BIBLIOTECA MATERIAL</span><h2>Materia <em>honesta.</em></h2></div><p>Texturas naturales, combinaciones serenas y criterios de selección que acompañan la forma de habitar.</p></div>
 <div class="matter-grid">
 <div>
 <div class="materials">
@@ -2286,7 +2386,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <path d="M3 97V3H207V97Z" data-draw="0.0,0.35" fill="none" pathlength="1" stroke="#C8A97E" stroke-width="1"></path>
 <path d="M10 90H200M10 86V94M200 86V94" fill="none" opacity=".7" stroke="#F4F3EF" stroke-width=".75"></path>
 </svg><h3>Roble natural</h3>
-<div class="technical">01 / MADERA · VETA LONGITUDINAL</div><p class="finish-ref">#A78961 · MATE NATURAL</p>
+<div class="technical">MADERA · VETA LONGITUDINAL</div><p class="finish-ref">#A78961 · MATE NATURAL</p>
 </article>
 <article class="sample">
 <svg aria-hidden="true" viewbox="0 0 210 100">
@@ -2307,7 +2407,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <path d="M3 97V3H207V97Z" data-draw="0.11,0.47" fill="none" pathlength="1" stroke="#C8A97E" stroke-width="1"></path>
 <path d="M10 90H200M10 86V94M200 86V94" fill="none" opacity=".7" stroke="#F4F3EF" stroke-width=".75"></path>
 </svg><h3>Travertino</h3>
-<div class="technical">02 / PIEDRA · PORO ABIERTO</div><p class="finish-ref">#D2C1AA · APOMAZADO</p>
+<div class="technical">PIEDRA · PORO ABIERTO</div><p class="finish-ref">#D2C1AA · APOMAZADO</p>
 </article>
 <article class="sample">
 <svg aria-hidden="true" viewbox="0 0 210 100">
@@ -2328,7 +2428,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <path d="M3 97V3H207V97Z" data-draw="0.22,0.59" fill="none" pathlength="1" stroke="#C8A97E" stroke-width="1"></path>
 <path d="M10 90H200M10 86V94M200 86V94" fill="none" opacity=".7" stroke="#F4F3EF" stroke-width=".75"></path>
 </svg><h3>Lino crudo</h3>
-<div class="technical">03 / TEXTIL · TRAMA NATURAL</div><p class="finish-ref">#E1D8C7 · TEJIDO MATE</p>
+<div class="technical">TEXTIL · TRAMA NATURAL</div><p class="finish-ref">#E1D8C7 · TEJIDO MATE</p>
 </article>
 <article class="sample">
 <svg aria-hidden="true" viewbox="0 0 210 100">
@@ -2349,7 +2449,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <path d="M3 97V3H207V97Z" data-draw="0.33,0.71" fill="none" pathlength="1" stroke="#C8A97E" stroke-width="1"></path>
 <path d="M10 90H200M10 86V94M200 86V94" fill="none" opacity=".7" stroke="#F4F3EF" stroke-width=".75"></path>
 </svg><h3>Latón cepillado</h3>
-<div class="technical">04 / METAL · SATINADO</div><p class="finish-ref">#D6B982 · CEPILLADO SATINADO</p>
+<div class="technical">METAL · SATINADO</div><p class="finish-ref">#D6B982 · CEPILLADO SATINADO</p>
 </article></div></div>
 <div class="matter-aside">
 <div class="light-study">
@@ -2361,50 +2461,50 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <path d="M200 58L280 58L163 93L73 93Z" fill="#E3C99B" id="light-shadow" opacity=".68" style="mix-blend-mode:soft-light"></path><rect fill="url(#ambient)" height="95" opacity=".55" style="mix-blend-mode:soft-light" width="300"></rect>
 </svg><span class="technical" id="light-caption">LUZ NATURAL / 5 500 K · SIMULACIÓN</span></div>
 <div class="material-criteria">
-<div><span class="criterion-icon" aria-hidden="true">01</span>
+<div><span class="criterion-icon" aria-hidden="true"></span>
 <div><strong>Calidez</strong><p>Tonos, vetas y luz natural.</p></div></div>
-<div><span class="criterion-icon" aria-hidden="true">02</span>
+<div><span class="criterion-icon" aria-hidden="true"></span>
 <div><strong>Durabilidad</strong><p>Elegir acabados según uso y mantenimiento.</p></div></div>
-<div><span class="criterion-icon" aria-hidden="true">03</span>
+<div><span class="criterion-icon" aria-hidden="true"></span>
 <div><strong>Confort acústico</strong><p>Considerar tejidos y superficies absorbentes.</p></div></div></div><p class="notice">Criterios de diseño; la selección técnica depende de cada proyecto.</p><a href="#escena-2" class="quiet">Cambiar atmósfera en la sala ↑</a></div></div>
 </section>
 <section id="metodo" class="commercial-section">
 <div class="section-intro">
-<div><span class="chapter">07 / METODOLOGÍA</span><h2>De la idea <em>a la obra.</em></h2></div><p>Cuatro fases para ordenar decisiones, planos y ejecución sin perder la intención original.</p></div>
+<div><span class="chapter">METODOLOGÍA</span><h2>De la idea <em>a la obra.</em></h2></div><p>Cuatro fases para ordenar decisiones, planos y ejecución sin perder la intención original.</p></div>
 <div class="visual workflow">
 <article class="node" data-node="0">
 <svg aria-label="Diagrama técnico 1" role="img" viewbox="0 0 110 90">
 <path d="M14 72V10H92V72H14 M21 17H85V65H21Z M21 40H85 M50 17V40 M6 10H11M6 72H11M8 10V72 M14 80H92" data-draw="0.0,0.22" fill="none" pathlength="1" stroke="#9E6B4B" stroke-width="1"></path>
 </svg>
-<div><span class="technical">FASE 01</span><h3>Levantamiento &amp; cotas</h3><p>Medimos, analizamos y documentamos las condiciones reales.</p></div>
+<div><h3>Levantamiento &amp; cotas</h3><p>Medimos, analizamos y documentamos las condiciones reales.</p></div>
 </article>
 <article class="node" data-node="1">
 <svg aria-label="Diagrama técnico 2" role="img" viewbox="0 0 110 90">
 <path d="M10 10H52V42H10Z M57 10H100V42H57Z M10 48H52V80H10Z M57 48H100V80H57Z M15 18L47 34M62 18L94 34 M15 58H47M62 56L94 74" data-draw="0.23,0.45" fill="none" pathlength="1" stroke="#9E6B4B" stroke-width="1"></path>
 </svg>
-<div><span class="technical">FASE 02</span><h3>Moodboard &amp; texturas</h3><p>Definimos la identidad material y las atmósferas.</p></div>
+<div><h3>Moodboard &amp; texturas</h3><p>Definimos la identidad material y las atmósferas.</p></div>
 </article>
 <article class="node" data-node="2">
 <svg aria-label="Diagrama técnico 3" role="img" viewbox="0 0 110 90">
 <path d="M8 12H102V78H8Z M16 20H94V70H16Z M16 44H94 M50 20V70 M59 52H86V62H59Z M23 25H43V36H23Z M16 74H94 M12 78V85M98 78V85" data-draw="0.46,0.68" fill="none" pathlength="1" stroke="#9E6B4B" stroke-width="1"></path>
 </svg>
-<div><span class="technical">FASE 03</span><h3>Planimetría ejecutiva</h3><p>Precisamos instalaciones, mobiliario y detalles constructivos.</p></div>
+<div><h3>Planimetría ejecutiva</h3><p>Precisamos instalaciones, mobiliario y detalles constructivos.</p></div>
 </article>
 <article class="node" data-node="3">
 <svg aria-label="Diagrama técnico 4" role="img" viewbox="0 0 110 90">
 <path d="M10 70L50 85L102 62L62 47Z M10 70V24L62 5L102 23V62 M62 5V47 M25 58L49 67L67 58L43 49Z M72 22L94 30V45L72 37Z M14 75L42 87" data-draw="0.6900000000000001,0.91" fill="none" pathlength="1" stroke="#9E6B4B" stroke-width="1"></path>
 </svg>
-<div><span class="technical">FASE 04</span><h3>Obra llave en mano</h3><p>Coordinamos proveedores, ejecución y entrega.</p></div>
+<div><h3>Obra llave en mano</h3><p>Coordinamos proveedores, ejecución y entrega.</p></div>
 </article></div>
 </section>
 <section id="proyectos" class="commercial-section">
 <div class="section-intro">
-<div><span class="chapter">08 / PROYECTOS CONCEPTUALES</span><h2>Distintas formas<br>de <em>habitar.</em></h2></div><p>Tres variaciones conceptuales sobre una misma planta tipo de 31,85 m². Explora la visualización de acabados y compara el plano con la axonometría materializada.</p></div>
+<div><span class="chapter">PROYECTOS CONCEPTUALES</span><h2>Distintas formas<br>de <em>habitar.</em></h2></div><p>Tres variaciones conceptuales sobre una misma planta tipo de 31,85 m². Explora la visualización de acabados y compara el plano con la axonometría materializada.</p></div>
 <div class="portfolio-grid">
 <div>
 <div class="project-visualizations" data-render-state="idle" aria-label="Visualizaciones de acabado del proyecto seleccionado">
-<div class="render-heading"><span class="technical">VISUALIZACIÓN CONCEPTUAL / 01–02</span><span>Resultado propuesto</span></div>
-<p class="render-status" id="project-render-status" role="status"></p><div class="render-pair"><figure><div class="render-image"><img id="project-render-general" width="1280" height="854" alt="" decoding="async"></div><figcaption>01 / Vista general</figcaption></figure><figure><div class="render-image"><img id="project-render-detail" width="760" height="335" alt="" decoding="async"></div><figcaption>02 / Detalle de materiales</figcaption></figure></div>
+<div class="render-heading"><span class="technical">Visualización conceptual</span><span>Resultado propuesto</span></div>
+<p class="render-status" id="project-render-status" role="status"></p><div class="render-pair"><figure><div class="render-image"><img id="project-render-general" width="1280" height="854" alt="" decoding="async"></div><figcaption>Vista general</figcaption></figure><figure><div class="render-image"><img id="project-render-detail" width="760" height="335" alt="" decoding="async"></div><figcaption>Detalle de materiales</figcaption></figure></div>
 <p class="render-note">Imágenes conceptuales generadas para la demo; interpretación visual de la planta tipo, no fotografías de una obra ejecutada ni renders de precisión dimensional.</p>
 </div><div class="render-heading compare-heading"><span class="technical">ESTUDIO DE DISTRIBUCIÓN</span><span>Arrastra para comparar</span></div>
 <div class="compare" role="group" aria-label="Comparador de plano y espacio terminado">
@@ -2430,8 +2530,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <svg class="room-svg shared-room" viewBox="0 50 760 720" aria-hidden="true"><use href="#portfolio-room-2" width="760" height="720" y="50"/>
 </svg></div></div>
 <div class="divider-line"><b>↔</b></div><input type="range" id="comparison" min="0" max="100" value="50" aria-label="Comparar plano y espacio terminado"></div>
-<div class="comparison-labels"><span>01 / ANTES · TRAZO</span><span>02 / DESPUÉS · MATERIA</span></div></div>
-<div class="portfolio-info"><span class="technical" id="project-number">PROYECTO 01 / 03</span><h3 id="project-title">Casa Oliva</h3><p id="project-description">Una sala serena con mobiliario modular y una paleta natural.</p>
+<div class="comparison-labels"><span>Antes · trazo</span><span>Después · materia</span></div></div>
+<div class="portfolio-info"><span class="technical" id="project-number">Proyecto</span><h3 id="project-title">Casa Oliva</h3><p id="project-description">Una sala serena con mobiliario modular y una paleta natural.</p>
 <div class="project-facts"><span id="project-style">Japandi</span><span id="project-area">31,85 m² · planta tipo</span><span id="project-materials">Roble · lino · travertino</span></div>
 <div class="project-nav"><button data-prev aria-label="Proyecto anterior">←</button><button data-next aria-label="Proyecto siguiente">→</button></div><button class="project-thumb" type="button" data-project="0" aria-pressed="true"><span class="thumb-art">
 <svg class="room-svg shared-room" viewBox="0 50 760 720" aria-hidden="true"><use href="#portfolio-room-0" width="760" height="720" y="50"/>
@@ -2442,13 +2542,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </svg></span><span><b>Residencia Alba</b><small>Minimalismo cálido</small></span></button></div></div>
 </section>
 <section id="contacto" class="commercial-section contact">
-<div><span class="chapter">09 / PRIMERA CONSULTA</span><h2>Todo comienza<br>con <em>una línea.</em></h2><p>Cuéntanos qué espacio quieres transformar. Utiliza el consultor para explorar estilos y un presupuesto orientativo.</p><button class="cta" data-consult>ABRIR SIMULADOR DE ESPACIOS ↗</button></div>
+<div><span class="chapter">PRIMERA CONSULTA</span><h2>Todo comienza<br>con <em>una línea.</em></h2><p>Cuéntanos qué espacio quieres transformar. Utiliza el consultor para explorar estilos y un presupuesto orientativo.</p><button class="cta" data-consult>ABRIR SIMULADOR DE ESPACIOS ↗</button></div>
 <div>
 <form class="booking" id="booking"><label for="booking-name">NOMBRE DE PRUEBA</label><input id="booking-name" maxlength="80" name="name" minlength="2" autocomplete="off" placeholder="Nombre ficticio" required=""/><label for="booking-email">CORREO DE PRUEBA</label><input id="booking-email" name="email" placeholder="demo@example.com" required="" type="email"/><label for="booking-date">FECHA PREFERIDA</label><input id="booking-date" name="date" required="" type="date"/><label class="booking-consent"><input type="checkbox" name="consent" required value="yes"/> Acepto el tratamiento de los datos de prueba para registrar esta solicitud. <a href="#privacidad">Privacidad</a></label><input type="text" name="website" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true"/><button class="cta" type="submit">SOLICITAR CONSULTORÍA <span>↗</span></button><span class="notice" id="booking-status" role="status">Demostración: no confirma disponibilidad ni realiza envíos.</span></form></div>
 </section>
 <section id="faq" class="commercial-section">
 <div class="section-intro">
-<div><span class="chapter">10 / INFORMACIÓN</span><h2>Preguntas <em>frecuentes.</em></h2></div></div>
+<div><span class="chapter">INFORMACIÓN</span><h2>Preguntas <em>frecuentes.</em></h2></div></div>
 <div class="faq"><details><summary>¿Cómo comienza un proyecto?</summary><p>Con una consulta inicial para conocer superficie, necesidades, estilo y alcance. Después se valida el levantamiento y la propuesta.</p></details><details><summary>¿Puedo contratar solo el diseño?</summary><p>Sí. En este concepto puedes solicitar diseño, planos o una intervención integral.</p></details><details><summary>¿El cotizador es un presupuesto definitivo?</summary><p>No. Es una simulación orientativa que debe revisarse según ubicación, proveedores, impuestos y condiciones reales.</p></details><details><summary>¿Qué sucede con mi fotografía?</summary><p>En esta demo la fotografía se mantiene en tu dispositivo; no se envía ni se analiza con IA generativa.</p></details></div>
 </section></div>
 </main>
@@ -2457,7 +2557,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <footer class="site-footer">
 <div><a class="logo" href="#escena-1">atelier.trazo</a><p>Estudio de interiores · Concepto ficticio de JB Studios.</p></div>
 <nav aria-label="Enlaces del pie"><a href="#servicios">Servicios</a><a href="#proyectos">Proyectos</a><a href="#privacidad">Privacidad</a><a href="/#proyectos">Volver a JB Studios ↗</a></nav>
-</footer></div><div id="backdrop" class="panel-backdrop"></div><aside id="consult-panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="consult-title" inert><button class="close" id="close-consult">CERRAR ×</button><span class="chapter">FICHA TÉCNICA / IA–01</span><h2 id="consult-title">Consultor de espacios.</h2><p class="notice">Simulación basada en reglas. La foto permanece en tu dispositivo y no se analiza con IA real.</p><form id="consult-form"><label for="photo">01 / REFERENCIA VISUAL (OPCIONAL)</label><div class="drop" id="drop"><span id="drop-label">Arrastra una foto o selecciónala<br/><small>JPEG, PNG, WebP · hasta 8 MB</small></span><img id="photo-preview" hidden alt="Vista previa del espacio"/><div class="scan"></div></div><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"/><p id="photo-status" class="notice" role="status"></p><label for="area">02 / SUPERFICIE · <output id="area-output">45 m²</output></label><input type="range" id="area" min="10" max="200" value="45"/><label for="kind">03 / TIPO DE ESPACIO</label><select id="kind"><option>Sala</option><option>Dormitorio</option><option>Oficina</option><option>Local Comercial</option></select><label for="style">04 / LENGUAJE ARQUITECTÓNICO</label><select id="style"><option>Japandi</option><option>Minimalista Cálido</option><option>Industrial Refinado</option><option>Contemporáneo</option></select><button class="primary" id="process" type="submit">GENERAR ESTUDIO CONCEPTUAL ↗</button></form><div class="result" id="result" hidden><span class="chapter">RESULTADO / ESTIMACIÓN NO VINCULANTE</span><h3>Paleta recomendada</h3><div class="palette" id="palette"></div><h3>Distribución e iluminación</h3><p id="recommendation"></p><h3>Presupuesto referencial · USD</h3><table><thead><tr><th>Partida</th><th>Estimado</th></tr></thead><tbody id="quote-lines"></tbody></table><button class="primary" id="save-quote">GUARDAR COTIZACIÓN Y AGENDAR CITA ↗</button><p class="notice" id="quote-status" role="status"></p></div></aside>
+</footer></div><div id="backdrop" class="panel-backdrop"></div><aside id="consult-panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="consult-title" inert><button class="close" id="close-consult">CERRAR ×</button><span class="chapter">Ficha técnica</span><h2 id="consult-title">Consultor de espacios.</h2><p class="notice">Simulación basada en reglas. La foto permanece en tu dispositivo y no se analiza con IA real.</p><form id="consult-form"><label for="photo">Referencia visual (opcional)</label><div class="drop" id="drop"><span id="drop-label">Arrastra una foto o selecciónala<br/><small>JPEG, PNG, WebP · hasta 8 MB</small></span><img id="photo-preview" hidden alt="Vista previa del espacio"/><div class="scan"></div></div><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"/><p id="photo-status" class="notice" role="status"></p><label for="area">Superficie · <output id="area-output">45 m²</output></label><input type="range" id="area" min="10" max="200" value="45"/><label for="kind">Tipo de espacio</label><select id="kind"><option>Sala</option><option>Dormitorio</option><option>Oficina</option><option>Local Comercial</option></select><label for="style">Lenguaje arquitectónico</label><select id="style"><option>Japandi</option><option>Minimalista Cálido</option><option>Industrial Refinado</option><option>Contemporáneo</option></select><button class="primary" id="process" type="submit">GENERAR ESTUDIO CONCEPTUAL ↗</button></form><div class="result" id="result" hidden><span class="chapter">RESULTADO / ESTIMACIÓN NO VINCULANTE</span><h3>Paleta recomendada</h3><div class="palette" id="palette"></div><h3>Distribución e iluminación</h3><p id="recommendation"></p><h3>Presupuesto referencial · USD</h3><table><thead><tr><th>Partida</th><th>Estimado</th></tr></thead><tbody id="quote-lines"></tbody></table><button class="primary" id="save-quote">GUARDAR COTIZACIÓN Y AGENDAR CITA ↗</button><p class="notice" id="quote-status" role="status"></p></div></aside>
 <div id="admin" class="admin-view" hidden><div class="admin-top"><a class="logo" href="#" id="back-site">atelier.trazo<small>MESA DE TRABAJO</small></a><button id="admin-exit">VOLVER AL ESTUDIO ↗</button></div><h1>Mesa de trabajo.</h1><p class="notice" id="admin-mode">Vista de demostración · datos ficticios y acciones locales, sin autenticación de producción.</p><div class="kpis" id="kpis"></div><div class="admin-grid"><div><section class="admin-box"><h2>Proyectos & cronograma</h2><div id="projects"></div></section><section class="admin-box"><h2>Control de partidas</h2><div class="table-wrap"><table><thead><tr><th>Proveedor / partida</th><th>Presupuestado</th><th>Gastado real</th><th>Desviación</th></tr></thead><tbody id="expenses"></tbody></table></div><div class="donut"><svg viewBox="0 0 120 120" aria-label="Distribución del presupuesto" id="donut"></svg><div id="legend"></div></div></section></div><aside><section class="admin-box"><h2>Automatizaciones</h2><p class="notice">Modo simulación. No se envían PDFs ni notificaciones.</p><label class="technical" for="project-select">PROYECTO</label><select id="project-select"></select><button class="action" data-action="weekly_report">Enviar reporte semanal de avance PDF al cliente</button><button class="action" data-action="supplier_delivery">Notificar entrega de proveedor</button><p id="action-status" role="status" class="notice"></p></section><section class="admin-box"><h2>Actividad reciente</h2><div id="logs" aria-live="polite"></div></section></aside></div></div>
 <script>
 const styles={
@@ -2496,7 +2596,7 @@ function interactions(root=document){const controller=new AbortController(),opts
 async function showRenders(){if(!renderReady||!renderBlock)return;const selected=project,token=++request;renderBlock.dataset.renderState='loading';renderBlock.setAttribute('aria-busy','true');images.forEach(img=>{if(img)img.alt=''});if(renderStatus)renderStatus.textContent='Cargando visualizaciones de '+projects[selected][0]+'…';try{const sources=await Promise.all([prepareRender(selected,'general'),prepareRender(selected,'detalle')]);if(token!==request||controller.signal.aborted)return;applyRender(images[0],selected,'general',sources[0]);applyRender(images[1],selected,'detalle',sources[1]);renderBlock.dataset.renderState='ready';if(renderStatus)renderStatus.textContent='Visualizaciones de '+projects[selected][0]+' disponibles.'}catch{if(token!==request||controller.signal.aborted)return;renderBlock.dataset.renderState='error';if(renderStatus)renderStatus.textContent='No se pudieron cargar las imágenes. Puedes seguir explorando el plano o volver a seleccionar el proyecto.'}finally{if(token===request&&!controller.signal.aborted)renderBlock.setAttribute('aria-busy','false')}}
 const observer=typeof IntersectionObserver==='function'&&renderBlock?new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){renderReady=true;showRenders();observer.disconnect()}},{rootMargin:'300px'}):null;if(observer)observer.observe(renderBlock);else renderReady=true;
 function compare(){const v=Number(comparison.value);all('.before').forEach(el=>el.style.clipPath=`inset(0 ${100-v}% 0 0)`);$('.divider-line').style.left=v+'%'}comparison?.addEventListener('input',compare,opts);
-function select(i){project=(i+projects.length)%projects.length;all('[data-project-layer]').forEach((el,n)=>el.hidden=n!==project);all('[data-project]').forEach((el,n)=>el.setAttribute('aria-pressed',String(n===project)));const v=projects[project];['title','style','area','materials','description'].forEach((k,n)=>$('#project-'+k).textContent=v[n]);$('#project-number').textContent=`PROYECTO 0${project+1} / 03`;compare();showRenders()}
+function select(i){project=(i+projects.length)%projects.length;all('[data-project-layer]').forEach((el,n)=>el.hidden=n!==project);all('[data-project]').forEach((el,n)=>el.setAttribute('aria-pressed',String(n===project)));const v=projects[project];['title','style','area','materials','description'].forEach((k,n)=>$('#project-'+k).textContent=v[n]);$('#project-number').textContent='Proyecto';compare();showRenders()}
 all('[data-project]').forEach(b=>b.addEventListener('click',()=>{renderReady=true;select(Number(b.dataset.project))},opts));$('[data-prev]')?.addEventListener('click',()=>{renderReady=true;select(project-1)},opts);$('[data-next]')?.addEventListener('click',()=>{renderReady=true;select(project+1)},opts);select(0);
 const lights={day:['#FFF1C8','85%','20%','M200 58L280 58L163 93L73 93Z','LUZ NATURAL / 5 500 K · SIMULACIÓN'],sunset:['#E79A55','95%','65%','M200 58L280 58L84 93L5 93Z','ATARDECER / 3 000 K · SIMULACIÓN'],night:['#768AAF','25%','35%','M200 58L280 58L259 75L191 75Z','LUZ ARTIFICIAL / 2 700 K · SIMULACIÓN']};
 all('[data-light]').forEach(button=>button.addEventListener('click',()=>{const [c,x,y,d,label]=lights[button.dataset.light];all('[data-light]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));$('#ambient')?.setAttribute('cx',x);$('#ambient')?.setAttribute('cy',y);$('#ambient-stop')?.setAttribute('stop-color',c);$('#light-shadow')?.setAttribute('d',d);$('#light-shadow')?.setAttribute('fill',c);$('#light-caption').textContent=label;const g=$('#rlight');g?.setAttribute('cx',x);g?.setAttribute('cy',y);g?.querySelector('stop')?.setAttribute('stop-color',c);const svg=$('#story-room .room-svg');svg.style.filter=button.dataset.light==='night'?'brightness(.66) saturate(.72) sepia(.15)':button.dataset.light==='sunset'?'sepia(.20) saturate(1.2)':'';},opts));
