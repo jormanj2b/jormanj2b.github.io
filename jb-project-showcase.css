@@ -204,6 +204,10 @@
   backface-visibility: hidden;
 }
 
+.jb-screen-capture--night { display: none; }
+html[data-theme="night"] .jb-showcase-stage[data-night-screens] .jb-screen-capture--night { display: block; }
+html[data-theme="night"] .jb-showcase-stage[data-night-screens] .jb-screen-capture:not(.jb-screen-capture--night) { display: none; }
+
 .jb-project-card { container: jb-card / inline-size; }
 .jb-project-meta { display: grid; gap: 0.65rem; padding: 0.15rem 0.85rem 0.8rem; }
 .jb-project-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.45rem; }

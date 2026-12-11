@@ -107,6 +107,16 @@ const portfolioProjects = [
         phone: "/img/project-showcase/screens/atelier-trazo-mobile-en.webp?v=2"
       }
     },
+    nightScreenCaptures: {
+      es: {
+        laptop: "/img/project-showcase/screens/atelier-trazo-desktop-es-light.webp?v=1",
+        phone: "/img/project-showcase/screens/atelier-trazo-mobile-es-light.webp?v=1"
+      },
+      en: {
+        laptop: "/img/project-showcase/screens/atelier-trazo-desktop-en-light.webp?v=1",
+        phone: "/img/project-showcase/screens/atelier-trazo-mobile-en-light.webp?v=1"
+      }
+    },
     deviceTheme: {
       phoneChassis: "#16171A",
       phoneTrim: "#C8A97E",
@@ -273,10 +283,6 @@ const portfolioProjects = [
     caseStudyUrl: "#case-cafe-almendro",
     panelUrl: "/demo-cafe/panel/",
     panelUrlEn: "/demo-cafe/panel/",
-    panelLabel: {
-      es: "Ver panel admin",
-      en: "View Admin Panel"
-    },
     screenCaptures: {
       es: {
         laptop: "/img/project-showcase/screens/cafe-almendro-desktop-es.webp?v=2",
@@ -335,10 +341,6 @@ const portfolioProjects = [
     },
     caseStudyUrl: "#case-barro-lento",
     panelUrl: "/demo-tienda/gestion.html",
-    panelLabel: {
-      es: "Ver Panel de Gestión",
-      en: "View Management Panel"
-    },
     screenCaptures: {
       es: {
         laptop: "/img/project-showcase/screens/barro-lento-desktop-es.webp?v=2",

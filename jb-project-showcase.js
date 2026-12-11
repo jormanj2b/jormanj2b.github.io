@@ -19,7 +19,7 @@ const jbProjectShowcase = (() => {
   ]);
   const copy = {
     demo: { es: 'Ver demo', en: 'Live demo' },
-    panel: { es: 'Ver panel demo', en: 'Admin panel' },
+    panel: { es: 'Ver panel de gestión', en: 'View admin panel' },
     case: { es: 'Ver caso de estudio', en: 'Case study' },
   };
   let refreshLanguage;
@@ -49,6 +49,7 @@ const jbProjectShowcase = (() => {
         <div class="jb-laptop-lid">
           <div class="jb-laptop-screen">
             <img class="jb-screen-capture" data-screen="laptop" alt="" decoding="async">
+            <img class="jb-screen-capture jb-screen-capture--night" data-screen-night="laptop" alt="" decoding="async">
           </div>
         </div>
         <div class="jb-laptop-deck">
@@ -60,6 +61,7 @@ const jbProjectShowcase = (() => {
         <div class="jb-phone-chassis">
           <div class="jb-phone-screen">
             <img class="jb-screen-capture" data-screen="phone" alt="" decoding="async">
+            <img class="jb-screen-capture jb-screen-capture--night" data-screen-night="phone" alt="" decoding="async">
           </div>
         </div>
       </div>`;
@@ -81,6 +83,13 @@ const jbProjectShowcase = (() => {
     for (const image of stage.querySelectorAll('[data-screen]')) {
       const url = screenCaptures[locale][image.dataset.screen];
       if (image.getAttribute('src') !== url) image.src = url;
+    }
+    const night = project.nightScreenCaptures;
+    stage.toggleAttribute('data-night-screens', Boolean(night));
+    for (const image of stage.querySelectorAll('[data-screen-night]')) {
+      const url = night?.[locale]?.[image.dataset.screenNight];
+      if (url && image.getAttribute('src') !== url) image.src = url;
+      if (!url) image.removeAttribute('src');
     }
     stage.dataset.project = project.id;
   }
@@ -201,8 +210,8 @@ const jbProjectShowcase = (() => {
       if (panelUrl) {
         if (!panel.isConnected) caseLink.before(panel);
         panel.href = panelUrl;
-        panel.hreflang = active.panelLabel || (locale === 'en' && active.panelUrlEn) ? locale : 'es';
-        panelText.textContent = pick(active.panelLabel || copy.panel);
+        panel.hreflang = (locale === 'en' && active.panelUrlEn) ? 'en' : 'es';
+        panelText.textContent = pick(copy.panel);
         panel.setAttribute('aria-label', `${panelText.textContent} · ${pick(active.title)}`);
       } else {
         panel.remove();
