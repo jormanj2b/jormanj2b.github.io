@@ -21,7 +21,8 @@
   <meta property="og:image:alt" content="Sliced Red Velvet cake on a white pedestal, with croissants, a ceramic pitcher and striped linen">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/hearth-editorial-mark.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" type="image/avif" imagesrcset="assets/shop-red-velvet-showcase-480.avif 480w, assets/shop-red-velvet-showcase-768.avif 768w, assets/shop-red-velvet-showcase-1440.avif 1440w" imagesizes="(max-width: 760px) 92vw, (max-width: 1328px) 54vw, 692px" fetchpriority="high">
+<link rel="preload" href="assets/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="brand.css?v=editorial-3">
   <link rel="stylesheet" href="shop.css?v=editorial-3">
   <script src="translations.js?v=editorial-3" defer></script>
@@ -69,8 +70,8 @@
         </div>
       </div>
       <figure class="hero-photo">
-        <img src="assets/shop-red-velvet-showcase.webp" srcset="assets/shop-red-velvet-showcase-640.webp 640w, assets/shop-red-velvet-showcase.webp 1440w"
-          sizes="(max-width: 760px) 92vw, (max-width: 1328px) 54vw, 692px" width="1440" height="960" fetchpriority="high" alt="Sliced Red Velvet cake on a white pedestal, with croissants, a ceramic pitcher and striped linen">
+        <picture><source type="image/avif" srcset="assets/shop-red-velvet-showcase-480.avif 480w, assets/shop-red-velvet-showcase-768.avif 768w, assets/shop-red-velvet-showcase-1440.avif 1440w" sizes="(max-width: 760px) 92vw, (max-width: 1328px) 54vw, 692px"><img src="assets/shop-red-velvet-showcase.webp" srcset="assets/shop-red-velvet-showcase-480.webp 480w, assets/shop-red-velvet-showcase-768.webp 768w, assets/shop-red-velvet-showcase.webp 1440w"
+          sizes="(max-width: 760px) 92vw, (max-width: 1328px) 54vw, 692px" width="1440" height="960" fetchpriority="high" decoding="async" alt="Sliced Red Velvet cake on a white pedestal, with croissants, a ceramic pitcher and striped linen"></picture>
         <figcaption>From the display case · Red Velvet</figcaption>
       </figure>
     </section>
