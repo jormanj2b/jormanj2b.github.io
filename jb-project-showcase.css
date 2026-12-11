@@ -386,19 +386,6 @@
   #sp-dots:empty { display: none; }
 }
 
-.jb-showcase-stage--bronze { aspect-ratio: 1.36; max-height: 430px; }
-.jb-showcase-stage--bronze .jb-laptop-3d {
-  top: 10%;
-  left: 4%;
-  width: min(69%, 480px);
-  transform: rotateZ(-5deg) rotateY(14deg);
-}
-.jb-showcase-stage--bronze .jb-phone-3d {
-  right: 9%;
-  bottom: 7%;
-  width: min(23%, 147px);
-  transform: rotateZ(8deg) rotateY(-10deg) rotateX(2deg);
-}
 .jb-showcase-stage--bronze .jb-laptop-lid {
   border-color: color-mix(in srgb, #F7F3EB 48%, var(--laptop-bronze));
   border-bottom-color: var(--laptop-chassis);
@@ -419,15 +406,10 @@
 }
 .jb-showcase-stage--bronze .jb-phone-chassis {
   background: linear-gradient(155deg, var(--laptop-bronze), var(--active-phone-chassis) 48%);
-  box-shadow: inset 0 1px 2px #F7F3EB90, .65cqi .35cqi 0 #8E4B32, .95cqi .53cqi 0 #2B1D12, 6px 12px 20px #2B1D1278;
+  box-shadow: inset 0 1px 2px #F7F3EB90, .75cqi .37cqi 0 #8E4B32, 1.05cqi .53cqi 0 #2B1D12, 6px 12px 20px #2B1D1278;
 }
 .jb-showcase-stage--bronze .jb-phone-chassis::after { background: #C85A32; }
 .jb-showcase-stage--bronze .jb-phone-screen::before { background-color: #2B1D12; }
-.jb-showcase-stage--bronze :is(.jb-laptop-screen, .jb-phone-screen) { display: block; }
-.jb-showcase-stage--bronze .jb-laptop-screen { aspect-ratio: 8 / 5; }
-.jb-showcase-stage--bronze .jb-phone-screen { aspect-ratio: 390 / 844; }
-.jb-showcase-stage--bronze :is(.jb-laptop-screen, .jb-phone-screen) > :not(.jb-screen-capture) { display: none; }
-.jb-showcase-stage--bronze .jb-screen-capture { object-fit: contain; }
 .jb-preview-languages { display: inline-flex; align-items: center; gap: .16rem; margin-inline-start: auto; }
 .jb-preview-languages[hidden] { display: none; }
 .jb-preview-languages button {
@@ -443,29 +425,15 @@
 }
 .jb-preview-languages button[aria-pressed="true"] { color: #F7F3EB; background: #6B4728; border-color: #A87550; }
 
-@media (max-width: 520px) {
-  .jb-showcase-stage--bronze .jb-laptop-3d { top: 14%; left: 3%; width: 73%; }
-  .jb-showcase-stage--bronze .jb-phone-3d { right: 7%; bottom: 9%; }
-}
-
 .jb-showcase-stage[data-project="cafe-almendro"] {
   --cafe-olive: #243629;
   --cafe-terracotta: #C86D51;
   --cafe-sage: #DCE2D5;
-  /* The transformed laptop deck extends below the screen's layout box. */
-  aspect-ratio: 1.38;
-  max-height: none;
 }
 .jb-showcase-stage[data-project="cafe-almendro"]::before {
   background:
     radial-gradient(ellipse at 44% 46%, color-mix(in srgb, var(--cafe-sage) 52%, transparent), transparent 68%),
     radial-gradient(ellipse at 73% 61%, color-mix(in srgb, var(--cafe-terracotta) 40%, transparent), transparent 62%);
-}
-.jb-showcase-stage[data-project="cafe-almendro"] .jb-laptop-3d {
-  top: 8%;
-  left: 8%;
-  width: min(65%, 475px);
-  transform: rotateZ(-6deg) rotateY(17deg);
 }
 .jb-showcase-stage[data-project="cafe-almendro"] .jb-laptop-lid {
   border-color: var(--cafe-terracotta);
@@ -481,28 +449,15 @@
   border-color: #908575;
   background: linear-gradient(165deg, #e0d6c6, #b6a893);
 }
-.jb-showcase-stage[data-project="cafe-almendro"] .jb-phone-3d {
-  width: min(22%, 145px);
-  right: 8%;
-  bottom: max(28px, 7%);
-  transform: rotateZ(9deg) rotateY(-9deg) rotateX(3deg);
-}
 .jb-showcase-stage[data-project="cafe-almendro"] :is(.jb-laptop-screen, .jb-phone-screen) {
-  display: block;
   background: #F6F1E7;
-  transform: translateZ(0);
-  backface-visibility: hidden;
 }
-.jb-showcase-stage[data-project="cafe-almendro"] .jb-laptop-screen { aspect-ratio: 16 / 10; }
-.jb-showcase-stage[data-project="cafe-almendro"] .jb-phone-screen { aspect-ratio: 390 / 844; }
-.jb-showcase-stage[data-project="cafe-almendro"] :is(.jb-laptop-screen, .jb-phone-screen) > :not(.jb-screen-capture),
-.jb-showcase-stage[data-project="cafe-almendro"] .jb-phone-screen::before { display: none; }
-.jb-showcase-stage[data-project="cafe-almendro"] .jb-screen-capture {
-  display: block;
-  width: 100%;
-  height: 100%;
+
+.jb-showcase-stage:is(.jb-showcase-stage--bronze, [data-project="cafe-almendro"])
+  :is(.jb-laptop-screen, .jb-phone-screen) > :not(.jb-screen-capture) {
+  display: none;
+}
+.jb-showcase-stage:is(.jb-showcase-stage--bronze, [data-project="cafe-almendro"]) .jb-screen-capture {
   object-fit: contain;
-  image-rendering: -webkit-optimize-contrast;
-  transform: translateZ(0);
-  backface-visibility: hidden;
+  object-position: center;
 }
