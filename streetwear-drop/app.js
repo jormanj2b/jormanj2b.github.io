@@ -4,7 +4,7 @@ function fresh(){const inventory={},prices={};for(const p of P){prices[p.id]=p.p
 function normalize(raw){const d=fresh();if(!raw||typeof raw!=='object')return d;for(const k of Object.keys(d.inventory)){if(int(raw.inventory?.[k],0,999))d.inventory[k]=raw.inventory[k];if(int(raw.cart?.[k],1,d.inventory[k]))d.cart[k]=raw.cart[k]}for(const p of P)if(int(raw.prices?.[p.id],1,10000))d.prices[p.id]=raw.prices[p.id];if(Array.isArray(raw.orders))for(const o of raw.orders.slice(0,100)){if(!o||typeof o.id!=='string'||!/^VU-[0-9A-F-]+$/.test(o.id)||!['new','ready','cancelled'].includes(o.status)||!Array.isArray(o.items))continue;const items=o.items.filter(x=>x&&Object.hasOwn(d.inventory,x.k)&&int(x.q,1,999)&&int(x.price,1,10000));if(items.length)d.orders.push({id:o.id,status:o.status,items,total:items.reduce((a,x)=>a+x.q*x.price,0)})}return d}
 function load(){try{return normalize(JSON.parse(localStorage.getItem(key)||'null'))}catch{return fresh()}}let state=load();const selected=new Map(P.map(p=>[p.id,{c:p.id==='hood'?1:0,s:0,back:false}]));
 function save(){try{localStorage.setItem(key,JSON.stringify(state));return true}catch{return false}}
-function el(tag,cls,txt){const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x}function btn(txt,fn,cls=''){const b=el('button',cls,txt);b.type='button';b.addEventListener('click',fn);return b}function img(p,c=0,back=false){const i=el('img');const fallback=root+'art/'+p.id+'-'+c+'-'+(back?'back':'front')+'.svg';i.src=!back&&window.VOID_PHOTOS?root+'photos/'+p.id+'-'+c+'.webp':fallback;i.addEventListener('error',()=>{if(!i.src.endsWith(fallback.slice(2)))i.src=fallback},{once:true});i.alt=p.name+' · '+(en?p.en:p.es)[c];i.width=500;i.height=470;i.loading='lazy';return i}
+function el(tag,cls,txt){const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x}function btn(txt,fn,cls=''){const b=el('button',cls,txt);b.type='button';b.addEventListener('click',fn);return b}function img(p,c=0,back=false){const i=el('img');const fallback=root+'art/'+p.id+'-'+c+'-'+(back?'back':'front')+'.svg?v=r2';i.src=!back&&window.VOID_PHOTOS?root+'photos/'+p.id+'-'+c+'.webp?v=r2':fallback;i.addEventListener('error',()=>{if(!i.src.endsWith(fallback.slice(2)))i.src=fallback},{once:true});i.alt=p.name+' · '+(en?p.en:p.es)[c];i.width=800;i.height=800;i.loading='lazy';i.decoding='async';return i}
 function notify(msg){const n=$('toast')||$('status');if(!n)return;n.textContent=msg;n.hidden=false;if(n.id==='toast'){clearTimeout(notify.timer);notify.timer=setTimeout(()=>n.hidden=true,3000)}}
 function persist(msg){if(!save())notify(t('Almacenamiento no disponible; cambios solo en esta visita.','Storage unavailable; changes for this visit only.'));else if(msg)notify(msg)}
 function totals(){return Object.entries(state.cart).reduce((a,[k,q])=>a+q*state.prices[k.split('|')[0]],0)}
@@ -26,7 +26,7 @@ const stories = {
     cut: t('Relajado, con capucha', 'Relaxed, hooded'),
     detail: t('Acabado tonal', 'Tonal finish'),
     fabric: t('Composición sin especificar', 'Composition unspecified'),
-    photo: 'ash-0.webp',
+    photo: 'fabric-ash-800.webp?v=r2',
     wear: t('Con la capucha levantada, el gris claro enmarca el rostro. Un vaquero ancho y oscuro prolonga la caída relajada de la sudadera.', 'With the hood up, pale grey frames the face. Wide dark denim continues the relaxed line of the hoodie.'),
     color: t('Ceniza', 'Ash')
   },
@@ -35,7 +35,7 @@ const stories = {
     cut: t('Chaqueta estructurada', 'Structured jacket'),
     detail: t('Cierre frontal y bolsillos', 'Front closure and utility pockets'),
     fabric: t('Composición sin especificar', 'Composition unspecified'),
-    photo: 'jacket-0.webp',
+    photo: 'fabric-jacket-800.webp?v=r2',
     wear: t('El pantalón claro separa visualmente el bajo de la chaqueta oliva. Vista de lado, se aprecia el volumen de la manga y la posición del bolsillo.', 'Light trousers pick out the hem of the olive jacket. A three-quarter view shows the sleeve volume and the placement of the pocket.'),
     color: t('Oliva oscuro', 'Dark olive')
   }
@@ -61,7 +61,7 @@ function renderStory(p) {
   }
   $('look-title').textContent = p.name + ' / ' + story.color;
   $('wear-story').textContent = story.wear;
-  $('wear-photo').src = root + 'photos/look-' + p.id + '.webp';
+  $('wear-photo').src = root + 'photos/look-' + p.id + '.webp?v=r2';
   $('wear-photo').alt = t('Referencia de estilismo de ', 'Styling reference for ') + $('look-title').textContent;
   document.querySelectorAll('[data-piece]').forEach(link => {
     if (link.dataset.piece === p.id) link.setAttribute('aria-current', 'true');

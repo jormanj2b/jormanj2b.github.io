@@ -1,0 +1,147 @@
+/* sew.css — handmade layer: torn paper, stitching, tape, pins, labels, fabric textures.
+   Everything is an external SVG (CSP-safe, cached). No index-number labels. */
+:root{--thread:#b4646d;--stitch:#8f8068;--wine-d:#2f161c;--paper:#f7f0e0;--tear:14px}
+
+/* ---------- top bar: rib knit cuff + running stitch under the header ---------- */
+.demo{background:#262521 url(sew/knit.svg);position:relative}
+header{border-bottom:0}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:repeating-linear-gradient(90deg,#9a8d76 0 8px,transparent 8px 14px);opacity:.75}
+
+/* ---------- zipper intro: same motion, better materials ---------- */
+.zip-panel{background-image:url(sew/twill.svg),url(photos/zip-fabric.webp);background-size:6px 6px,cover;background-color:#38272b;background-blend-mode:normal,multiply}
+.zip-panel::after{width:26px;top:0;bottom:0;background:url(sew/zip-l.svg) 0 0/26px 20px repeat-y}
+.zip-panel.left::after{right:-12px;left:auto}
+.zip-panel.right::after{left:-12px;right:auto;background:url(sew/zip-r.svg) 0 0/26px 20px repeat-y}
+.zip-panel::before{content:"";position:absolute;top:0;bottom:0;width:0;border-left:2px dashed rgba(238,197,158,.35)}
+.zip-panel.left::before{right:36px}.zip-panel.right::before{left:36px}
+.zip-pull{left:calc(50% - 22px);top:2%;width:44px;height:96px;border:0;border-radius:0;background:url(sew/zip-pull.svg) center/contain no-repeat;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+
+/* ---------- cover: canvas weave, torn photo edge, patch, woven tag, measuring tape ---------- */
+.cover{position:relative;overflow-x:clip;overflow-y:visible;background-image:url(sew/weave.svg)}
+.cover-image{background:transparent}
+.cover-image::before{content:"";position:absolute;left:0;top:0;bottom:0;width:34px;background:url(sew/c-rim-v.svg) 0 0/34px 900px repeat-y;filter:drop-shadow(-2px 0 2px rgba(0,0,0,.25))}
+.cover-image img{position:relative;z-index:1;mask:linear-gradient(#000,#000) 28px 0/calc(100% - 28px) 100% no-repeat,url(sew/c-mask-v.svg) 0 0/34px 900px repeat-y}
+.cover-image figcaption{z-index:2;right:1.6rem;bottom:2.9rem;background:#2a1a1e url(sew/twill.svg);color:#f6ead4;padding:.55rem 1.1rem;border-radius:2px;box-shadow:0 8px 14px -6px rgba(0,0,0,.55)}
+.cover-image figcaption::before{content:"";position:absolute;inset:3px;border:1.5px dashed rgba(240,220,190,.6);pointer-events:none}
+.cover::before{content:"";position:absolute;left:-2%;right:-2%;bottom:-14px;height:32px;z-index:4;background:url(sew/tape-measure.svg) 0 0/400px 32px repeat-x;transform:rotate(-.4deg);filter:drop-shadow(0 3px 3px rgba(40,20,25,.35));pointer-events:none}
+
+/* ---------- collection index: hang tags ---------- */
+.collection-index{padding-top:2.2rem;border-bottom:0}
+.collection-index h2,.material-chapter h2,.workshop h2,.fit h2{padding-bottom:.3em;background:url(sew/chalk-dark.svg) 0 100%/min(72%,300px) 14px no-repeat}
+.collection-index h2{padding-bottom:.45rem}
+.piece-links a{position:relative;background:var(--paper);border-radius:7px;padding:.6rem .9rem .6rem .7rem;box-shadow:0 8px 14px -10px rgba(60,30,35,.6);transition:transform .2s,background-color .2s}
+.piece-links a::before{content:"";position:absolute;inset:4px;border:1.5px dashed #b09a84;border-radius:4px;pointer-events:none}
+.piece-links a::after{content:"";position:absolute;top:9px;right:11px;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#e8e0cf 0 2px,#8a7a66 2.5px 4px,transparent 4.5px)}
+.piece-links img{border-radius:5px}
+.piece-links a:hover{transform:translateY(-2px);border-color:transparent}
+.piece-links a[aria-current],.piece-links a:hover{border-color:transparent}
+.piece-links a[aria-current]{background:#48242c;color:#fbeedb}
+.piece-links a[aria-current]::before{border-color:rgba(238,197,158,.55)}
+.piece-links a[aria-current]::after{background:radial-gradient(circle,#48242c 0 2px,#eec59e 2.5px 4px,transparent 4.5px)}
+
+/* ---------- garment: pattern sheet, torn, print pinned on top ---------- */
+.garment-visual{position:relative;background:none;overflow:visible;padding:8% 8% 14%;filter:drop-shadow(0 14px 14px rgba(58,34,36,.24))}
+.garment-visual::before{content:"";position:absolute;inset:0;background:url(sew/pattern-sheet.svg) 0 0/100% 100%;
+  mask:linear-gradient(#000,#000) 50% 50%/calc(100% - 20px) calc(100% - 20px) no-repeat,url(sew/m-top.svg) 0 0/800px 14px repeat-x,url(sew/m-bottom.svg) 0 100%/800px 14px repeat-x,url(sew/m-left.svg) 0 0/14px 800px repeat-y,url(sew/m-right.svg) 100% 0/14px 800px repeat-y}
+.garment-visual img{position:relative;z-index:1;border:7px solid var(--paper);background:#d8d5cd;box-shadow:0 3px 8px rgba(50,30,30,.28);transform:rotate(-.7deg)}
+.garment-visual::after{content:"";position:absolute;z-index:2;top:5.2%;left:10%;width:112px;height:40px;background:url(sew/pin.svg) 0 0/112px 40px no-repeat;transform:rotate(-26deg);filter:drop-shadow(1px 3px 2px rgba(0,0,0,.35))}
+.view-toggle{z-index:3;right:5%;bottom:4%}
+
+/* ---------- material: torn sand paper, pinked swatch with stitching, seam rules ---------- */
+.material-chapter{position:relative;margin-top:-1px}
+.material-chapter::before,.wear-chapter::before{content:"";position:absolute;left:0;right:0;top:-23px;height:24px;pointer-events:none;background:url(sew/tear-sand.svg) 0 0/1200px 24px repeat-x;filter:drop-shadow(0 -2px 2px rgba(60,40,35,.16))}
+.wear-chapter::before{background-image:url(sew/tear-wine.svg);z-index:1}
+.material-chapter figure{position:relative;filter:drop-shadow(0 12px 12px rgba(60,40,30,.28));transform:rotate(-1.2deg)}
+.material-chapter figure img{border:0;mask:linear-gradient(#000,#000) 50% 50%/calc(100% - 12px) calc(100% - 12px) no-repeat,url(sew/z-top.svg) 0 0/800px 9px repeat-x,url(sew/z-bottom.svg) 0 100%/800px 9px repeat-x,url(sew/z-left.svg) 0 0/9px 800px repeat-y,url(sew/z-right.svg) 100% 0/9px 800px repeat-y}
+.material-chapter figure::after{content:"";position:absolute;inset:18px;border:2px dashed rgba(255,248,235,.88);pointer-events:none}
+.material-chapter figure::before{content:"VOID / UNIT";position:absolute;z-index:2;left:-16px;bottom:26px;padding:.5rem .9rem;background:#25201f url(sew/twill.svg);color:#f4e7d0;font:700 .78rem/1 var(--display);letter-spacing:.14em;box-shadow:0 8px 12px -6px rgba(0,0,0,.5);outline:1.5px dashed rgba(240,220,190,.6);outline-offset:-4px}
+.material-chapter dl div{border-top:0;background:repeating-linear-gradient(90deg,#8d8368 0 7px,transparent 7px 12px) 0 0/100% 2px no-repeat}
+
+/* ---------- lookbook: canvas wine, print taped to the page ---------- */
+.wear-chapter{position:relative;background-image:url(sew/weave.svg)}
+.wear-copy h2{padding-bottom:.18em;background:url(sew/chalk-light.svg) 0 100%/min(70%,300px) 14px no-repeat}
+.wear-chapter::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:24px;z-index:1;pointer-events:none;background:url(sew/tear-cream.svg) 0 0/1200px 24px repeat-x}
+.wear-chapter{padding-bottom:calc(clamp(3rem,6vw,6rem) + 14px)}
+.wear-chapter figure{position:relative;justify-self:center;width:100%;max-width:470px;padding:14px 14px 10px;background:var(--paper);transform:rotate(1.1deg);box-shadow:0 22px 30px -16px rgba(0,0,0,.65)}
+.wear-chapter figure::before,.wear-chapter figure::after{content:"";position:absolute;top:-13px;width:100px;height:30px;background:url(sew/washi.svg) 0 0/100px 30px no-repeat;filter:drop-shadow(0 2px 1px rgba(0,0,0,.2))}
+.wear-chapter figure::before{left:-26px;transform:rotate(-33deg)}
+.wear-chapter figure::after{right:-26px;transform:rotate(31deg)}
+.wear-chapter figcaption{color:#5b4a45;padding:.6rem 0 .1rem;font-size:.78rem}
+
+/* ---------- workshop strip: three finishes, one idea each ---------- */
+.workshop{position:relative;max-width:1560px;margin:auto;padding:clamp(3.2rem,6vw,6rem) 7vw clamp(2.4rem,4vw,4rem)}
+.workshop h2{font:600 clamp(2.6rem,4.6vw,4.8rem)/.96 var(--display);letter-spacing:-.065em;margin:0 0 1.1em}
+.workshop-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:clamp(1.6rem,3.4vw,3.4rem);align-items:center}
+.workshop figure{position:relative}
+.workshop img{width:100%;object-fit:cover}
+.w-pattern{transform:rotate(-1.2deg);padding:10px;background:var(--paper);box-shadow:0 16px 22px -14px rgba(50,30,30,.55)}
+.w-pattern img{aspect-ratio:16/10}
+.w-pattern::before{content:"";position:absolute;top:-15px;left:calc(50% - 50px);width:100px;height:30px;background:url(sew/washi.svg) 0 0/100px 30px no-repeat;transform:rotate(2deg);filter:drop-shadow(0 2px 1px rgba(0,0,0,.2))}
+.w-sewing{transform:rotate(1deg);filter:drop-shadow(0 14px 14px rgba(50,30,30,.3))}
+.w-sewing img{aspect-ratio:4/5;mask:linear-gradient(#000,#000) 50% 50%/calc(100% - 12px) calc(100% - 12px) no-repeat,url(sew/z-top.svg) 0 0/800px 9px repeat-x,url(sew/z-bottom.svg) 0 100%/800px 9px repeat-x,url(sew/z-left.svg) 0 0/9px 800px repeat-y,url(sew/z-right.svg) 100% 0/9px 800px repeat-y}
+.w-sewing::after{content:"";position:absolute;inset:16px;border:2px dashed rgba(255,248,235,.85);pointer-events:none}
+.w-label{transform:rotate(-1.6deg);filter:drop-shadow(0 14px 14px rgba(50,30,30,.3))}
+.w-label img{aspect-ratio:1;object-position:50% 40%;mask:linear-gradient(#000,#000) 50% 50%/calc(100% - 20px) calc(100% - 20px) no-repeat,url(sew/m-top.svg) 0 0/800px 14px repeat-x,url(sew/m-bottom.svg) 0 100%/800px 14px repeat-x,url(sew/m-left.svg) 0 0/14px 800px repeat-y,url(sew/m-right.svg) 100% 0/14px 800px repeat-y}
+.w-label::after{content:"";position:absolute;z-index:2;top:-12px;right:14%;width:96px;height:34px;background:url(sew/pin.svg) 0 0/96px 34px no-repeat;transform:rotate(18deg);filter:drop-shadow(1px 3px 2px rgba(0,0,0,.35))}
+
+/* ---------- fit guide: stitched card ---------- */
+.fit{border-bottom:0;width:auto;margin-inline:7vw}
+.fit form{position:relative;border:0;border-radius:6px;padding:34px;background:#262521 url(sew/weave.svg);box-shadow:0 22px 30px -18px rgba(40,20,25,.55)}
+.fit form::before{content:"";position:absolute;inset:9px;border:2px dashed rgba(238,197,158,.42);border-radius:4px;pointer-events:none}
+.fit form>*{position:relative}
+
+/* ---------- footer: raw hem, twill, double topstitch, sewn label ---------- */
+footer{position:relative;margin-top:22px;border-top:0;padding-top:3.1rem;background:#24231f url(sew/twill.svg)}
+footer::before{content:"";position:absolute;left:0;right:0;top:-17px;height:18px;background:url(sew/fringe.svg) 0 0/600px 18px repeat-x}
+footer::after{content:"";position:absolute;left:0;right:0;top:20px;height:6px;border-top:1.5px dashed rgba(238,197,158,.4);border-bottom:1.5px dashed rgba(238,197,158,.4)}
+footer .logo{position:relative;display:inline-block;padding:.45rem 1rem;background:#2f2a27;box-shadow:0 6px 10px -6px #000a}
+footer .logo::after{content:"";position:absolute;inset:3px;border:1.5px dashed rgba(238,197,158,.5);pointer-events:none}
+
+dialog{background-image:url(sew/weave.svg);outline:1.5px dashed rgba(238,197,158,.4);outline-offset:-10px}
+
+/* ---------- scroll thread (needle draws a running stitch down the gutter) ---------- */
+main{position:relative}
+.thread{position:absolute;left:clamp(3px,1vw,16px);top:0;bottom:0;width:30px;z-index:2;pointer-events:none}
+.thread-line{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.thread-line path{fill:none;stroke:var(--thread);stroke-width:2.2;stroke-dasharray:9 7;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.needle{position:absolute;left:0;top:0;display:none;transform-origin:6px 9px;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.35))}
+.thread.is-live .needle{display:block}
+
+/* ---------- keep the existing scroll reveal, but on the image only (tape and pins must not be clipped) ---------- */
+@supports (animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
+  .material-chapter figure,.wear-chapter figure{animation:none}
+  .material-chapter figure img,.wear-chapter figure img{animation:unfold linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+}}
+@media(prefers-reduced-motion:reduce){.thread .needle{display:none}.piece-links a{transition:none}}
+
+/* ---------- small screens ---------- */
+@media(max-width:800px){
+  .workshop-grid{grid-template-columns:1fr 1fr}.w-pattern{grid-column:1/-1}
+  .thread{width:22px}
+}
+@media(max-width:620px){
+  .fit{margin-inline:6vw}
+  .cover-image::before{left:0;right:0;top:0;bottom:auto;width:auto;height:34px;background:url(sew/c-rim-h.svg) 0 0/900px 34px repeat-x;filter:drop-shadow(0 -2px 2px rgba(0,0,0,.25))}
+  .cover-image img{mask:linear-gradient(#000,#000) 0 28px/100% calc(100% - 28px) no-repeat,url(sew/c-mask-h.svg) 0 0/900px 34px repeat-x}
+  .cover-image figcaption{right:1rem;bottom:2.7rem}
+  .cover::before{height:28px;background-size:350px 28px}
+  .piece-links a{padding:.55rem .6rem}
+  .garment-visual{padding:5% 4.5% 17%}
+  .view-toggle{bottom:3%;right:5%}
+  .garment-visual::after{width:84px;height:30px;background-size:84px 30px;left:8%;top:3.6%}
+  .material-chapter figure::before{left:-6px}
+  .wear-chapter figure{max-width:100%}
+  .wear-chapter figure::before{left:-14px}.wear-chapter figure::after{right:-14px}
+  .workshop{padding-inline:6vw}
+  .workshop-grid{grid-template-columns:1fr;gap:2rem}
+  .w-sewing img{aspect-ratio:4/3}.w-label img{aspect-ratio:4/3}
+  .fit form{padding:26px 22px}
+  .thread{left:2px;width:16px}
+}
+.material-chapter,.wear-chapter,.workshop,.piece-detail{overflow-x:clip}
+
+/* ---------- new photography (hanging shots are square; portraits are 3:4) ---------- */
+.garment-visual img{aspect-ratio:1/1;object-fit:cover}
+.wear-chapter figure img{aspect-ratio:3/4}
+.cover-image img{object-position:50% 14%}
+.piece-links img{object-position:50% 50%}
