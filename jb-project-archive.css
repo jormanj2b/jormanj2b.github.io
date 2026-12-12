@@ -106,3 +106,16 @@
   --ck-line: var(--border-subtle);
   --ck-on-accent: var(--on-accent);
 }
+
+/* Cards use captures of the homepage laptop + phone stage (transparent background). */
+.archive-card > a:first-child:has(.seo-shot-night) {
+  position: relative;
+  display: block;
+}
+.archive-card .seo-shot-night {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+html[data-theme="night"] .archive-card .seo-shot-night { display: block; }
+html[data-theme="night"] .archive-card .seo-shot-day { visibility: hidden; }
